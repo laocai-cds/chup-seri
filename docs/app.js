@@ -297,8 +297,18 @@ function show(R) {
 }
 function dup() { const v = Serial.clean($('iSerial').value); return v && S.recs.find(r => r.serial === v && (!F.rec || r.id !== F.rec.id)); }
 const formTwin = () => twin(Serial.clean($('iSerial').value), F.via === 'Mã vạch', F.rec);
-function check() { const d = dup(), t = !d && formTwin(); $('fWarn').hidden = !d && !t; if (d) $('fWarn').textContent = `Seri này đã có ở ${short(d.unit)} (${when(d.at)}). Lưu sẽ gộp vào máy đó`; else if (t) $('fWarn').textContent = `Gần giống ${t.serial} đã có ở ${short(t.unit)}. Xem kỹ 0 với O, 1 với I, 8 với B`; }
-const closeForm = () => { job++; F = null; $('form').hidden = true; };
+function check() { draft(); const d = dup(), t = !d && formTwin(); $('fWarn').hidden = !d && !t; if (d) $('fWarn').textContent = `Seri này đã có ở ${short(d.unit)} (${when(d.at)}). Lưu sẽ gộp vào máy đó`; else if (t) $('fWarn').textContent = `Gần giống ${t.serial} đã có ở ${short(t.unit)}. Xem kỹ 0 với O, 1 với I, 8 với B`; }
+/* Phiếu đang nhập dở: giữ lại nếu ứng dụng bị tắt ngang */
+let draftT; const FIELDS = { serial: 'iSerial', type: 'iType', model: 'iModel', user: 'iUser', note: 'iNote' };
+function draft() { clearTimeout(draftT); draftT = setTimeout(() => { if (!F) return; const d = { rec: F.rec && F.rec.id, unit: F.unit, photo: F.photo, via: F.via }; Object.keys(FIELDS).forEach(k => { d[k] = $(FIELDS[k]).value; }); if (d.photo || d.serial) kv('nhap', d).catch(() => { }); }, 250); }
+async function restoreDraft() {
+  const d = await kv('nhap').catch(() => null); if (!d) return false; const rec = d.rec && S.recs.find(r => r.id === d.rec); if (d.rec && !rec) { clearDraft(); return false; }
+  openForm(rec ? { rec } : {}); F.unit = d.unit; F.photo = d.photo; F.via = d.via; F.touched = !!d.serial; $('fUnit').textContent = cap(short(d.unit)); Object.keys(FIELDS).forEach(k => { $(FIELDS[k]).value = d[k]; });
+  $('fPic').hidden = !d.photo; if (d.photo) $('fPic').src = d.photo; check(); $('iSerial').blur(); $('fState').textContent = 'Phiếu đang nhập dở lần trước. Kiểm tra rồi bấm Lưu.'; toast('Đã khôi phục máy đang nhập dở');
+  if (!d.serial && d.photo) toCanvas(d.photo).then(c => { if (F) read(c); }).catch(() => { }); return true;
+}
+const clearDraft = () => { clearTimeout(draftT); tx('kv', 'readwrite', s => s.delete('nhap')).catch(() => { }); };
+const closeForm = () => { clearDraft(); job++; F = null; $('form').hidden = true; };
 async function save(next) {
   const serial = Serial.clean($('iSerial').value); if (!serial) { toast('Chưa có số seri'); return $('iSerial').focus(); }
   if (!F.unit) return toast('Chưa chọn đơn vị');
@@ -440,24 +450,64 @@ const fileName = () => { // tên không dấu để gửi Zalo, email không b�
   const d = new Date(), w = plain(S.who).split(/[^a-z0-9]+/).filter(Boolean).map(cap).join('').slice(0, 40);
   return `Seri-${w || 'thiet-bi'}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.xlsx`;
 };
+/* Tệp đã xuất được giữ lại 10 bản gần nhất trong ứng dụng để mở, gửi lại */
+const FILES = async () => await kv('files') || [];
+async function keepFile(name, u8) {
+  const L = await FILES(), f = { id: 'tep-' + Date.now(), name, at: Date.now(), n: S.recs.length, size: u8.length }; await kv(f.id, u8); L.unshift(f);
+  for (const o of L.splice(10)) await tx('kv', 'readwrite', s => s.delete(o.id)); await kv('files', L);
+}
+function native(u8, name) { // chuyển tệp sang phần Android theo từng khúc, chia hết cho 3 để ghép base64 không lệch
+  let e = A.begin(name); if (e) throw new Error(e); for (let i = 0, K = 393216; i < u8.length; i += K) if (e = A.append(toB64(u8.subarray(i, i + K)))) throw new Error(e);
+}
+function download(u8, name) { const a = el('a'); a.href = URL.createObjectURL(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+async function sendFile(u8, name) { if (A) { native(u8, name); const r = A.finish(true); if (r.startsWith('LOI:')) throw new Error(r.slice(4)); } else if (!await webShare(true, u8, name)) download(u8, name); }
 async function exportXlsx(share) {
-  const bs = ['expSend', 'expSave', 'expX'].map($); bs.forEach(b => b.disabled = true); $('expInfo').textContent = 'Đang tạo tệp…';
+  const bs = ['expSend', 'expSave', 'expFiles', 'expX'].map($); bs.forEach(b => b.disabled = true); $('expInfo').textContent = 'Đang tạo tệp…'; let saved = '';
   try {
-    const name = fileName(), u8 = await workbook($('expPic').checked);
-    if (A) {
-      let e = A.begin(name); if (e) throw new Error(e); const K = 393216; // chia hết cho 3 để ghép base64 không lệch
-      for (let i = 0; i < u8.length; i += K) { const p = u8.subarray(i, i + K); let s = ''; for (let j = 0; j < p.length; j += 8192) s += String.fromCharCode.apply(null, p.subarray(j, j + 8192)); if (e = A.append(btoa(s))) throw new Error(e); }
-      const r = A.finish(share); if (r.startsWith('LOI:')) throw new Error(r.slice(4)); if (!share && r !== 'CHO') toast('Đã lưu: ' + r);
-    } else if (!await webShare(share, u8, name)) { const a = el('a'); a.href = URL.createObjectURL(new Blob([u8])); a.download = name; a.click(); }
-    $('exp').hidden = true;
+    const name = fileName(), u8 = await workbook($('expPic').checked); let r = '';
+    if (share) await sendFile(u8, name);
+    else { if (A) { native(u8, name); r = A.finish(false); if (r.startsWith('LOI:')) throw new Error(r.slice(4)); } else download(u8, name); if (r !== 'CHO') saved = A ? 'Đã lưu vào ' + r : 'Đã tải tệp ' + name; }
+    if (share || saved) try { await keepFile(name, u8); } catch (e) { console.warn(e); }
+    $('exp').hidden = true; bs.forEach(b => b.disabled = false);
+    if (saved && await ask(saved, 'Mở tệp', 'Đóng')) await viewFile(u8, name);
   } catch (e) { console.warn(e); toast('Không xuất được: ' + e.message); info(); }
   bs.forEach(b => b.disabled = false);
+}
+async function openFiles() {
+  const L = await FILES(), box = $('flList'); box.textContent = ''; $('exp').hidden = true; $('files').hidden = false;
+  L.forEach(f => { const b = el('button', 'item'), d = el('div'); d.append(el('b', '', f.name), el('small', '', `${when(f.at)}, ${f.n} máy, ${f.size > 1e6 ? (f.size / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(f.size / 1e3)) + ' KB'}`)); b.append(d); b.onclick = async () => { const u = await kv(f.id); u ? viewFile(u, f.name) : toast('Tệp này không còn trong ứng dụng'); }; box.append(b); });
+  if (!L.length) box.append(el('p', 'empty', 'Chưa có tệp nào. Tệp xuất từ bây giờ sẽ hiện ở đây.'));
+}
+let V = null; // tệp đang xem
+async function viewFile(u8, name) {
+  toast('Đang mở tệp…'); let wb;
+  try { if (!window.ExcelJS) await script('lib/exceljs.min.js'); wb = new ExcelJS.Workbook(); await wb.xlsx.load(u8); if (!wb.worksheets.length) throw new Error('trống'); } catch (e) { console.warn(e); return toast('Không mở được tệp. Cần tệp .xlsx'); }
+  $('toast').classList.remove('on'); V = { u8, name, wb, urls: [] }; $('vwT').textContent = name; $('vwOpen').textContent = A ? 'Mở bằng ứng dụng Excel' : 'Tải về máy'; $('view').hidden = false; viewSheet(wb.worksheets[0]);
+}
+function closeView() { if (V) V.urls.forEach(u => URL.revokeObjectURL(u)); V = null; $('view').hidden = true; $('vwBody').textContent = ''; }
+function viewSheet(ws) {
+  $('vwTabs').textContent = ''; V.wb.worksheets.forEach(w => { const b = el('button', w === ws ? 'on' : '', w.name); b.onclick = () => viewSheet(w); $('vwTabs').append(b); });
+  V.urls.forEach(u => URL.revokeObjectURL(u)); V.urls = []; const pic = new Map();
+  ws.getImages().forEach(i => { try { const m = V.wb.getImage(+i.imageId), u = URL.createObjectURL(new Blob([m.buffer], { type: 'image/' + m.extension })); V.urls.push(u); pic.set(`${Math.floor(i.range.tl.nativeRow) + 1}:${Math.floor(i.range.tl.nativeCol) + 1}`, u); } catch (e) { } });
+  const text = c => { const v = c.value; if (v == null) return ''; if (v.formula && v.result === undefined) return '0'; const x = v && v.result !== undefined ? v.result : v; if (x instanceof Date) { const t = x.toISOString(); return `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)} ${t.slice(11, 16)}`; } if (x && x.error) return x.error; return typeof x === 'object' ? c.text : String(x); };
+  const cols = Math.min(40, ws.columnCount), rows = Math.min(2000, ws.rowCount), T = el('table'); let head = 0;
+  for (let i = 1; i <= Math.min(20, rows) && !head; i++) { let n = 0; for (let k = 1; k <= cols; k++) { const c = ws.getRow(i).getCell(k); if (!(c.isMerged && c.master !== c) && text(c)) n++; } if (n >= Math.min(3, cols)) head = i; }
+  for (let i = 1; i <= rows; i++) {
+    const R = ws.getRow(i), tr = el('tr', i === head ? 'h' : i < head ? 't' : '');
+    for (let k = 1; k <= cols; k++) {
+      const c = R.getCell(k); if (c.isMerged && c.master !== c) { if (i > head) tr.append(el('td')); continue; }
+      const td = el('td', '', text(c)), u = pic.get(`${i}:${k}`), f = c.fill && c.fill.type === 'pattern' && c.fill.fgColor && c.fill.fgColor.argb; if (u) { const m = el('img'); m.loading = 'lazy'; m.src = u; m.alt = 'Ảnh tem'; td.append(m); } if (i > head && f) td.style.background = '#' + f.slice(-6); if (i > head && c.font && c.font.bold) td.style.fontWeight = 700; if (i < head) td.colSpan = cols; else if (i === head) td.style.minWidth = Math.min(230, Math.max(44, Math.round((ws.getColumn(k).width || 10) * 6.6))) + 'px'; tr.append(td);
+      if (i < head) break;
+    }
+    T.append(tr);
+  }
+  $('vwBody').textContent = ''; $('vwBody').append(T); if (ws.rowCount > rows) $('vwBody').append(el('p', 'empty', `Chỉ hiện ${rows} dòng đầu. Mở bằng ứng dụng Excel để xem hết.`)); $('vwBody').scrollTo(0, 0);
 }
 const info = () => { $('expInfo').textContent = `${S.recs.length} máy, kèm bảng tổng hợp ${S.units.length} đơn vị.${S.recs.some(r => r.check) ? ` Còn ${S.recs.filter(r => r.check).length} máy cần xem lại số seri.` : ''}`; $('expWho').value = S.who; $('expName').textContent = 'Tên tệp: ' + fileName(); };
 
 /* ---------- Cập nhật phiên bản ---------- */
 const U = { info: null, state: '', at: 0, manual: false, asked: false };
-const idle = () => ['cam', 'form', 'pick', 'exp', 'ask'].every(x => $(x).hidden);
+const idle = () => ['cam', 'form', 'pick', 'exp', 'ask', 'files', 'view'].every(x => $(x).hidden);
 function checkUpd(manual) { if (!A || !A.checkUpdate) return; U.manual = !!manual; U.at = Date.now(); if (manual) toast('Đang kiểm tra bản mới…'); A.checkUpdate(); }
 function drawUpd() {
   $('upd').hidden = !U.info; if (!U.info) return; const v = U.info.versionName, s = U.state, b = $('updB');
@@ -482,7 +532,7 @@ window.appResumed = () => { if (camBack) { camBack = false; if (idle()) openCam(
 /* ---------- Nối nút ---------- */
 $('updB').onclick = () => { if (U.state === 'ready') A.installUpdate(); else { U.tapped = true; U.state = '0'; drawUpd(); A.downloadUpdate(); } };
 $('bUpd').onclick = () => checkUpd(true); $('bUpd').hidden = !(A && A.checkUpdate); $('ver').textContent = A && A.version ? 'Phiên bản ' + A.version() : '';
-window.goBack = () => { if (!$('ask').hidden) { askEnd && askEnd(false); return true; } if (!$('exp').hidden) { if (!$('expX').disabled) $('exp').hidden = true; return true; } if (!$('pick').hidden) { $('pick').hidden = true; return true; } if (!$('cam').hidden) { closeCam(); return true; } if (!$('form').hidden) { leave(); return true; } if (S.view !== 'vChup') { go('vChup'); return true; } return false; };
+window.goBack = () => { if (!$('ask').hidden) { askEnd && askEnd(false); return true; } if (!$('exp').hidden) { if (!$('expX').disabled) $('exp').hidden = true; return true; } if (!$('pick').hidden) { $('pick').hidden = true; return true; } if (!$('view').hidden) { closeView(); return true; } if (!$('files').hidden) { $('files').hidden = true; return true; } if (!$('cam').hidden) { closeCam(); return true; } if (!$('form').hidden) { leave(); return true; } if (S.view !== 'vChup') { go('vChup'); return true; } return false; };
 const leave = async () => { if (F && !F.rec && $('iSerial').value && !await ask('Bỏ máy này, không lưu?', 'Bỏ')) return; closeForm(); };
 let camBack = false; // đang chụp mà chuyển ứng dụng: tắt camera cho đỡ pin, quay lại thì tự mở tiếp
 window.appPaused = () => { if (stream) { closeCam(); camBack = true; } }; // hộp xin quyền camera cũng gây tạm dừng, lúc đó chưa có stream
@@ -491,6 +541,8 @@ $('bUnit').onclick = () => pickUnit(setUnit); $('bCam').onclick = () => openCam(
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.m)); $('camZ').onclick = () => setZoom(zoom >= 3 ? 1 : zoom + 1); $('camType').onchange = e => { S.type = e.target.value; kv('type', S.type); render(); };
 $('expWho').oninput = e => { S.who = e.target.value.trim().replace(/\s+/g, ' '); kv('who', S.who); $('expName').textContent = 'Tên tệp: ' + fileName(); }; $('savedX').onclick = undoAuto; $('camUnit').onclick = () => pickUnit(u => { setUnit(u); if (Q) Q.L = label(); camUnit(); }); $('bHand').onclick = () => S.unit ? openForm({}) : pickUnit(u => { setUnit(u); openForm({}); });
 ['fCam', 'fImg'].forEach(i => { $(i).onclick = e => { if (!S.unit) { e.preventDefault(); pickUnit(setUnit); toast('Chọn đơn vị trước'); } }; $(i).onchange = e => { const f = e.target.files[0]; e.target.value = ''; fromFile(f); }; });
+$('expFiles').onclick = openFiles; $('flX').onclick = () => { $('files').hidden = true; }; $('vwX').onclick = closeView; $('fOpen').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) viewFile(new Uint8Array(await f.arrayBuffer()), f.name); };
+$('vwSend').onclick = () => sendFile(V.u8, V.name).catch(e => toast('Không gửi được: ' + e.message)); $('vwOpen').onclick = () => { try { if (!A) return download(V.u8, V.name); if (!A.openIt) return toast('Cần cập nhật ứng dụng'); native(V.u8, /\.xlsx$/i.test(V.name) ? V.name : V.name + '.xlsx'); const e = A.openIt(); if (e) toast('Không mở được: ' + e); } catch (e) { toast('Không mở được: ' + e.message); } };
 $('bBlank').onclick = async () => { const L = S.recs.filter(r => !r.serial && !r.wait); if (!L.length || !await ask(`Xóa ${L.length} ảnh chưa có số seri? Không lấy lại được.`, 'Xóa')) return; try { await tx('rec', 'readwrite', s => { L.forEach(r => s.delete(r.id)); }); } catch (e) { return toast('Không xóa được'); } S.recs = S.recs.filter(r => !L.includes(r)); render(); toast(`Đã xóa ${L.length} ảnh`); };
 $('bFuse').onclick = fuseAll; $('tBoot').onchange = e => { S.boot = e.target.checked; kv('boot', S.boot); toast(S.boot ? 'Lần sau mở ứng dụng sẽ vào camera ngay' : 'Đã tắt'); };
 $('fMerge').onchange = e => { const f = [...e.target.files]; e.target.value = ''; mergeFiles(f); };
@@ -498,9 +550,9 @@ $('fXls').onchange = e => { const f = e.target.files[0]; e.target.value = ''; im
 $('bDef').onclick = async () => { S.units = await (await fetch('units.json')).json(); S.custom = false; await tx('kv', 'readwrite', s => s.delete('units')); if (!S.units.includes(S.unit)) S.unit = ''; render(); };
 $('camX').onclick = closeCam; $('camLast').onclick = () => { closeCam(); go('vMay'); }; $('bAll').onclick = () => go('vMay'); $('bNeed').onclick = () => { S.chk = 'x'; go('vMay'); }; $('fPic').onclick = () => $('fPic').classList.toggle('big');
 addEventListener('resize', layoutCam); $('vid').addEventListener('resize', layoutCam); $('camGo').onclick = () => take(); $('camT').onclick = () => { torch = !torch; $('camT').classList.toggle('on', torch); stream && stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch }] }).catch(() => toast('Không bật được đèn')); };
-$('fX').onclick = leave; $('fSave').onclick = () => save(false); $('fNext').onclick = () => save(true); $('fUnit').onclick = () => pickUnit(u => { F.unit = u; $('fUnit').textContent = cap(short(u)); if (!F.rec) setUnit(u); });
+$('fX').onclick = leave; $('fSave').onclick = () => save(false); $('fNext').onclick = () => save(true); $('fUnit').onclick = () => pickUnit(u => { F.unit = u; $('fUnit').textContent = cap(short(u)); draft(); if (!F.rec) setUnit(u); });
 $('fDel').onclick = async () => { const r = F.rec; if (!r || !await ask(`Xóa máy ${r.serial || 'chưa có seri'}? Không lấy lại được.`, 'Xóa')) return; await tx('rec', 'readwrite', s => s.delete(r.id)); S.recs = S.recs.filter(x => x.id !== r.id); closeForm(); render(); toast('Đã xóa'); };
-$('iSerial').oninput = () => { F.touched = true; F.via = 'Nhập tay'; check(); }; $('pX').onclick = () => { $('pick').hidden = true; };
+['iType', 'iModel', 'iUser', 'iNote'].forEach(k => { $(k).oninput = draft; $(k).onchange = draft; }); $('iSerial').oninput = () => { F.touched = true; F.via = 'Nhập tay'; check(); }; $('pX').onclick = () => { $('pick').hidden = true; };
 $('qPick').oninput = drawPick; $('qMay').oninput = () => { shown = 100; render(); }; $('qDv').oninput = render;
 $('bExcel').onclick = () => { $('toast').classList.remove('on'); info(); $('exp').hidden = false; }; $('expX').onclick = () => { $('exp').hidden = true; }; $('expSend').onclick = () => exportXlsx(true); $('expSave').onclick = () => exportXlsx(false);
 TYPES.forEach(t => { $('iType').append(new Option(t, t)); $('camType').append(new Option(t, t)); });
@@ -510,7 +562,7 @@ TYPES.forEach(t => { $('iType').append(new Option(t, t)); $('camType').append(ne
     S.recs = await tx('rec', 'readonly', s => s.getAll()); S.unit = await kv('unit') || ''; S.type = await kv('type') || S.type; S.who = await kv('who') || ''; if (!S.units.includes(S.unit)) S.unit = '';
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) { console.warn(e); toast('Không mở được bộ nhớ ứng dụng'); }
-  S.boot = !!await kv('boot').catch(() => false); $('tBoot').checked = S.boot; render(); if (S.boot && S.unit) openCam('auto');
+  S.boot = !!await kv('boot').catch(() => false); $('tBoot').checked = S.boot; render(); if (!await restoreDraft() && S.boot && S.unit) openCam('auto');
   // Cách đọc vừa cải tiến: đọc lại một lần các ảnh cũ chưa có seri, trùng thì tự gộp
   if (await kv('docLai').catch(() => 2) !== 2) { S.recs = S.recs.map(r => !r.serial && r.photo && !r.wait ? Object.assign({}, r, { wait: true }) : r); if (S.recs.some(r => r.wait)) { render(); toast('Đang đọc lại các ảnh chưa có seri'); readQueue().then(() => kv('docLai', 2)); } else kv('docLai', 2); }
   else if (S.recs.some(r => r.wait)) readQueue(); setTimeout(checkUpd, 2500); initZx().catch(e => console.warn(e)); setTimeout(() => ocr().catch(e => console.warn(e)), 1500);

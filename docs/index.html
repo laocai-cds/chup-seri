@@ -105,8 +105,20 @@
   <label class="chk"><input type="checkbox" id="expPic" checked> Kèm ảnh tem trong tệp</label>
   <button id="expSend" class="btn pri wide">Gửi qua Zalo, email</button>
   <button id="expSave" class="btn wide">Lưu vào máy</button>
+  <button id="expFiles" class="btn wide">Mở tệp Excel đã lưu</button>
   <button id="expX" class="btn plain wide">Đóng</button>
 </div></section>
+<section id="files" class="full sheet" hidden>
+  <div class="top"><button id="flX">Đóng</button><b>Tệp Excel đã lưu</b><span></span></div>
+  <div class="body"><div id="flList" class="list"></div>
+    <label class="btn wide"><svg class="i"><use href="#i-xls"/></svg>Mở tệp khác trong máy<input id="fOpen" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label></div>
+</section>
+<section id="view" class="full sheet" hidden>
+  <div class="top"><button id="vwX">Đóng</button><b id="vwT"></b><span></span></div>
+  <div class="chips row" id="vwTabs"></div>
+  <div id="vwBody"></div>
+  <div class="foot"><button id="vwSend" class="btn">Gửi</button><button id="vwOpen" class="btn pri"></button></div>
+</section>
 <section id="ask" class="dim" hidden><div class="card"><p id="askT"></p><button id="askY" class="btn pri wide"></button><button id="askN" class="btn wide">Không</button></div></section>
 <div id="toast" role="status"></div>
 <script src="lib/zxing.js"></script><script src="serial.js"></script><script src="app.js"></script><script src="web.js"></script>

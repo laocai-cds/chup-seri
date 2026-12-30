@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.5.3 (30/12/2026)
+
+- Lưu Excel xong có nút Mở tệp; thêm mục Mở tệp Excel đã lưu (giữ 10 tệp gần nhất).
+- Phiếu đang nhập dở được giữ lại khi ứng dụng bị tắt ngang.
+- Xem Excel ngay trong ứng dụng, kèm ảnh tem; mở tiếp bằng ứng dụng Excel hoặc gửi đi.
+
 ## 1.5.2 (30/12/2026)
 
 - Tem chỉ có mã sản phẩm (mã vạch bán hàng) thì dùng mã đó để nhận ra và gộp các lần chụp trùng, có ghi rõ chưa phải số seri.

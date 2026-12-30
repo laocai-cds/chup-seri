@@ -1,8 +1,8 @@
 {
- "versionCode": 12,
- "versionName": "1.5.2",
- "path": "1.5.2/ChupSeri.apk",
- "sha256": "fb278689df10347bba3c8a4a2f834fdb59ece1595e197a5a183c0cc6fbceabd3",
- "size": 6677925,
- "notes": "Hết chụp lặp cùng một tem, tự gộp ảnh trùng cũ."
+ "versionCode": 13,
+ "versionName": "1.5.3",
+ "path": "1.5.3/ChupSeri.apk",
+ "sha256": "19f9fc41e12c3282c8411e5e2f0597b9fb9255807bd4b7ac40efdfed6e4a90ef",
+ "size": 6682021,
+ "notes": "Mở và xem tệp Excel đã lưu, giữ phiếu đang nhập dở."
 }

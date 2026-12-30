@@ -225,6 +225,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String append(String b64) {
             try { out.write(Base64.decode(b64, Base64.DEFAULT)); return ""; } catch (Exception e) { return String.valueOf(e.getMessage()); }
         }
+        /** Mở tệp vừa nhận bằng ứng dụng đọc Excel trên máy. */
+        @JavascriptInterface public String openIt() {
+            try { out.close(); } catch (Exception e) { return String.valueOf(e.getMessage()); }
+            final File f = writing;
+            runOnUiThread(new Runnable() { public void run() {
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(FileProvider.uri(f), XLSX);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try { startActivity(i); } catch (Exception e) { js("toast", "Máy chưa có ứng dụng đọc Excel. Hãy cài Google Trang tính hoặc Microsoft Excel"); }
+            } });
+            return "";
+        }
         @JavascriptInterface public String finish(boolean share) {
             try {
                 out.close();
