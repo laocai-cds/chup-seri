@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.5.2 (30/12/2026)
+
+- Tem chỉ có mã sản phẩm (mã vạch bán hàng) thì dùng mã đó để nhận ra và gộp các lần chụp trùng, có ghi rõ chưa phải số seri.
+- Cầm rung tay không còn bị chụp lặp lại cùng một tem.
+- Tự đọc lại các ảnh cũ chưa có seri và gộp ảnh trùng; thêm nút xóa các ảnh chưa có seri.
+
 ## 1.5.1 (30/12/2026)
 
 - Đổi tên ứng dụng thành Chụp Seri Lào Cai.

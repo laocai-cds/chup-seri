@@ -73,7 +73,7 @@ async function fuseIn(old, n, drop) { // drop: dòng phải xóa vì đã gộp 
   const m = fuse(old, n, true); await tx('rec', 'readwrite', s => { if (drop) s.delete(drop.id); return s.put(m); });
   if (drop) S.recs = S.recs.filter(x => x !== drop); S.recs[S.recs.indexOf(old)] = m; return m;
 }
-const fusedMsg = (v, old, unit) => old.unit === unit ? `Seri ${v} đã có, tự gộp vào máy cũ` : `Seri ${v} đã có ở ${short(old.unit)}, đã gộp và đánh dấu xem lại`;
+const fusedMsg = (v, old, unit) => old.via === 'Mã sản phẩm' && old.unit === unit ? `Mã sản phẩm ${v} đã chụp, tự gộp` : old.unit === unit ? `Seri ${v} đã có, tự gộp vào máy cũ` : `Seri ${v} đã có ở ${short(old.unit)}, đã gộp và đánh dấu xem lại`;
 const exact = () => { const g = new Map(); S.recs.slice().sort((a, b) => a.at - b.at).forEach(r => { if (r.serial) g.has(r.serial) ? g.get(r.serial).push(r) : g.set(r.serial, [r]); }); return [...g.values()].filter(a => a.length > 1); };
 async function fuseAll() {
   const G = exact(), n = G.reduce((s, a) => s + a.length - 1, 0); if (!n || !await ask(`Gộp ${n} dòng trùng seri vào máy chụp trước? Thông tin khác nhau được ghi vào Ghi chú.`, 'Gộp')) return;
@@ -154,7 +154,7 @@ function setZoom(z) { // máy có zoom thật thì dùng, không thì phóng hì
 }
 const label = () => ({ cnt: new Map(), acc: new Map(), n: 0, tried: 0, miss: 0, vote: '', votes: 0 });
 function autoStart() {
-  Q = { L: label(), last: '', set: new Set(), ref: null, since: 0, reads: 0, label: false, done: null, prev: null, n: 0, rec: null }; $('saved').hidden = true; $('camType').value = S.type; camUnit();
+  Q = { L: label(), last: '', set: new Set(), ref: null, since: 0, reads: 0, label: false, held: '', done: null, prev: null, n: 0, rec: null }; $('saved').hidden = true; $('camType').value = S.type; camUnit();
   { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { } ocr().catch(() => { }); }
 }
 function camUnit() { $('camUnit').textContent = `${cap(short(S.unit))}, ${counts()[S.unit] || 0} máy`; }
@@ -185,12 +185,16 @@ async function accept(v, via, flag, c, others, note) {
   if (via === 'Đọc chữ' && near(v) && Q.L.votes < 4) return hint('Gần giống máy vừa lưu, đang đọc lại cho chắc'); // đọc ra như nhau 4 lần thì coi là máy khác cùng lô
   await autoSave(v, via, flag, c, note);
 }
+// Hai lần đọc chữ có phải cùng một tem không: so các cụm 3 ký tự, chịu được đọc sai vài chỗ
+const grams = t => { const s = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), g = new Set(); for (let i = 0; i + 3 <= s.length; i++) g.add(s.slice(i, i + 3)); return g; };
+const alike = (a, b) => { const x = grams(a), y = grams(b), n = Math.min(x.size, y.size); if (n < 6) return true; let k = 0; x.forEach(v => { if (y.has(v)) k++; }); return k / n >= .2; };
 async function autoStep() {
   const q = Q, c = grab(60), th = gray(c), steady = diff(th, q.prev) < 12; q.prev = th;
   if (q.done && diff(th, q.done) >= 14) q.done = null; // tem cũ đã rời khung: hai máy cùng loại có tem gần giống hệt nhau nên không so với ảnh cũ nữa
   if (diff(th, q.ref) >= 14) { q.ref = th; q.since = Date.now(); q.reads = 0; q.label = false; }
   const B = await codes(pixels(c)), alive = () => stream && auto && q === Q && $('pick').hidden; if (!alive()) return;
-  const R = Serial.rank(B, '').filter(x => x.s >= 30 && !notSerial.has(x.v)); let L = q.L;
+  const all = Serial.rank(B, ''), P = all.find(x => x.src === 'Mã sản phẩm'), R = all.filter(x => x.s >= 30 && x.src !== 'Mã sản phẩm' && !notSerial.has(x.v)); let L = q.L;
+  if (P) { q.label = true; if (!R.length && P.v === q.last && (q.done || q.reads)) return; } // vẫn là hộp vừa chụp
   if (R.length) {
     if (L.acc.size && !R.some(x => L.acc.has(x.v))) { L = q.L = label(); $('hits').textContent = ''; }
     R.forEach(x => L.cnt.set(x.v, (L.cnt.get(x.v) || 0) + 1)); // mã vạch mờ đôi khi đọc sai, chỉ tin mã đọc ra giống nhau ít nhất hai lần
@@ -204,7 +208,7 @@ async function autoStep() {
   }
   let text = '';
   if (!R.length || L.tried < 4) { L.tried++; try { text = await ocrRun(c, L.tried % 2 ? '6' : '11'); } catch (e) { console.warn(e); } if (!alive() || L !== q.L) return; }
-  if (text) q.reads++; if (R.length || Serial.looksLabel(text)) q.label = true;
+  q.reads++; if (R.length || P || Serial.looksLabel(text)) q.label = true; else if (text) q.held = ''; // tem cũ đã rời khung hẳn
   const K = Serial.rank(B, text), sure = K.find(x => /^Mã vạch/.test(x.src) && x.s >= 95), t = K.find(x => x.src === 'Chữ sau S/N');
   K.forEach(x => { if (x.s <= 10 && L.acc.has(x.v)) { L.acc.delete(x.v); notSerial.add(x.v); } });
   if (sure) pats.add(pat(sure.v)); if (sure) return accept(sure.v, 'Mã vạch', false, c, [...L.acc.keys()]);
@@ -212,10 +216,12 @@ async function autoStep() {
     L.votes = L.vote === t.v ? L.votes + 1 : 1; L.vote = t.v; if (L.votes >= 2) return accept(t.v, 'Đọc chữ', true, c, []); return hint('Đang đọc số seri, giữ yên');
   }
   // Tem nằm yên mà vẫn chưa chắc số seri: tự chụp luôn, đánh dấu để xem lại, không bắt bấm nút
+  if (P && !R.length && (q.reads >= 3 || q.last === P.v)) { q.held = ''; return accept(P.v, 'Mã sản phẩm', true, c, []); }
+  if (q.held && !R.length && alike(q.held, text)) { q.held = (q.held + ' ' + text).slice(-3000); return hint('Tem này đã chụp, đưa máy tiếp theo vào'); }
   if (q.label && (q.reads >= 3 || L.tried >= 4) && Date.now() - q.since > 4500 && !L.acc.has(q.last)) {
     const left = [...L.acc.entries()].filter(([v]) => L.cnt.get(v) >= 2).sort((a, b) => b[1] - a[1]).map(x => x[0]);
     if (left.length) return accept(left[0], 'Mã vạch', true, c, [], left.length > 1 ? 'Mã khác trên tem: ' + left.slice(1, 4).join(', ') : '');
-    q.done = th; q.L = label(); hint('Chưa đọc rõ, đã tự chụp để xem lại'); return snap();
+    q.done = th; q.held = text || '-'; q.L = label(); hint('Chưa đọc rõ, đã tự chụp để xem lại'); return snap();
   }
   if (!R.length) { if (text) hint(q.label ? 'Thấy tem, đang đọc số seri' : 'Đưa tem seri vào khung, giữ chắc tay'); return; }
   if (L.n >= 5 && !L.acc.has(q.last)) { const left = [...L.acc.keys()].filter(v => L.cnt.get(v) >= 2); if (left.length === 1 && L.acc.get(left[0]) >= 60) return accept(left[0], 'Mã vạch', true, c, []); if (left.length) { chips(left, 'Mã vạch'); hint('Chạm vào số seri đúng, hoặc giữ yên để máy tự lưu'); } }
@@ -236,12 +242,12 @@ async function readQueue() {
   for (let r; r = S.recs.find(x => x.wait);) {
     let K = [], c = null; try { c = await toCanvas(r.photo); const B = await codes(pixels(c)); K = Serial.rank(B, ''); const p = K.filter(x => pats.has(pat(x.v))); if (p.length === 1) K = [{ v: p[0].v, s: 100, src: 'Mã vạch' }]; else K = Serial.rank(B, await readText(c)); } catch (e) { console.warn(e); }
     if (!S.recs.includes(r)) continue; // đã sửa hoặc xóa trong lúc đọc
-    const t = K.find(x => x.s >= 35 && !notSerial.has(x.v)), old = t && S.recs.find(x => x !== r && x.serial === t.v), n = Object.assign({}, r, { wait: false }), left = S.recs.filter(x => x.wait).length - 1;
+    const t = K.find(x => x.s >= 35 && !notSerial.has(x.v)) || K.find(x => x.src === 'Mã sản phẩm'), old = t && S.recs.find(x => x !== r && x.serial === t.v), n = Object.assign({}, r, { wait: false }), left = S.recs.filter(x => x.wait).length - 1;
     if (old) {
-      const code = /^Mã vạch/.test(t.src); try { await fuseIn(old, Object.assign({}, r, { serial: t.v, via: code ? 'Mã vạch' : 'Đọc chữ', check: t.s < 95, photo: c ? canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)).toDataURL('image/jpeg', .72) : r.photo }), r); } catch (e) { console.warn(e); r.wait = false; continue; }
+      try { await fuseIn(old, Object.assign({}, r, { serial: t.v, via: viaOf(t.src), check: t.s < 95, photo: c ? canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)).toDataURL('image/jpeg', .72) : r.photo }), r); } catch (e) { console.warn(e); r.wait = false; continue; }
       if (Q && Q.rec === r) { Q.rec = null; $('saved').hidden = true; } if (Q && Q.n) Q.n--; if (stream) { beep(old.unit === r.unit); hint(fusedMsg(t.v, old, r.unit)); }
     } else {
-      if (t) { n.serial = t.v; n.via = /^Mã vạch/.test(t.src) ? 'Mã vạch' : 'Đọc chữ'; n.check = t.s < 95 || !!twin(t.v, n.via === 'Mã vạch', r); if (t.s >= 95) pats.add(pat(t.v)); if (c) n.photo = canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)).toDataURL('image/jpeg', .72); }
+      if (t) { n.serial = t.v; n.via = viaOf(t.src); n.check = t.s < 95 || !!twin(t.v, n.via === 'Mã vạch', r); if (t.s >= 95) pats.add(pat(t.v)); if (c) n.photo = canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)).toDataURL('image/jpeg', .72); }
       S.recs[S.recs.indexOf(r)] = n; try { await tx('rec', 'readwrite', s => s.put(n)); } catch (e) { console.warn(e); }
       if (Q && Q.rec === r) { Q.rec = n; if (n.serial) Q.last = n.serial; banner(n.serial || 'Chưa đọc được seri', n.serial ? `Đã lưu máy thứ ${Q.n}${n.check ? ', cần xem lại' : ''}` : 'Đã giữ ảnh, xem lại sau trong Danh sách máy'); }
       if (stream && !left) beep(!!n.serial);
@@ -280,12 +286,13 @@ async function read(c, picked) {
   try { text = await readText(c); } catch (e) { console.warn(e); bad = true; }
   if (!live()) return;
   const R = Serial.rank(B, text); show(R); F.text = text;
-  $('fState').textContent = R.length ? (R[0].s >= 60 && /^Mã vạch/.test(R[0].src) ? 'Đã đọc từ mã vạch. So lại với ảnh trước khi lưu.' : 'Đọc từ chữ in. Dễ nhầm 0 với O, 1 với I, 8 với B, hãy so lại với ảnh.') : bad ? 'Không đọc được chữ trên máy này. Hãy gõ số seri theo ảnh.' : 'Không thấy số seri. Hãy chụp gần hơn hoặc gõ tay theo ảnh.';
+  $('fState').textContent = R.length && R[0].src === 'Mã sản phẩm' ? 'Tem này chỉ có mã sản phẩm, máy cùng loại đều giống nhau. Nên tìm tem ghi S/N trên máy.' : R.length ? (R[0].s >= 60 && /^Mã vạch/.test(R[0].src) ? 'Đã đọc từ mã vạch. So lại với ảnh trước khi lưu.' : 'Đọc từ chữ in. Dễ nhầm 0 với O, 1 với I, 8 với B, hãy so lại với ảnh.') : bad ? 'Không đọc được chữ trên máy này. Hãy gõ số seri theo ảnh.' : 'Không thấy số seri. Hãy chụp gần hơn hoặc gõ tay theo ảnh.';
 }
+const viaOf = s => /^Mã vạch/.test(s) ? 'Mã vạch' : s === 'Mã sản phẩm' ? s : 'Đọc chữ';
 function show(R) {
-  if (R[0] && !F.touched) { $('iSerial').value = R[0].v; F.via = /^Mã vạch/.test(R[0].src) ? 'Mã vạch' : 'Đọc chữ'; }
+  if (R[0] && !F.touched) { $('iSerial').value = R[0].v; F.via = viaOf(R[0].src); }
   $('cands').textContent = ''; const cur = $('iSerial').value;
-  if (R.length > 1 || (R[0] && R[0].v !== cur)) R.forEach(x => { const b = el('button', x.v === cur ? 'on' : ''); b.append(el('span', 'mono', x.v), el('small', '', x.src)); b.onclick = () => { $('iSerial').value = x.v; F.touched = true; F.via = /^Mã vạch/.test(x.src) ? 'Mã vạch' : 'Đọc chữ'; show(R); check(); }; $('cands').append(b); });
+  if (R.length > 1 || (R[0] && R[0].v !== cur)) R.forEach(x => { const b = el('button', x.v === cur ? 'on' : ''); b.append(el('span', 'mono', x.v), el('small', '', x.src)); b.onclick = () => { $('iSerial').value = x.v; F.touched = true; F.via = viaOf(x.src); show(R); check(); }; $('cands').append(b); });
   check();
 }
 function dup() { const v = Serial.clean($('iSerial').value); return v && S.recs.find(r => r.serial === v && (!F.rec || r.id !== F.rec.id)); }
@@ -333,7 +340,7 @@ async function importUnits(f) {
 }
 
 /* ---------- Màn hình ---------- */
-function recRow(r, showUnit, w) { const b = el('button', 'item'); if (r.photo) { const i = el('img'); i.loading = 'lazy'; i.src = r.photo; i.alt = ''; b.append(i); } const d = el('div'); d.append(el('b', 'mono', r.serial || (r.wait ? 'Đang đọc…' : 'Chưa có seri')), el('small', '', [showUnit && cap(short(r.unit)), r.type, r.model, r.user].filter(Boolean).join(', ')), el('small', r.check ? 'flag' : '', r.check ? (r.serial ? 'Cần xem lại, so với ảnh' : 'Mở ảnh để nhập số seri') : when(r.at))); if (r.times > 1) d.append(el('small', '', `Đã gộp ${r.times} lần chụp`)); if (w) d.append(el('small', w.bad ? 'bad' : 'flag', `${w.bad ? 'Trùng' : 'Gần giống'} ${w.other.serial}, ${short(w.other.unit)}`)); b.append(d); b.onclick = () => openForm({ rec: r }); return b; }
+function recRow(r, showUnit, w) { const b = el('button', 'item'); if (r.photo) { const i = el('img'); i.loading = 'lazy'; i.src = r.photo; i.alt = ''; b.append(i); } const d = el('div'); d.append(el('b', 'mono', r.serial || (r.wait ? 'Đang đọc…' : 'Chưa có seri')), el('small', '', [showUnit && cap(short(r.unit)), r.type, r.model, r.user].filter(Boolean).join(', ')), el('small', r.check ? 'flag' : '', r.check ? (r.via === 'Mã sản phẩm' ? 'Mã sản phẩm, chưa phải số seri' : r.serial ? 'Cần xem lại, so với ảnh' : 'Mở ảnh để nhập số seri') : when(r.at))); if (r.times > 1) d.append(el('small', '', `Đã gộp ${r.times} lần chụp`)); if (w) d.append(el('small', w.bad ? 'bad' : 'flag', `${w.bad ? 'Trùng' : 'Gần giống'} ${w.other.serial}, ${short(w.other.unit)}`)); b.append(d); b.onclick = () => openForm({ rec: r }); return b; }
 let shown = 100;
 function render() {
   const c = counts(), done = S.units.filter(u => c[u]).length;
@@ -347,7 +354,7 @@ function render() {
   if (S.view === 'vMay') {
     const W = warnings(S.recs), nc = S.recs.filter(r => r.check).length; if ((S.chk === 'x' && !nc) || (S.chk === 'd' && !W.size)) S.chk = '';
     $('mFilter').textContent = ''; if (nc || W.size) [['', 'Tất cả'], nc && ['x', `Cần xem lại (${nc})`], W.size && ['d', `Trùng, gần giống (${W.size})`]].filter(Boolean).forEach(([k, t]) => { const b = el('button', (S.chk || '') === k ? 'on' : '', t); b.onclick = () => { S.chk = k; render(); }; $('mFilter').append(b); });
-    const q = plain($('qMay').value.trim()), L = (S.chk === 'd' ? byNew.slice().sort((a, b) => Serial.fold(a.serial) < Serial.fold(b.serial) ? -1 : 1) : byNew).filter(r => (!S.chk || (S.chk === 'd' ? W.has(r.id) : r.check)) && (!q || plain([r.serial, r.unit, r.type, r.model, r.user, r.note].join(' ')).includes(q))), box = $('list'); box.textContent = ''; $('bFuse').hidden = S.chk !== 'd' || !exact().length;
+    const q = plain($('qMay').value.trim()), L = (S.chk === 'd' ? byNew.slice().sort((a, b) => Serial.fold(a.serial) < Serial.fold(b.serial) ? -1 : 1) : byNew).filter(r => (!S.chk || (S.chk === 'd' ? W.has(r.id) : r.check)) && (!q || plain([r.serial, r.unit, r.type, r.model, r.user, r.note].join(' ')).includes(q))), box = $('list'); box.textContent = ''; $('bFuse').hidden = S.chk !== 'd' || !exact().length; const nb = S.recs.filter(r => !r.serial && !r.wait).length; $('bBlank').hidden = S.chk !== 'x' || !nb; $('bBlank').textContent = `Xóa ${nb} ảnh chưa có seri`;
     L.slice(0, shown).forEach(r => box.append(recRow(r, true, W.get(r.id))));
     if (L.length > shown) { const m = el('button', 'btn wide', `Xem thêm ${L.length - shown} máy`); m.onclick = () => { shown += 100; render(); }; box.append(m); }
     if (!L.length) box.append(el('p', 'empty', q ? 'Không tìm thấy.' : 'Chưa có máy nào.'));
@@ -484,6 +491,7 @@ $('bUnit').onclick = () => pickUnit(setUnit); $('bCam').onclick = () => openCam(
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.m)); $('camZ').onclick = () => setZoom(zoom >= 3 ? 1 : zoom + 1); $('camType').onchange = e => { S.type = e.target.value; kv('type', S.type); render(); };
 $('expWho').oninput = e => { S.who = e.target.value.trim().replace(/\s+/g, ' '); kv('who', S.who); $('expName').textContent = 'Tên tệp: ' + fileName(); }; $('savedX').onclick = undoAuto; $('camUnit').onclick = () => pickUnit(u => { setUnit(u); if (Q) Q.L = label(); camUnit(); }); $('bHand').onclick = () => S.unit ? openForm({}) : pickUnit(u => { setUnit(u); openForm({}); });
 ['fCam', 'fImg'].forEach(i => { $(i).onclick = e => { if (!S.unit) { e.preventDefault(); pickUnit(setUnit); toast('Chọn đơn vị trước'); } }; $(i).onchange = e => { const f = e.target.files[0]; e.target.value = ''; fromFile(f); }; });
+$('bBlank').onclick = async () => { const L = S.recs.filter(r => !r.serial && !r.wait); if (!L.length || !await ask(`Xóa ${L.length} ảnh chưa có số seri? Không lấy lại được.`, 'Xóa')) return; try { await tx('rec', 'readwrite', s => { L.forEach(r => s.delete(r.id)); }); } catch (e) { return toast('Không xóa được'); } S.recs = S.recs.filter(r => !L.includes(r)); render(); toast(`Đã xóa ${L.length} ảnh`); };
 $('bFuse').onclick = fuseAll; $('tBoot').onchange = e => { S.boot = e.target.checked; kv('boot', S.boot); toast(S.boot ? 'Lần sau mở ứng dụng sẽ vào camera ngay' : 'Đã tắt'); };
 $('fMerge').onchange = e => { const f = [...e.target.files]; e.target.value = ''; mergeFiles(f); };
 $('fXls').onchange = e => { const f = e.target.files[0]; e.target.value = ''; importUnits(f); };
@@ -503,5 +511,7 @@ TYPES.forEach(t => { $('iType').append(new Option(t, t)); $('camType').append(ne
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) { console.warn(e); toast('Không mở được bộ nhớ ứng dụng'); }
   S.boot = !!await kv('boot').catch(() => false); $('tBoot').checked = S.boot; render(); if (S.boot && S.unit) openCam('auto');
-  if (S.recs.some(r => r.wait)) readQueue(); setTimeout(checkUpd, 2500); initZx().catch(e => console.warn(e)); setTimeout(() => ocr().catch(e => console.warn(e)), 1500);
+  // Cách đọc vừa cải tiến: đọc lại một lần các ảnh cũ chưa có seri, trùng thì tự gộp
+  if (await kv('docLai').catch(() => 2) !== 2) { S.recs = S.recs.map(r => !r.serial && r.photo && !r.wait ? Object.assign({}, r, { wait: true }) : r); if (S.recs.some(r => r.wait)) { render(); toast('Đang đọc lại các ảnh chưa có seri'); readQueue().then(() => kv('docLai', 2)); } else kv('docLai', 2); }
+  else if (S.recs.some(r => r.wait)) readQueue(); setTimeout(checkUpd, 2500); initZx().catch(e => console.warn(e)); setTimeout(() => ocr().catch(e => console.warn(e)), 1500);
 })();

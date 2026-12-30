@@ -35,8 +35,9 @@
       // Tem Lenovo: 1S + mã máy 10 ký tự + seri 8 ký tự
       if (/^1S[A-Z0-9]{18}$/.test(v)) { out.push({ v: v.slice(-8), s: 88, src: 'Mã vạch Lenovo' }); return; }
       let s = 60;
-      if (/EAN|UPC/i.test(f)) s = 5;
-      else if (!/\d/.test(v)) s = 15;
+      // Mã vạch bán hàng: máy cùng loại đều giống nhau, chỉ dùng khi trên tem không có số seri
+      if (/EAN|UPC/i.test(f)) { out.push({ v, s: 30, src: 'Mã sản phẩm' }); return; }
+      if (!/\d/.test(v)) s = 15;
       else if (/^\d+$/.test(v)) s = v.length >= 12 ? 40 : 35;
       if (v.length < 7 || v.length > 24) s -= 20;
       out.push({ v, s, src: 'Mã vạch' });
