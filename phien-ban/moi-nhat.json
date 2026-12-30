@@ -1,8 +1,8 @@
 {
- "versionCode": 24,
- "versionName": "1.7.3",
- "path": "1.7.3/ChupSeri.apk",
- "sha256": "bf87281e6ead0f95aa09118d54f648a0883fad1888687c3a876573d8ec16256b",
- "size": 6653387,
- "notes": "Màn hình chính gọn trong một khung nhìn"
+ "versionCode": 25,
+ "versionName": "1.7.4",
+ "path": "1.7.4/ChupSeri.apk",
+ "sha256": "909b47f792cb22d96e364b06757085a0ea347a8519a5b8bb100fc0317e93e097",
+ "size": 6657483,
+ "notes": "Hướng dẫn rõ khi gửi tệp qua Zalo"
 }

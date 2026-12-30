@@ -542,10 +542,19 @@ async function mergeFiles(files) {
   try { await keep(st => { add.forEach(r => st.put(r)); upd.forEach(r => st.put(r)); }); } catch (e) { return toast('Không lưu được, bộ nhớ máy có thể đã đầy'); }
   S.recs = S.recs.map(r => upd.get(r.id) || r); S.recs.push(...add); const n = [...warnings(S.recs).values()].filter(x => !x.bad).length; S.chk = ''; render(); toast(`Đã thêm ${add.length} máy${upd.size ? `, bổ sung ${upd.size} máy` : ''}${n ? `. Có ${n} máy seri gần giống nhau, xem mục Trùng` : ''}`);
 }
-async function webShare(share, u8, name) { // bản web: mở bảng chia sẻ của máy, không có thì tải tệp về
+// Bản web: mở bảng chia sẻ của máy. Trình duyệt Android không cho trang web chia sẻ thẳng tệp Excel, khi đó tải tệp về và chỉ cách gửi
+async function webShare(share, u8, name) {
   if (!share || !navigator.canShare) return false;
   const f = new File([u8], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); if (!navigator.canShare({ files: [f] })) return false;
-  try { await navigator.share({ files: [f] }); return true; } catch (e) { return e.name === 'AbortError'; }
+  const go = async () => { try { await navigator.share({ files: [f] }); return true; } catch (e) { return e.name === 'AbortError'; } };
+  if (!navigator.userActivation || navigator.userActivation.isActive) return go();
+  return !await ask('Tệp đã tạo xong.', 'Gửi tệp', 'Đóng') || go(); // tạo tệp lâu quá thì trình duyệt đòi chạm lại một lần
+}
+const APK = 'https://github.com/laocai-cds/chup-seri/raw/main/phien-ban/ChupSeri.apk';
+async function howToSend(name) {
+  const droid = /Android/i.test(navigator.userAgent);
+  const t = `Đã tải tệp về máy:\n${name}\n\nCách gửi qua Zalo:\n1. Mở Zalo, vào người hoặc nhóm cần gửi.\n2. Bấm nút … cạnh ô nhắn tin, chọn Tài liệu.\n3. Chọn tệp trên trong mục Tải về (Download).` + (droid ? '\n\nTrình duyệt không cho trang web gửi thẳng tệp Excel sang Zalo. Bản ứng dụng Android thì gửi được ngay.' : '');
+  if (await ask(t, droid ? 'Tải ứng dụng Android' : 'Đã hiểu', 'Đóng') && droid) location.href = APK;
 }
 const fileName = () => { // tên không dấu để gửi Zalo, email không bị lỗi chữ
   const d = new Date(), w = plain(S.who).split(/[^a-z0-9]+/).filter(Boolean).map(cap).join('').slice(0, 40);
@@ -561,16 +570,16 @@ function native(u8, name) { // chuyển tệp sang phần Android theo từng kh
   let e = A.begin(name); if (e) throw new Error(e); for (let i = 0, K = 393216; i < u8.length; i += K) if (e = A.append(toB64(u8.subarray(i, i + K)))) throw new Error(e);
 }
 function download(u8, name) { const a = el('a'); a.href = URL.createObjectURL(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
-async function sendFile(u8, name) { if (A) { native(u8, name); const r = A.finish(true); if (r.startsWith('LOI:')) throw new Error(r.slice(4)); } else if (!await webShare(true, u8, name)) download(u8, name); }
+async function sendFile(u8, name) { if (A) { native(u8, name); const r = A.finish(true); if (r.startsWith('LOI:')) throw new Error(r.slice(4)); } else if (!await webShare(true, u8, name)) { download(u8, name); return 'tải'; } }
 async function exportXlsx(share) {
   const bs = ['expSend', 'expSave', 'expFiles', 'expX'].map($); bs.forEach(b => b.disabled = true); $('expInfo').textContent = 'Đang tạo tệp…'; let saved = '';
   try {
     const name = fileName(), D = exportRows(), u8 = await workbook($('expPic').checked, D); let r = '';
-    if (share) await sendFile(u8, name);
+    let how = ''; if (share) how = await sendFile(u8, name);
     else { if (A) { native(u8, name); r = A.finish(false); if (r.startsWith('LOI:')) throw new Error(r.slice(4)); } else download(u8, name); if (r !== 'CHO') saved = A ? 'Đã lưu vào ' + r : 'Đã tải tệp ' + name; }
     if (share || saved) try { await keepFile(name, u8, D.length); } catch (e) { console.warn(e); }
     $('exp').hidden = true; bs.forEach(b => b.disabled = false);
-    if (saved && await ask(saved, 'Mở tệp', 'Đóng')) await viewFile(u8, name);
+    if (saved && await ask(saved, 'Mở tệp', 'Đóng')) await viewFile(u8, name); if (how === 'tải') await howToSend(name);
   } catch (e) { console.warn(e); toast('Không xuất được: ' + e.message); info(); }
   bs.forEach(b => b.disabled = false);
 }
@@ -643,7 +652,7 @@ $('bUnit').onclick = () => pickUnit(setUnit); $('bAuto').onclick = () => openCam
 $('expWho').oninput = e => { S.who = e.target.value.trim().replace(/\s+/g, ' '); kv('who', S.who); $('expName').textContent = 'Tên tệp: ' + fileName(); }; $('savedX').onclick = undoAuto; $('undoB').onclick = undrop; $('camUnit').onclick = () => pickUnit(u => { setUnit(u); if (Q) Q.L = label(); camUnit(); }); $('bHand').onclick = () => S.unit ? openForm({}) : pickUnit(u => { setUnit(u); openForm({}); });
 ['fCam', 'fImg'].forEach(i => { $(i).onclick = e => { if (!S.unit) { e.preventDefault(); pickUnit(setUnit); toast('Chọn đơn vị trước'); } }; $(i).onchange = e => { const f = e.target.files[0]; e.target.value = ''; fromFile(f); }; });
 $('expOnly').onchange = info; $('expFiles').onclick = openFiles; $('flX').onclick = () => { $('files').hidden = true; }; $('vwX').onclick = closeView; $('fOpen').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) viewFile(new Uint8Array(await f.arrayBuffer()), f.name); };
-$('vwSend').onclick = () => sendFile(V.u8, V.name).catch(e => toast('Không gửi được: ' + e.message)); $('vwOpen').onclick = () => { try { if (!A) return download(V.u8, V.name); if (!A.openIt) return toast('Cần cập nhật ứng dụng'); native(V.u8, /\.xlsx$/i.test(V.name) ? V.name : V.name + '.xlsx'); const e = A.openIt(); if (e) toast('Không mở được: ' + e); } catch (e) { toast('Không mở được: ' + e.message); } };
+$('vwSend').onclick = () => { const n = V.name; return sendFile(V.u8, n).then(h => h === 'tải' && howToSend(n)).catch(e => toast('Không gửi được: ' + e.message)); }; $('vwOpen').onclick = () => { try { if (!A) return download(V.u8, V.name); if (!A.openIt) return toast('Cần cập nhật ứng dụng'); native(V.u8, /\.xlsx$/i.test(V.name) ? V.name : V.name + '.xlsx'); const e = A.openIt(); if (e) toast('Không mở được: ' + e); } catch (e) { toast('Không mở được: ' + e.message); } };
 $('bBlank').onclick = async () => { const L = S.recs.filter(junk); if (!L.length || !await ask(`Xóa ${L.length} ảnh không có số seri? Không lấy lại được.`, 'Xóa')) return; try { await keep(s => { L.forEach(r => s.delete(r.id)); }); } catch (e) { return toast('Không xóa được'); } S.recs = S.recs.filter(r => !L.includes(r)); render(); toast(`Đã xóa ${L.length} ảnh`); };
 $('bFuse').onclick = fuseAll;
 $('fMerge').onchange = e => { const f = [...e.target.files]; e.target.value = ''; mergeFiles(f); };

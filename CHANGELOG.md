@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.7.4 (30/12/2026)
+
+- Bản web: khi trình duyệt không cho gửi thẳng tệp Excel qua Zalo, ứng dụng tải tệp về và chỉ rõ cách gửi. Trước đây chỉ tải về mà không báo.
+
 ## 1.7.3 (30/12/2026)
 
 - Màn hình chính nằm gọn trong một khung nhìn, không phải vuốt. Danh sách vừa chụp tự hiện nhiều hay ít theo chiều cao máy.
