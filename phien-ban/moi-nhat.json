@@ -1,8 +1,8 @@
 {
- "versionCode": 15,
- "versionName": "1.6.0",
- "path": "1.6.0/ChupSeri.apk",
- "sha256": "b78dc672cb9da7dce67b2ee72ad593cfdd526b9840f007bdb744b8db7494dee6",
+ "versionCode": 16,
+ "versionName": "1.6.1",
+ "path": "1.6.1/ChupSeri.apk",
+ "sha256": "ed2ca2efaa0af161ae708f7b35823384f8649c2a19cd51d75df2f386374904b1",
  "size": 6255958,
- "notes": "Chỉ lấy phần số, nhận nhanh hơn, tem ngược cũng đọc; chọn thiết bị bằng 6 ô có hình"
+ "notes": "Bỏ mục vào camera ngay; mở ứng dụng luôn chọn sẵn Máy bàn"
 }

@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.6.1 (30/12/2026)
+
+- Bỏ mục "Mở ứng dụng là vào camera ngay".
+- Mỗi lần mở ứng dụng, loại thiết bị luôn chọn sẵn Máy bàn.
+
 ## 1.6.0 (30/12/2026)
 
 - Chỉ còn một chế độ: nhìn thấy số là tự chụp. Bỏ hàng Tự động, Bấm nhanh, Từng máy trong camera.
