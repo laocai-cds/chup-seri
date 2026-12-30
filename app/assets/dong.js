@@ -3,22 +3,31 @@
 (function (g) {
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const ctx = c => c.getContext('2d', { willReadFrequently: true });
+  // Vạch của mã vạch chỉ đổi sáng tối theo một chiều, chữ thì đổi theo cả hai chiều
+  function wavy(v, W, x0, y0, w, h) {
+    let dx = 0, dy = 0; const a = y0 + Math.ceil(h * .2), b = y0 + Math.floor(h * .8);
+    for (let y = a; y < b; y++) for (let x = x0 + 1, i = y * W + x; x < x0 + w - 1; x++, i++) { dx += Math.abs(v[i + 1] - v[i - 1]); dy += Math.abs(v[i + W] - v[i - W]); }
+    return dy > dx * .3 && dx > dy * .3 && dx > 5.5 * Math.max(1, (b - a) * (w - 2)); // quá phẳng là nhiễu ở vùng tối
+  }
   // Các ô có dáng một chữ cái: tách nền theo độ sáng quanh nó, chịu được bóng và lóa một phần
-  function boxes(v, W, H, I, light) {
+  function boxes(v, W, H, I, light, soft) {
     const r = Math.round(W / 36), S = W + 1, bin = new Uint8Array(W * H), out = [];
     for (let y = 0; y < H; y++) {
       const a = Math.max(0, y - r), b = Math.min(H, y + r + 1);
-      for (let x = 0; x < W; x++) { const l = Math.max(0, x - r), q = Math.min(W, x + r + 1), m = (I[b * S + q] - I[a * S + q] - I[b * S + l] + I[a * S + l]) / ((b - a) * (q - l)), d = light ? v[y * W + x] - m : m - v[y * W + x]; if (d > Math.max(10, m * .1)) bin[y * W + x] = 1; }
+      for (let x = 0; x < W; x++) { const l = Math.max(0, x - r), q = Math.min(W, x + r + 1), m = (I[b * S + q] - I[a * S + q] - I[b * S + l] + I[a * S + l]) / ((b - a) * (q - l)), d = light ? v[y * W + x] - m : m - v[y * W + x]; if (d > (soft ? Math.max(6, m * .045) : Math.max(10, m * .1))) bin[y * W + x] = 1; }
     }
     const st = new Int32Array(W * H);
     for (let i = 0; i < bin.length; i++) {
-      if (!bin[i]) continue; let n = 0, k = 0, x0 = W, x1 = 0, y0 = H, y1 = 0; st[k++] = i; bin[i] = 0;
-      while (k) { const p = st[--k], x = p % W, y = (p - x) / W; n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (!bin[i]) continue; let n = 0, k = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; const X0 = i % W; st[k++] = i; bin[i] = 0;
+      while (k) { const p = st[--k], x = p % W, y = (p - x) / W, u = x - X0; n++; sx += u; sy += y; sxx += u * u; sxy += u * y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy, t = Y * W + X; if (X >= 0 && Y >= 0 && X < W && Y < H && bin[t]) { bin[t] = 0; st[k++] = t; } } }
-      const w = x1 - x0 + 1, h = y1 - y0 + 1; if (h >= 8 && h <= H * .16 && w <= h * 2.4 && h <= w * 7 && n >= w * h * .14) out.push({ x: x0, y: y0, w, h, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
+      const w = x1 - x0 + 1, h0 = y1 - y0 + 1; let h = h0, a = 0; // ảnh mờ: nhiều chữ dính thành một mảng dài, tính luôn độ nghiêng của mảng
+      if (w > h0 * 2) { a = (sxy - sx * sy / n) / Math.max(1, sxx - sx * sx / n); h = Math.max(4, h0 - Math.abs(a) * w); }
+      if (h >= 8 && h0 <= H * .2 && h <= H * .16 && w <= h * 16 && h <= w * 7 && n >= w * h * (w > h * 2 ? .25 : .14) && (w < h * 2 || (n < w * h * .85 && wavy(v, W, x0, y0, w, h0)))) out.push({ x: x0, y: y0, w, h, a, e: Math.max(1, Math.round(w / h / .75)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
     }
     return out;
   }
+  const many = l => l.reduce((s, b) => s + b.e, 0); // số chữ ước chừng
   function group(B) {
     const L = []; B.sort((a, b) => a.x - b.x);
     for (const b of B) {
@@ -27,38 +36,58 @@
       if (best) best.push(b); else L.push([b]);
     }
     // vạch của mã vạch: ô nào cũng cao và hẹp
-    return L.filter(l => l.length >= 5 && l.map(b => b.w / b.h).sort((a, b) => a - b)[l.length >> 1] > .3);
+    return L.filter(l => many(l) >= 4 && l.map(b => b.w / b.h).sort((a, b) => a - b)[l.length >> 1] > .3);
   }
-  function scan(c, light) {
+  const mid = (a, q) => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) * q)];
+  // Đường nằm giữa dòng: chỉ tính theo các chữ còn nguyên, bỏ chữ bị vỡ vì mờ
+  let tilt = 0; // độ nghiêng chung của cả tem, dùng cho dòng ngắn
+  const span = l => Math.max(...l.map(b => b.x + b.w)) - Math.min(...l.map(b => b.x));
+  function fit(l, own) {
+    const h = mid(l.map(b => b.h), .75), W = l.filter(b => b.h > h * .8), n = W.length, mx = W.reduce((s, b) => s + b.cx, 0) / n, my = W.reduce((s, b) => s + b.cy, 0) / n, long = W.slice().sort((p, q) => q.w - p.w)[0], a = n < 3 ? long.a : W.reduce((s, b) => s + (b.cx - mx) * (b.cy - my), 0) / Math.max(1, W.reduce((s, b) => s + (b.cx - mx) ** 2, 0)); return { h, a: own || span(l) > h * 14 ? a : tilt, mx, my };
+  }
+  // Kéo dài dòng: gom các nhóm số cách xa và các mảnh chữ nằm trên cùng một đường
+  function extend(L, B, v, W) {
+    const out = []; L.sort((a, b) => span(b) - span(a));
+    const sl = L.map(l => [fit(l, true).a, span(l) ** 2]).sort((a, b) => a[0] - b[0]), all = sl.reduce((s, x) => s + x[1], 0); let acc = 0; tilt = 0; for (const [a, w] of sl) if ((acc += w) >= all / 2) { tilt = a; break; }
+    for (let l of L) {
+      if (out.some(o => l.filter(b => o.includes(b)).length > l.length / 2)) continue; l = l.slice();
+      for (let more = true; more;) {
+        more = false; const f = fit(l), x0 = Math.min(...l.map(b => b.x)), x1 = Math.max(...l.map(b => b.x + b.w));
+        for (const b of B) if (!l.includes(b) && b.h > f.h * .28 && b.h < f.h * 1.35 && b.w < f.h * 16 && Math.abs(b.cy - (f.my + f.a * (b.cx - f.mx))) < f.h * .42 && b.x - x1 < f.h * 4.5 && x0 - b.x - b.w < f.h * 4.5) { l.push(b); more = true; }
+      }
+      out.push(l.sort((a, b) => a.x - b.x));
+    }
+    return out.filter(l => { if (many(l) < 5) return false; const x0 = l[0].x, x1 = Math.max(...l.map(b => b.x + b.w)), y0 = Math.min(...l.map(b => b.y)), y1 = Math.max(...l.map(b => b.y + b.h)); return wavy(v, W, x0, y0, x1 - x0, y1 - y0); });
+  }
+  function scan(c, light, soft) {
     const W = c.width, H = c.height, d = ctx(c).getImageData(0, 0, W, H).data, v = new Uint8Array(W * H), S = W + 1, I = new Float64Array(S * (H + 1));
     for (let y = 0, i = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++, i++) { v[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8; s += v[i]; I[(y + 1) * S + x + 1] = I[y * S + x + 1] + s; } }
-    return group(boxes(v, W, H, I, light)).map(l => {
-      const n = l.length, mx = l.reduce((s, b) => s + b.cx, 0) / n, my = l.reduce((s, b) => s + b.cy, 0) / n, a = l.reduce((s, b) => s + (b.cx - mx) * (b.cy - my), 0) / Math.max(1, l.reduce((s, b) => s + (b.cx - mx) ** 2, 0)), hs = l.map(b => b.h).sort((p, q) => p - q);
-      const h = hs[Math.floor(n * .7)], x0 = l[0].x, x1 = Math.max(...l.map(b => b.x + b.w)); return { n, a: Math.atan(a), h, len: x1 - x0, cx: (x0 + x1) / 2, cy: my + a * ((x0 + x1) / 2 - mx), light };
+    const B = boxes(v, W, H, I, light, soft); return extend(group(B), B, v, W).map(l => {
+      const f = fit(l), x0 = l[0].x, x1 = Math.max(...l.map(b => b.x + b.w)), n = many(l.filter(b => b.h > f.h * .7)); return { n, a: Math.atan(f.a), h: f.h, len: x1 - x0, cx: (x0 + x1) / 2, cy: f.my + f.a * ((x0 + x1) / 2 - f.mx), light };
     });
   }
   const weigh = L => L.reduce((s, l) => s + l.n * l.n, 0);
   /** find(ảnh) → { canvas, rot, n } : rot là 0 hoặc 90, còn ngược hay xuôi thì phải đọc thử mới biết. Không có dòng nào thì trả về null */
   g.Dong = { find(c, spin) {
     let win = null;
-    for (const rot of [0, 90]) {
+    for (const soft of [false, true]) { if (soft && win && win.w >= 60) break; for (const rot of [0, 90]) { // chữ rõ thì một lượt là đủ, mờ mới nới ngưỡng
       const s = rot ? spin(c, 90) : c, k = Math.min(1, 900 / Math.max(s.width, s.height)), t = mk(Math.round(s.width * k), Math.round(s.height * k)), x = ctx(t); x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, t.width, t.height);
-      for (const light of [false, true]) { const L = scan(t, light), w = weigh(L); if (L.length && (!win || w > win.w * (light ? 1.3 : 1))) win = { L, w, s, k, rot }; }
-    }
+      for (const light of [false, true]) { const L = scan(t, light, soft), w = weigh(L); if (L.length && (!win || w > win.w * (light ? 1.3 : 1))) win = { L, w, s, k, rot }; }
+    } }
     if (!win) return null;
-    const cut = (list, TH) => {
-    const L = list, P = 12, R = L.map(l => { const z = TH / l.h; return { l, z, w: Math.min(1500, Math.ceil((l.len + l.h * 2.6) * z)), h: Math.ceil(l.h * 1.7 * z) }; });
+    const cut = (list, TH, one) => { // one: chỉ một dòng, cao đúng 32 điểm, cho bộ đọc riêng
+    const L = list, P = 12, R = L.map(l => { const z = TH / l.h; return { l, z, w: Math.min(one ? 900 : 1500, Math.ceil((l.len + l.h * (one ? 1.8 : 2.6)) * z)), h: one ? 32 : Math.ceil(l.h * 1.7 * z) }; });
     const o = mk(Math.max(...R.map(r => r.w)) + 40, R.reduce((s, r) => s + r.h + P, P)), x = ctx(o); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); let y = P;
     for (const r of R) {
       const t = mk(r.w, r.h), u = ctx(t); u.imageSmoothingQuality = 'high'; u.translate(r.w / 2, r.h / 2); u.scale(r.z * win.k, r.z * win.k); u.rotate(-r.l.a); u.drawImage(win.s, -r.l.cx / win.k * 1, -r.l.cy / win.k * 1);
       const im = u.getImageData(0, 0, r.w, r.h), d = im.data, q = new Array(256).fill(0); for (let i = 0; i < d.length; i += 4) { const v = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8; d[i] = r.l.light ? 255 - v : v; q[d[i]]++; }
       const n = d.length / 4; let lo = 0, hi = 255, a = 0; while ((a += q[lo]) < n * .03) lo++; a = 0; while ((a += q[hi]) < n * .35) hi--; const f = 255 / Math.max(25, hi - lo);
       for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, (d[i] - lo) * f)); for (let i = 3; i < d.length; i += 4) d[i] = 255;
-      u.setTransform(1, 0, 0, 1, 0, 0); u.putImageData(im, 0, 0); x.drawImage(t, 20, y); y += r.h + P;
+      u.setTransform(1, 0, 0, 1, 0, 0); u.putImageData(im, 0, 0); if (one) return t; x.drawImage(t, 20, y); y += r.h + P;
     }
     return o; };
     const all = win.L.sort((a, b) => b.n - a.n).slice(0, 12).sort((a, b) => a.cy - b.cy);
     // nums: từng dòng có thể là dãy 13 số, cắt riêng ở cỡ lớn
-    return { canvas: cut(all, 30), rot: win.rot, n: all.length, nums: th => all.filter(l => l.n >= 11 && l.n <= 18).slice(0, 3).map(l => cut([l], th)) };
+    return { canvas: () => cut(all, 30), rot: win.rot, n: all.length, strips: () => all.map(l => cut([l], 19, true)), nums: th => all.filter(l => l.len / l.h > 6.5 && l.len / l.h < 24).sort((a, b) => b.n - a.n).slice(0, 3).map(l => cut([l], th)) };
   } };
 })(window);

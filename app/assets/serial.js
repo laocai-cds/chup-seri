@@ -19,6 +19,7 @@
         if (t) out.push({ v: clean(t), s: 90, src: 'Chữ sau S/N' });
       } else if (!NOT.test(l)) token(l).forEach(t => {
         t = clean(t);
+        if (/^[\d.\-\/]+(?:VAC|VDC|V|HZ|W|KW|MA|A|KG|MM|CM)$|\dV.{0,8}HZ$|^[\d.\-\/]+HZ/.test(t)) return; // thông số điện, kích thước
         if (t.length >= 7 && t.length <= 24 && (/[A-Z]/.test(t) || t.length >= 9) && !/^\d+(?:[.\-\/]\d+)+$/.test(t)) out.push({ v: t, s: /[A-Z]/.test(t) ? 25 : 12, src: 'Chữ trên tem' });
       });
     });

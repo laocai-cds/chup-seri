@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.7.0 (30/12/2026)
+
+- Bộ đọc số seri mới, tự huấn luyện riêng cho tem máy: đọc được số mờ nhẹ, nghiêng, ngược, dính vạch.
+- Tìm dòng số tốt hơn khi ảnh mờ hoặc các nhóm số nằm cách xa nhau.
+- Số chưa chắc thì nhắc giữ yên, không chụp vội.
+
 ## 1.6.5 (30/12/2026)
 
 - Chụp vài nghìn máy vẫn mở nhanh: ảnh để ở kho riêng trong điện thoại, cần xem mới nạp. Các máy đã chụp được tự chuyển sang, không mất gì.
