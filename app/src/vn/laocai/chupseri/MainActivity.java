@@ -57,7 +57,13 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return serve(r.getUrl()); }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !HOST.equals(Uri.parse(url).getHost()); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                if (url.startsWith("tel:")) { // chỉ mở bàn phím số, người dùng tự bấm gọi
+                    try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse(url))); } catch (Exception e) { js("toast", "Máy này không gọi điện được"); }
+                    return true;
+                }
+                return !HOST.equals(Uri.parse(url).getHost());
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest r) {

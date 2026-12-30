@@ -1,8 +1,8 @@
 {
- "versionCode": 17,
- "versionName": "1.6.2",
- "path": "1.6.2/ChupSeri.apk",
- "sha256": "89b995f283ccc87159a4f7fa297dfcad1083132283c68ec3555662875da41b82",
+ "versionCode": 18,
+ "versionName": "1.6.3",
+ "path": "1.6.3/ChupSeri.apk",
+ "sha256": "6a36c4757c069605cf78928106fa4f571f3a74999871dcf01c38660e2ab79eca",
  "size": 6255958,
- "notes": "Khung tác giả thiết kế lại, cùng cỡ chữ"
+ "notes": "Thêm số điện thoại tác giả"
 }
