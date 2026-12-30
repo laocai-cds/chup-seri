@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.6.5 (30/12/2026)
+
+- Chụp vài nghìn máy vẫn mở nhanh: ảnh để ở kho riêng trong điện thoại, cần xem mới nạp. Các máy đã chụp được tự chuyển sang, không mất gì.
+
 ## 1.6.4 (30/12/2026)
 
 - Chụp xong có tiếng màn trập máy ảnh, cả khi tự động và khi bấm nút.

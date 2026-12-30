@@ -1,8 +1,8 @@
 {
- "versionCode": 19,
- "versionName": "1.6.4",
- "path": "1.6.4/ChupSeri.apk",
- "sha256": "69af4101e75ef10f592c9d71cea68ab4df84927ee9f0dbefdc238c2d20056c42",
- "size": 6255958,
- "notes": "Có tiếng màn trập khi chụp; thêm số điện thoại tác giả"
+ "versionCode": 20,
+ "versionName": "1.6.5",
+ "path": "1.6.5/ChupSeri.apk",
+ "sha256": "57401b6364f3a75bbe6b6d67fbb7817f0ed87b05d6bedadc102c94c5a00f5747",
+ "size": 6260054,
+ "notes": "Chụp vài nghìn máy vẫn mở nhanh, có tiếng chụp"
 }
