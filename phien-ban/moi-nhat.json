@@ -1,8 +1,8 @@
 {
- "versionCode": 22,
- "versionName": "1.7.1",
- "path": "1.7.1/ChupSeri.apk",
- "sha256": "4d1882286743de1ff920e5e35e367c79dec54db0a062d1b7ce2118950bcf5747",
+ "versionCode": 23,
+ "versionName": "1.7.2",
+ "path": "1.7.2/ChupSeri.apk",
+ "sha256": "50dd9789566adf1d7714d8c75dd44a8aef40d978b36c743d3c4737cf1692678b",
  "size": 6653387,
- "notes": "Bộ đọc số mới: nhanh hơn, đọc được số mờ, nghiêng, ngược"
+ "notes": "Excel: tổng hợp từng loại thiết bị theo đơn vị"
 }

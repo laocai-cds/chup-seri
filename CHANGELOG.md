@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.7.2 (30/12/2026)
+
+- Bảng Tổng hợp đơn vị trong Excel chia theo từng loại thiết bị, có cột Tổng và dòng Tổng cộng, tên đơn vị luôn hiện khi vuốt ngang.
+- Tab Đơn vị ghi rõ mỗi đơn vị có bao nhiêu máy từng loại.
+
 ## 1.7.1 (30/12/2026)
 
 - Không bỏ sót số seri kết thúc bằng chữ A kèm số khi lọc thông số điện.

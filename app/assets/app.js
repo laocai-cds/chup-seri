@@ -418,7 +418,7 @@ const ask = (t, y, n) => new Promise(ok => { $('askN').textContent = n || 'Khôn
 /* ---------- Đơn vị ---------- */
 let pickCb; function pickUnit(cb) { pickCb = cb; $('qPick').value = ''; drawPick(); $('pick').hidden = false; }
 const counts = L => (L || S.recs).reduce((m, r) => (m[r.unit] = (m[r.unit] || 0) + 1, m), {});
-function unitRow(u, n, go) { const b = el('button', 'item'), d = el('div'); d.append(el('b', '', cap(short(u)))); b.append(d, el('span', 'n' + (n ? '' : ' z'), n ? n + ' máy' : 'Chưa có')); b.onclick = go; return b; }
+function unitRow(u, n, go, m) { const b = el('button', 'item'), d = el('div'); d.append(el('b', '', cap(short(u)))); if (m) d.append(el('small', '', TYPES.filter(t => m[t]).map(t => `${t} ${m[t]}`).join(', '))); b.append(d, el('span', 'n' + (n ? '' : ' z'), n ? n + ' máy' : 'Chưa có')); b.onclick = go; return b; }
 function drawPick() { const q = plain($('qPick').value.trim()), c = counts(), box = $('pList'); box.textContent = ''; const L = S.units.filter(u => plain(u).includes(q)); L.forEach(u => box.append(unitRow(u, c[u] || 0, () => { $('pick').hidden = true; pickCb(u); }))); if (!L.length) box.append(el('p', 'empty', 'Không có đơn vị nào khớp.')); }
 function setUnit(u) { S.unit = u; kv('unit', u); render(); }
 async function importUnits(f) {
@@ -464,8 +464,8 @@ function render() {
   if (S.view === 'vDv') {
     $('dvSum').textContent = `Đã có máy: ${done}/${S.units.length} đơn vị`; $('bDef').hidden = !S.custom; $('dvBar').style.width = (S.units.length ? done / S.units.length * 100 : 0) + '%';
     $('dvFilter').textContent = ''; [['all', 'Tất cả'], ['no', 'Chưa có'], ['yes', 'Đã có']].forEach(([k, t]) => { const b = el('button', S.dv === k ? 'on' : '', t); b.onclick = () => { S.dv = k; render(); }; $('dvFilter').append(b); });
-    const q = plain($('qDv').value.trim()), box = $('dvList'); box.textContent = '';
-    S.units.filter(u => plain(u).includes(q) && (S.dv === 'all' || !!c[u] === (S.dv === 'yes'))).forEach(u => box.append(unitRow(u, c[u] || 0, () => { setUnit(u); go('vChup'); })));
+    const q = plain($('qDv').value.trim()), box = $('dvList'), kinds = {}; S.recs.forEach(r => { const m = kinds[r.unit] = kinds[r.unit] || {}; m[r.type] = (m[r.type] || 0) + 1; }); box.textContent = '';
+    S.units.filter(u => plain(u).includes(q) && (S.dv === 'all' || !!c[u] === (S.dv === 'yes'))).forEach(u => box.append(unitRow(u, c[u] || 0, () => { setUnit(u); go('vChup'); }, kinds[u])));
     if (!box.children.length) box.append(el('p', 'empty', 'Không có đơn vị nào.'));
   }
 }
@@ -477,10 +477,10 @@ async function workbook(pics, D) {
   if (!window.ExcelJS) await script('lib/exceljs.min.js');
   const people = [...new Set(D.map(r => r.who || S.who).filter(Boolean))], wb = new ExcelJS.Workbook(), c = counts(D), extra = Object.keys(c).filter(u => !S.units.includes(u)), units = S.units.concat(extra), at = new Map(units.map((u, i) => [u, i]));
   const line = { style: 'thin', color: { argb: 'FFB8C0C7' } }, border = { top: line, left: line, bottom: line, right: line }, font = { name: 'Times New Roman', size: 12 };
-  const sheet = (name, title, cols) => {
-    const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 3 }], pageSetup: { paperSize: 9, orientation: cols.length > 5 ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '3:3' } });
-    ws.columns = cols.map(x => ({ width: x[1] })); ws.mergeCells(1, 1, 1, cols.length); ws.getCell(1, 1).value = title; ws.getCell(1, 1).font = { name: font.name, size: 14, bold: true }; ws.getCell(1, 1).alignment = { horizontal: 'center', vertical: 'middle' }; ws.getRow(1).height = 26;
-    ws.mergeCells(2, 1, 2, cols.length); ws.getCell(2, 1).value = (people.length > 3 ? `Người chụp: ${people.length} người. ` : people.length ? `Người chụp: ${people.join(', ')}. ` : '') + 'Xuất lúc ' + when(Date.now()); ws.getCell(2, 1).font = { name: font.name, size: 11, italic: true }; ws.getCell(2, 1).alignment = { horizontal: 'center' };
+  const sheet = (name, title, cols, fix) => {
+    const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 3, xSplit: fix || 0 }], pageSetup: { paperSize: 9, orientation: cols.length > 5 ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '3:3' } });
+    ws.columns = cols.map(x => ({ width: x[1] })); if (!fix) ws.mergeCells(1, 1, 1, cols.length); ws.getCell(1, 1).value = title; ws.getCell(1, 1).font = { name: font.name, size: 14, bold: true }; ws.getCell(1, 1).alignment = { horizontal: fix ? 'left' : 'center', vertical: 'middle' }; ws.getRow(1).height = 26;
+    if (!fix) ws.mergeCells(2, 1, 2, cols.length); ws.getCell(2, 1).value = (people.length > 3 ? `Người chụp: ${people.length} người. ` : people.length ? `Người chụp: ${people.join(', ')}. ` : '') + 'Xuất lúc ' + when(Date.now()); ws.getCell(2, 1).font = { name: font.name, size: 11, italic: true }; ws.getCell(2, 1).alignment = { horizontal: fix ? 'left' : 'center' };
     const h = ws.getRow(3); h.height = 32; cols.forEach((x, i) => { const k = h.getCell(i + 1); k.value = x[0]; k.font = { name: font.name, size: 12, bold: true, color: { argb: 'FFFFFFFF' } }; k.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E7B45' } }; k.border = border; k.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; }); return ws;
   };
   const cols = [['TT', 6], ['Đơn vị', 38], ['Loại thiết bị', 18], ['Hãng, model', 22], ['Số seri', 24], ['Người sử dụng, phòng', 24], ['Ghi chú', 22], ['Cách đọc', 16], ['Thời gian chụp', 18], ['Người chụp', 20], ['Cảnh báo trùng', 26]]; if (pics) cols.push(['Ảnh tem', 27]);
@@ -494,10 +494,17 @@ async function workbook(pics, D) {
     if (i % 20 === 19) { $('expInfo').textContent = `Đang xử lý ${i + 1}/${L.length} máy…`; await new Promise(z => setTimeout(z)); }
   }
   const last = Math.max(4, L.length + 3); ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: last, column: 11 } };
-  const w2 = sheet('Tổng hợp đơn vị', `TỔNG HỢP THEO ${units.length} ĐƠN VỊ`, [['TT', 6], ['Đơn vị', 52], ['Số máy', 12], ['Tình trạng', 16]]);
-  units.forEach((u, i) => { const n = i + 4, v = c[u] || 0, row = w2.getRow(n); row.values = [i + 1, cap(short(u)), { formula: `COUNTIF('Danh sách máy'!$B$4:$B$${last},B${n})`, result: v }, { formula: `IF(C${n}>0,"Đã có","Chưa có")`, result: v ? 'Đã có' : 'Chưa có' }]; for (let k = 1; k < 5; k++) { const x = row.getCell(k); x.font = font; x.border = border; x.alignment = { vertical: 'middle', wrapText: true, horizontal: k === 2 ? 'left' : 'center' }; } });
-  const e = units.length + 3, tr = w2.getRow(e + 1); tr.values = [null, 'Tổng số máy', { formula: `SUM(C4:C${e})`, result: L.length }, { formula: `COUNTIF(C4:C${e},">0")&"/${units.length} đơn vị"`, result: `${units.filter(u => c[u]).length}/${units.length} đơn vị` }];
-  for (let k = 1; k < 5; k++) { const x = tr.getCell(k); x.font = { name: font.name, size: 12, bold: true }; x.border = border; x.alignment = { horizontal: k === 2 ? 'left' : 'center' }; }
+  // Bảng tổng hợp: mỗi đơn vị một dòng, mỗi loại thiết bị một cột, đều là công thức nên sửa Danh sách máy thì số tự đổi
+  const nt = TYPES.length, cT = nt + 3, col = k => String.fromCharCode(64 + k), T0 = col(3), T1 = col(nt + 2), CT = col(cT), by = {}; L.forEach(r => { const k = r.unit + '|' + r.type; by[k] = (by[k] || 0) + 1; });
+  const w2 = sheet('Tổng hợp đơn vị', `TỔNG HỢP THIẾT BỊ THEO ${units.length} ĐƠN VỊ`, [['TT', 5], ['Đơn vị', 28], ...TYPES.map(t => [t, 10]), ['Tổng', 9], ['Tình trạng', 13]], 2), src = "'Danh sách máy'!";
+  units.forEach((u, i) => {
+    const n = i + 4, v = c[u] || 0, row = w2.getRow(n), name = cap(short(u));
+    row.values = [i + 1, name, ...TYPES.map((t, k) => ({ formula: `COUNTIFS(${src}$B$4:$B$${last},$B${n},${src}$C$4:$C$${last},${col(k + 3)}$3)`, result: by[u + '|' + t] || 0 })), { formula: `SUM(${T0}${n}:${T1}${n})`, result: v }, { formula: `IF(${CT}${n}>0,"Đã có","Chưa có")`, result: v ? 'Đã có' : 'Chưa có' }];
+    for (let k = 1; k <= cT + 1; k++) { const x = row.getCell(k); x.font = k === cT ? { name: font.name, size: 12, bold: true } : font; x.border = border; x.alignment = { vertical: 'middle', wrapText: true, horizontal: k === 2 ? 'left' : 'center' }; if (k > 2 && k <= cT) x.numFmt = '0;-0;"-"'; if (v) x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F4EA' } }; }
+    row.height = name.length > 27 ? 34 : 19;
+  });
+  const e = units.length + 3, tr = w2.getRow(e + 1), sum = k => ({ formula: `SUM(${col(k)}4:${col(k)}${e})`, result: k === cT ? L.length : L.filter(r => r.type === TYPES[k - 3]).length }); tr.values = [null, 'Tổng cộng', ...TYPES.map((t, k) => sum(k + 3)), sum(cT), { formula: `COUNTIF(${CT}4:${CT}${e},">0")&"/${units.length}"`, result: `${units.filter(u => c[u]).length}/${units.length}` }]; tr.height = 24;
+  for (let k = 1; k <= cT + 1; k++) { const x = tr.getCell(k); x.font = { name: font.name, size: 12, bold: true, color: { argb: 'FFFFFFFF' } }; x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E7B45' } }; x.border = border; x.alignment = { vertical: 'middle', horizontal: k === 2 ? 'left' : 'center' }; }
   return new Uint8Array(await wb.xlsx.writeBuffer());
 }
 /* Gộp tệp Excel do Chụp Seri Lào Cai xuất từ máy khác: seri đã có thì bỏ qua, còn lại thêm vào danh sách */
