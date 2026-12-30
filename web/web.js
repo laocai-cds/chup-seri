@@ -1,10 +1,11 @@
 'use strict'; // Phần chỉ có ở bản web: chạy ngoại tuyến, cài lên màn hình chính, báo bản mới
 $('ver').textContent = 'Phiên bản @SO@ (web)';
 if ('serviceWorker' in navigator) {
-  const had = !!navigator.serviceWorker.controller; let asked = false;
+  const had = !!navigator.serviceWorker.controller; let asked = false, touched = Date.now(); addEventListener('pointerdown', () => { touched = Date.now(); }, true);
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && asked) location.reload(); });
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const show = () => { if (!reg.waiting || !navigator.serviceWorker.controller) return; $('upd').hidden = false; $('updT').textContent = 'Có bản mới'; $('updN').textContent = 'Đã tải xong. Các máy đã chụp vẫn giữ nguyên.'; $('updB').hidden = false; $('updB').textContent = 'Cập nhật'; $('updB').onclick = () => { asked = true; reg.waiting.postMessage('cap-nhat'); }; };
+    const show = () => { if (!reg.waiting || !navigator.serviceWorker.controller) return; $('upd').hidden = false; $('updT').textContent = 'Có bản mới'; $('updN').textContent = 'Đã tải xong. Các máy đã chụp vẫn giữ nguyên.'; $('updB').hidden = false; $('updB').textContent = 'Cập nhật'; $('updB').onclick = () => { asked = true; reg.waiting.postMessage('cap-nhat'); };
+      const auto_ = () => { if (!reg.waiting || asked) return; if (idle() && !stream && !S.recs.some(r => r.wait) && Date.now() - touched > 4000) $('updB').onclick(); else setTimeout(auto_, 3000); }; auto_(); }; // không ai đang chụp hay nhập thì tự cập nhật
     show(); reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', show); });
     let at = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - at > 3600e3) { at = Date.now(); reg.update().catch(() => { }); } });
   }).catch(e => console.warn(e));

@@ -4,6 +4,7 @@
 
 - Giao diện mới: màn hình chính gọn trong một trang, có biểu tượng, báo ngay số máy cần xem lại.
 - Camera hiện trọn hình, không cắt mép; các nút nằm ngoài hình; khung ngắm lớn hơn; có ảnh máy vừa chụp.
+- Bản web tự cập nhật khi không có ai đang chụp hay nhập.
 - Đọc chữ trên tem chính xác hơn; mã vạch mờ phải đọc ra giống nhau hai lần mới nhận.
 
 ## 1.3.1 (30/12/2026)
