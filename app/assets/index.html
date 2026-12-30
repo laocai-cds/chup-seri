@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chụp Seri</title><link rel="stylesheet" href="app.css"></head><body>
+<header><div><b>Chụp Seri</b><span id="sub"></span></div><button id="bExcel" class="hbtn">Xuất Excel</button></header>
+
+<main id="vChup">
+  <label class="cap">Đơn vị đang làm</label>
+  <button id="bUnit" class="unit"><span id="unitName">Chạm để chọn đơn vị</span><small id="unitCount"></small></button>
+  <label class="cap">Loại thiết bị</label>
+  <div id="types" class="chips"></div>
+  <button id="bCam" class="shoot"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Chụp tem seri</button>
+  <div class="row3">
+    <label class="btn">Camera máy<input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
+    <label class="btn">Chọn ảnh<input id="fImg" type="file" accept="image/*" hidden></label>
+    <button id="bHand" class="btn">Nhập tay</button>
+  </div>
+  <h2>Vừa chụp</h2><div id="recent"></div>
+</main>
+
+<main id="vMay" hidden>
+  <input id="qMay" class="search" type="search" placeholder="Tìm seri, đơn vị, người dùng" autocomplete="off">
+  <div id="list"></div>
+</main>
+
+<main id="vDv" hidden>
+  <div class="sum" id="dvSum"></div>
+  <input id="qDv" class="search" type="search" placeholder="Tìm đơn vị" autocomplete="off">
+  <div class="chips" id="dvFilter"></div>
+  <div id="dvList"></div>
+  <label class="btn wide">Thay danh sách đơn vị từ Excel<input id="fXls" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+  <button id="bDef" class="btn wide" hidden>Dùng lại 103 đơn vị có sẵn</button>
+</main>
+
+<nav><button data-v="vChup" class="on">Chụp</button><button data-v="vMay">Danh sách máy</button><button data-v="vDv">Đơn vị</button></nav>
+
+<section id="cam" class="full" hidden>
+  <video id="vid" playsinline muted autoplay></video>
+  <div id="frame"></div>
+  <p id="camHint">Đưa tem seri vào khung</p>
+  <div id="hits"></div>
+  <div class="cambar"><button id="camX">Đóng</button><button id="camGo" aria-label="Chụp"></button><button id="camT">Đèn</button></div>
+</section>
+
+<section id="form" class="full sheet" hidden>
+  <div class="top"><button id="fX">Bỏ</button><b id="fT">Kiểm tra số seri</b><button id="fDel" class="del">Xóa</button></div>
+  <div class="body">
+    <img id="fPic" alt="Ảnh tem seri">
+    <p id="fState" class="state"></p>
+    <label class="cap" for="iSerial">Số seri</label>
+    <input id="iSerial" class="serial" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+    <p id="fWarn" class="warn" hidden></p>
+    <div id="cands"></div>
+    <label class="cap">Đơn vị</label><button id="fUnit" class="unit"></button>
+    <label class="cap" for="iType">Loại thiết bị</label><select id="iType"></select>
+    <label class="cap" for="iModel">Hãng, model</label><input id="iModel" autocomplete="off">
+    <label class="cap" for="iUser">Người sử dụng, phòng</label><input id="iUser" autocomplete="off">
+    <label class="cap" for="iNote">Ghi chú</label><input id="iNote" autocomplete="off">
+  </div>
+  <div class="foot"><button id="fSave" class="btn">Lưu</button><button id="fNext" class="btn pri">Lưu, chụp máy tiếp</button></div>
+</section>
+
+<section id="pick" class="full sheet" hidden>
+  <div class="top"><button id="pX">Đóng</button><b>Chọn đơn vị</b><span></span></div>
+  <div class="ps"><input id="qPick" class="search" type="search" placeholder="Gõ tên, không cần dấu" autocomplete="off"></div>
+  <div class="body" id="pList"></div>
+</section>
+
+<section id="exp" class="dim" hidden><div class="card">
+  <h2>Xuất Excel</h2><p id="expInfo"></p>
+  <label class="chk"><input type="checkbox" id="expPic" checked> Kèm ảnh tem trong tệp</label>
+  <button id="expSend" class="btn pri wide">Gửi qua Zalo, email</button>
+  <button id="expSave" class="btn wide">Lưu vào máy</button>
+  <button id="expX" class="btn plain wide">Đóng</button>
+</div></section>
+<section id="ask" class="dim" hidden><div class="card"><p id="askT"></p><button id="askY" class="btn pri wide"></button><button id="askN" class="btn wide">Không</button></div></section>
+<div id="toast" role="status"></div>
+<script src="lib/zxing.js"></script><script src="serial.js"></script><script src="app.js"></script>
+</body></html>
