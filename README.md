@@ -10,10 +10,10 @@ Tác giả: Mr Dũng - Phòng CĐS-CY VPTU Lào Cai
 
 | Phiên bản | Ngày | Tệp |
 |---|---|---|
-| 1.2.0 | 30/12/2026 | [ChupSeri.apk](phien-ban/1.2.0/ChupSeri.apk) |
-| 1.1.0 | 30/12/2026 | [ChupSeri.apk](phien-ban/1.1.0/ChupSeri.apk) |
-| 1.0.1 | 30/12/2026 | [ChupSeri.apk](phien-ban/1.0.1/ChupSeri.apk) |
-| 1.0.0 | 30/12/2026 | [ChupSeri.apk](phien-ban/1.0.0/ChupSeri.apk) |
+| 1.2.0 | 30/12/2026 | [ChupSeri-1.2.0.apk](phien-ban/ChupSeri-1.2.0.apk) |
+| 1.1.0 | 30/12/2026 | [ChupSeri-1.1.0.apk](phien-ban/ChupSeri-1.1.0.apk) |
+| 1.0.1 | 30/12/2026 | [ChupSeri-1.0.1.apk](phien-ban/ChupSeri-1.0.1.apk) |
+| 1.0.0 | 30/12/2026 | [ChupSeri-1.0.0.apk](phien-ban/ChupSeri-1.0.0.apk) |
 
 Nội dung từng bản ghi trong [CHANGELOG.md](CHANGELOG.md).
 

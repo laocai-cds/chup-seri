@@ -8,9 +8,10 @@ m=open('app/AndroidManifest.xml').read();c=int(re.search(r'versionCode="(\d+)"',
 J='phien-ban/moi-nhat.json'
 if os.path.exists(J) and json.load(open(J))['versionCode']>=c: sys.exit('Chưa tăng versionCode trong AndroidManifest.xml')
 os.makedirs('phien-ban/'+v,exist_ok=True);b=open('ChupSeri.apk','rb').read()
-for p in ('phien-ban/%s/ChupSeri.apk'%v,'phien-ban/ChupSeri.apk'): open(p,'wb').write(b)
+# <số>/ChupSeri.apk: ứng dụng đã cài tự tải từ đây, không đổi tên; ChupSeri-<số>.apk: để người dùng tải
+for p in ('phien-ban/%s/ChupSeri.apk'%v,'phien-ban/ChupSeri-%s.apk'%v,'phien-ban/ChupSeri.apk'): open(p,'wb').write(b)
 json.dump({'versionCode':c,'versionName':v,'path':v+'/ChupSeri.apk','sha256':hashlib.sha256(b).hexdigest(),'size':len(b),'notes':os.environ['NOTE']},open(J,'w'),ensure_ascii=False,indent=1)
 r=open('README.md').read();h='|---|---|---|\n'
-if '| %s |'%v not in r: open('README.md','w').write(r.replace(h,h+'| %s | %s | [ChupSeri.apk](phien-ban/%s/ChupSeri.apk) |\n'%(v,datetime.date.today().strftime('%d/%m/%Y'),v),1))
+if '| %s |'%v not in r: open('README.md','w').write(r.replace(h,h+'| %s | %s | [ChupSeri-%s.apk](phien-ban/ChupSeri-%s.apk) |\n'%(v,datetime.date.today().strftime('%d/%m/%Y'),v,v),1))
 print('Đã tạo bản',v)
 P
