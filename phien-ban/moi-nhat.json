@@ -1,8 +1,8 @@
 {
- "versionCode": 9,
- "versionName": "1.4.1",
- "path": "1.4.1/ChupSeri.apk",
- "sha256": "d27de7d5af69deac862956b3655a4fbe3f73fece54ddfb37465a423b026879f3",
- "size": 6673829,
- "notes": "Chụp trùng seri thì tự gộp, không tạo dòng trùng."
+ "versionCode": 10,
+ "versionName": "1.5.0",
+ "path": "1.5.0/ChupSeri.apk",
+ "sha256": "5c3dc0c5174a26b73b8253fb603784c906f26358e25fc910263863e7e7734f8f",
+ "size": 6677925,
+ "notes": "Tự chụp hoàn toàn không cần bấm nút, thêm 2 đơn vị."
 }

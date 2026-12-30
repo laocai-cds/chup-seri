@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.5.0 (30/12/2026)
+
+- Tự động chụp hoàn toàn không cần bấm nút: tem khó đọc nằm yên vài giây thì máy tự chụp, đánh dấu cần xem lại.
+- Tùy chọn mở ứng dụng là vào camera ngay.
+- Thêm Báo và Phát thanh, Truyền hình tỉnh và Trường Chính trị tỉnh.
+
 ## 1.4.1 (30/12/2026)
 
 - Chụp trúng seri đã có thì tự gộp vào dòng cũ, bổ sung thông tin còn thiếu, không tạo dòng trùng.
