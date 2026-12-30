@@ -3,70 +3,88 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Chụp số seri máy tính, ghi theo đơn vị và xuất Excel"><meta name="theme-color" content="#6e1220"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chụp Seri">
 <title>Chụp Seri</title><link rel="stylesheet" href="app.css"></head><body>
-<header><div><b>Chụp Seri</b><span id="sub"></span></div><button id="bExcel" class="hbtn">Xuất Excel</button></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 9v6M10 9v6M13 9v6M17 9v6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-unit" viewBox="0 0 24 24"><path d="M4 20V6l8-3 8 3v14M2 20h20M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 20v-4h4v4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 2h10v20H7zM11 19h2"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.4"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+<symbol id="i-xls" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9.5 11l5 6M14.5 11l-5 6"/></symbol>
+<symbol id="i-go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-torch" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24"><path d="M6 3v5c0 4 6 4 6 8v5M18 3v5c0 4-6 4-6 8M9 18l3 3 3-3"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
+</defs></svg>
+
+<header><img src="icon.png" alt=""><div><b>Chụp Seri</b><span id="sub"></span></div><button id="bExcel" class="hbtn"><svg class="i"><use href="#i-xls"/></svg>Xuất Excel</button></header>
 
 <main id="vChup">
   <div id="upd" hidden><div><b id="updT"></b><small id="updN"></small></div><button id="updB">Cập nhật</button></div>
-  <label class="cap">Đơn vị đang làm</label>
-  <button id="bUnit" class="unit"><span id="unitName">Chạm để chọn đơn vị</span><small id="unitCount"></small></button>
-  <label class="cap">Loại thiết bị</label>
-  <div id="types" class="chips"></div>
-  <button id="bCam" class="shoot"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Chụp tem seri</button>
-  <button id="bAuto" class="btn wide auto"><b>Tự động chụp liên tiếp</b><small>Camera mở suốt, đọc được seri là tự chụp và tự lưu</small></button>
-  <div class="row3">
-    <label class="btn">Camera máy<input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
-    <label class="btn">Chọn ảnh<input id="fImg" type="file" accept="image/*" hidden></label>
-    <button id="bHand" class="btn">Nhập tay</button>
+  <section class="panel">
+    <button id="bUnit" class="unit"><svg class="i"><use href="#i-unit"/></svg><span><small>Đơn vị đang làm</small><b id="unitName">Chọn đơn vị</b></span><em id="unitCount"></em><svg class="i go"><use href="#i-go"/></svg></button>
+    <div id="types" class="chips row" role="group" aria-label="Loại thiết bị"></div>
+  </section>
+  <button id="bAuto" class="shoot"><svg class="i"><use href="#i-scan"/></svg><span><b>Tự động chụp liên tiếp</b><small>Camera mở suốt, đọc được seri là tự lưu</small></span></button>
+  <div class="quick">
+    <button id="bCam"><svg class="i"><use href="#i-cam"/></svg>Từng máy</button>
+    <label><svg class="i"><use href="#i-phone"/></svg>Camera máy<input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
+    <label><svg class="i"><use href="#i-img"/></svg>Chọn ảnh<input id="fImg" type="file" accept="image/*" hidden></label>
+    <button id="bHand"><svg class="i"><use href="#i-pen"/></svg>Nhập tay</button>
   </div>
-  <h2>Vừa chụp</h2><div id="recent"></div>
-  <div class="by"><small>Tác giả</small><b>Mr Dũng</b><span>Phòng CĐS-CY VPTU Lào Cai</span><em id="ver"></em></div>
-  <button id="bUpd" class="btn plain wide" hidden>Kiểm tra bản mới</button>
+  <button id="bNeed" class="need" hidden><svg class="i"><use href="#i-warn"/></svg><span id="needT"></span><svg class="i go"><use href="#i-go"/></svg></button>
+  <div class="hrow"><h2>Vừa chụp</h2><button id="bAll" class="link">Xem tất cả</button></div>
+  <div id="recent" class="list"></div>
+  <div class="by"><span><small>Tác giả</small><b>Mr Dũng</b></span><span>Phòng CĐS-CY VPTU Lào Cai<em id="ver"></em></span></div>
+  <button id="bUpd" class="link mid" hidden>Kiểm tra bản mới</button>
 </main>
 
 <main id="vMay" hidden>
   <input id="qMay" class="search" type="search" placeholder="Tìm seri, đơn vị, người dùng" autocomplete="off">
-  <div class="chips" id="mFilter"></div>
-  <label class="btn wide merge">Gộp tệp Excel của người khác<input id="fMerge" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
-  <div id="list"></div>
+  <div class="chips row" id="mFilter"></div>
+  <label class="btn wide merge"><svg class="i"><use href="#i-merge"/></svg>Gộp tệp Excel của người khác<input id="fMerge" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
+  <div id="list" class="list"></div>
 </main>
 
 <main id="vDv" hidden>
-  <div class="sum" id="dvSum"></div>
+  <section class="panel prog"><div class="sum" id="dvSum"></div><div class="bar"><i id="dvBar"></i></div></section>
   <input id="qDv" class="search" type="search" placeholder="Tìm đơn vị" autocomplete="off">
-  <div class="chips" id="dvFilter"></div>
-  <div id="dvList"></div>
-  <label class="btn wide">Thay danh sách đơn vị từ Excel<input id="fXls" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+  <div class="chips row" id="dvFilter"></div>
+  <div id="dvList" class="list"></div>
+  <label class="btn wide"><svg class="i"><use href="#i-xls"/></svg>Thay danh sách đơn vị từ Excel<input id="fXls" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
   <button id="bDef" class="btn wide" hidden>Dùng lại danh sách đơn vị có sẵn</button>
 </main>
 
-<nav><button data-v="vChup" class="on">Chụp</button><button data-v="vMay">Danh sách máy</button><button data-v="vDv">Đơn vị</button></nav>
+<nav><button data-v="vChup" class="on"><svg class="i"><use href="#i-cam"/></svg>Chụp</button><button data-v="vMay"><svg class="i"><use href="#i-list"/></svg>Danh sách máy</button><button data-v="vDv"><svg class="i"><use href="#i-unit"/></svg>Đơn vị</button></nav>
 
 <section id="cam" class="full" hidden>
-  <video id="vid" playsinline muted autoplay></video>
-  <div id="frame"></div>
-  <div id="camTop"><button id="camUnit"></button><select id="camType" aria-label="Loại thiết bị"></select></div>
-  <button id="camZ" aria-label="Phóng to">1×</button>
+  <div class="ctop"><button id="camX" aria-label="Đóng camera"><svg class="i"><use href="#i-x"/></svg></button><button id="camUnit"></button><select id="camType" aria-label="Loại thiết bị"></select></div>
+  <div id="stage"><video id="vid" playsinline muted autoplay></video><div id="frame"></div><div id="hits"></div><button id="camZ" aria-label="Phóng to">1×</button></div>
+  <div class="cstat"><p id="camHint">Đưa tem seri vào khung</p><div id="saved" hidden><div><b id="savedN" class="mono"></b><small id="savedT"></small></div><button id="savedX">Bỏ</button></div></div>
   <div id="modes"><button data-m="auto">Tự động</button><button data-m="snap">Bấm nhanh</button><button data-m="form">Từng máy</button></div>
-  <div id="saved" hidden><div><b id="savedN" class="mono"></b><small id="savedT"></small></div><button id="savedX">Bỏ</button></div>
-  <p id="camHint">Đưa tem seri vào khung</p>
-  <div id="hits"></div>
-  <div class="cambar"><button id="camX">Đóng</button><button id="camGo" aria-label="Chụp"></button><button id="camT">Đèn</button></div>
+  <div class="cambar"><button id="camLast" aria-label="Xem các máy vừa chụp"><svg class="i"><use href="#i-list"/></svg></button><button id="camGo" aria-label="Chụp"></button><button id="camT" aria-label="Bật tắt đèn"><svg class="i"><use href="#i-torch"/></svg></button></div>
 </section>
 
 <section id="form" class="full sheet" hidden>
   <div class="top"><button id="fX">Bỏ</button><b id="fT">Kiểm tra số seri</b><button id="fDel" class="del">Xóa</button></div>
   <div class="body">
-    <img id="fPic" alt="Ảnh tem seri">
+    <img id="fPic" alt="Ảnh tem seri, chạm để phóng to">
     <p id="fState" class="state"></p>
-    <label class="cap" for="iSerial">Số seri</label>
-    <input id="iSerial" class="serial" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
-    <p id="fWarn" class="warn" hidden></p>
-    <div id="cands"></div>
-    <label class="cap">Đơn vị</label><button id="fUnit" class="unit"></button>
-    <label class="cap" for="iType">Loại thiết bị</label><select id="iType"></select>
-    <label class="cap" for="iModel">Hãng, model</label><input id="iModel" autocomplete="off">
-    <label class="cap" for="iUser">Người sử dụng, phòng</label><input id="iUser" autocomplete="off">
-    <label class="cap" for="iNote">Ghi chú</label><input id="iNote" autocomplete="off">
+    <section class="panel">
+      <label class="cap" for="iSerial">Số seri</label>
+      <input id="iSerial" class="serial" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+      <p id="fWarn" class="warn" hidden></p>
+      <div id="cands"></div>
+    </section>
+    <section class="panel">
+      <label class="cap">Đơn vị</label><button id="fUnit" class="pickb"></button>
+      <label class="cap" for="iType">Loại thiết bị</label><select id="iType"></select>
+      <label class="cap" for="iModel">Hãng, model</label><input id="iModel" autocomplete="off">
+      <label class="cap" for="iUser">Người sử dụng, phòng</label><input id="iUser" autocomplete="off">
+      <label class="cap" for="iNote">Ghi chú</label><input id="iNote" autocomplete="off">
+    </section>
   </div>
   <div class="foot"><button id="fSave" class="btn">Lưu</button><button id="fNext" class="btn pri">Lưu, chụp máy tiếp</button></div>
 </section>
@@ -74,7 +92,7 @@
 <section id="pick" class="full sheet" hidden>
   <div class="top"><button id="pX">Đóng</button><b>Chọn đơn vị</b><span></span></div>
   <div class="ps"><input id="qPick" class="search" type="search" placeholder="Gõ tên, không cần dấu" autocomplete="off"></div>
-  <div class="body" id="pList"></div>
+  <div class="body"><div id="pList" class="list"></div></div>
 </section>
 
 <section id="exp" class="dim" hidden><div class="card">

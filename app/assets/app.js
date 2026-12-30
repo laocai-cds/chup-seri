@@ -18,7 +18,7 @@ const kv = (k, v) => v === undefined ? tx('kv', 'readonly', s => s.get(k)) : tx(
 
 /* ---------- Đọc mã vạch và chữ ---------- */
 const url = p => new URL(p, location.href).href;
-const zx = { formats: [], tryHarder: true, tryRotate: true, tryInvert: false, maxNumberOfSymbols: 12 };
+const zx = { formats: [], tryHarder: true, tryRotate: true, tryInvert: false, maxNumberOfSymbols: 12, minLineCount: 3 };
 let zxReady; const initZx = () => zxReady || (zxReady = Promise.resolve(ZXingWASM.prepareZXingModule({ overrides: { locateFile: p => url('lib/' + p) }, fireImmediately: true })));
 async function codes(img, fast) { await initZx(); const r = await ZXingWASM.readBarcodes(img, Object.assign({}, zx, fast ? { tryHarder: false, tryRotate: false } : {})); return r.filter(x => x.isValid).map(x => ({ text: x.text, format: x.format })); }
 const script = p => new Promise((ok, no) => { const s = document.createElement('script'); s.src = p; s.onload = ok; s.onerror = () => no(new Error('Không nạp được ' + p)); document.head.append(s); });
@@ -30,9 +30,14 @@ let ocrP; const ocr = () => ocrP || (ocrP = (async () => {
   const core = simd ? 'lib/tesseract-core-simd-lstm.wasm.js' : 'lib/tesseract-core-lstm.wasm.js', src = A ? blobUrl : async p => url(p); // bản web dùng thẳng đường dẫn
   const [w, c, d] = await Promise.all([src('lib/worker.min.js'), src(core), fetch(url('lib/eng.traineddata')).then(r => r.arrayBuffer())]);
   const k = await Tesseract.createWorker([{ code: 'eng', data: new Uint8Array(d) }], 1, { workerPath: w, corePath: A ? c + '#.js' : c, workerBlobURL: false, cacheMethod: 'none', gzip: false });
-  await k.setParameters({ tessedit_pageseg_mode: '11', user_defined_dpi: '300' });
+  await k.setParameters({ user_defined_dpi: '300' });
   return k;
 })().catch(e => { ocrP = null; throw e; }));
+
+// Đọc chữ: '6' coi tem là một khối, đúng nhất với tem in; '11' tìm chữ rải rác, dùng khi '6' không ra số seri. Mỗi lần chỉ chạy một lượt
+let ocrQ = Promise.resolve(); const ocrRun = (c, m) => { const p = ocrQ.then(async () => { const k = await ocr(); await k.setParameters({ tessedit_pageseg_mode: m }); return (await k.recognize(forOcr(c))).data.text; }); ocrQ = p.catch(() => { }); return p; };
+const hasSN = t => Serial.fromText(t).some(x => x.s === 90);
+async function readText(c) { const a = await ocrRun(c, '6'); if (hasSN(a)) return a; const b = await ocrRun(c, '11'); return hasSN(b) ? b : a + '\n' + b; }
 
 function canvas(src, x, y, w, h, tw) { const c = document.createElement('canvas'), k = tw / w; c.width = Math.round(tw); c.height = Math.round(h * k); const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, w, h, 0, 0, c.width, c.height); return c; }
 const pixels = c => c.getContext('2d').getImageData(0, 0, c.width, c.height);
@@ -63,20 +68,25 @@ async function openCam(m) {
   autoStart();
   $('cam').hidden = false; $('hits').textContent = ''; $('camHint').textContent = 'Đang mở camera';
   try {
-    const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } });
+    const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
     if ($('cam').hidden) return st.getTracks().forEach(t => t.stop());
     stream = st; $('vid').srcObject = st; await $('vid').play();
     const t = st.getVideoTracks()[0], cp = t.getCapabilities ? t.getCapabilities() : {};
     if (cp.focusMode && cp.focusMode.includes('continuous')) t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => { });
-    $('camT').style.visibility = cp.torch ? 'visible' : 'hidden'; torch = false;
-    zcap = cp.zoom && cp.zoom.max > 1 ? cp.zoom : null; setZoom(1); modeHint(); if (A && A.awake) A.awake(true); scan();
+    $('camT').style.visibility = cp.torch ? 'visible' : 'hidden'; torch = false; $('camT').classList.remove('on');
+    zcap = cp.zoom && cp.zoom.max > 1 ? cp.zoom : null; setZoom(1); layoutCam(); modeHint(); if (A && A.awake) A.awake(true); scan();
   } catch (e) { closeCam(); toast(e.name === 'NotAllowedError' ? 'Chưa có quyền camera. Bật quyền Máy ảnh cho ứng dụng trong Cài đặt' : 'Không mở được camera. Hãy dùng nút "Camera máy"'); }
 }
 function closeCam() { clearTimeout(scanT); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('vid').srcObject = null; $('cam').hidden = true; if (A && A.awake) A.awake(false); }
+function shown_() { const v = $('vid'), b = v.getBoundingClientRect(), k = Math.min(b.width / v.videoWidth, b.height / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k; return { k, w, h, x: b.left + (b.width - w) / 2, y: b.top + (b.height - h) / 2 }; }
+function layoutCam() { // đặt khung ngắm theo đúng phần hình đang hiện
+  const v = $('vid'); if (!stream || !v.videoWidth) return; const st = $('stage'), k = Math.min(st.clientWidth / v.videoWidth, st.clientHeight / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
+  const fh = Math.min(h * .66, w * .94), fw = Math.min(w * .94, fh * 1.7), x = (st.clientWidth - fw) / 2, y = (st.clientHeight - h) / 2 + (h - fh) * .42, f = $('frame').style;
+  f.left = x + 'px'; f.top = y + 'px'; f.width = fw + 'px'; f.height = fh + 'px'; v.style.transformOrigin = `${x + fw / 2}px ${y + fh / 2}px`;
+}
 function grab(pad) { // cắt đúng vùng khung ngắm từ hình camera
-  const v = $('vid'), b = v.getBoundingClientRect(), f = $('frame').getBoundingClientRect(), k = Math.max(b.width / v.videoWidth, b.height / v.videoHeight);
-  const ox = (v.videoWidth * k - b.width) / 2, oy = (v.videoHeight * k - b.height) / 2, p = pad || 0;
-  const x = Math.max(0, (f.left - b.left + ox) / k - p), y = Math.max(0, (f.top - b.top + oy) / k - p), w = Math.min(v.videoWidth - x, f.width / k + 2 * p), h = Math.min(v.videoHeight - y, f.height / k + 2 * p);
+  const v = $('vid'), f = $('frame').getBoundingClientRect(), s = shown_(), p = pad || 0, cl = (n, m) => Math.max(0, Math.min(m, n));
+  const x = cl((f.left - s.x) / s.k - p, v.videoWidth), y = cl((f.top - s.y) / s.k - p, v.videoHeight), w = cl((f.right - s.x) / s.k + p, v.videoWidth) - x, h = cl((f.bottom - s.y) / s.k + p, v.videoHeight) - y;
   return canvas(v, x, y, w, h, w);
 }
 async function scan() {
@@ -84,7 +94,7 @@ async function scan() {
   try {
     if (auto) { if ($('vid').videoWidth && $('pick').hidden) await autoStep(); }
     else if (mode === 'form' && $('vid').videoWidth) {
-      const c = grab(), r = Serial.rank(await codes(pixels(c), turn++ % 2 === 0), '').filter(x => x.s >= 30).slice(0, 3);
+      const c = grab(), all = Serial.rank(await codes(pixels(c), turn++ % 2 === 0), '').filter(x => x.s >= 30); all.forEach(x => Q.L.cnt.set(x.v, (Q.L.cnt.get(x.v) || 0) + 1)); const r = all.filter(x => Q.L.cnt.get(x.v) >= 2).slice(0, 3);
       if (stream && r.length) {
         const key = r.map(x => x.v).join('|');
         if ($('hits').dataset.k !== key || !$('hits').children.length) {
@@ -117,10 +127,10 @@ function setMode(m) {
 }
 const modeHint = () => hint(mode === 'snap' ? 'Bấm nút tròn liên tục, máy đọc seri sau' : 'Đưa tem seri vào khung, giữ chắc tay');
 function setZoom(z) { // máy có zoom thật thì dùng, không thì phóng hình
-  zoom = z; const t = stream && stream.getVideoTracks()[0]; $('camZ').textContent = z + '×'; $('vid').style.transform = ''; $('vid').style.transformOrigin = '50% 37%';
+  zoom = z; const t = stream && stream.getVideoTracks()[0]; $('camZ').textContent = z + '×'; $('vid').style.transform = '';
   if (zcap && t) t.applyConstraints({ advanced: [{ zoom: Math.min(zcap.max, Math.max(zcap.min, z)) }] }).catch(() => { zcap = null; setZoom(z); }); else if (z > 1) $('vid').style.transform = `scale(${z})`;
 }
-const label = () => ({ acc: new Map(), n: 0, tried: 0, miss: 0, vote: '', votes: 0 });
+const label = () => ({ cnt: new Map(), acc: new Map(), n: 0, tried: 0, miss: 0, vote: '', votes: 0 });
 function autoStart() {
   Q = { L: label(), last: '', set: new Set(), done: null, prev: null, n: 0, rec: null }; $('saved').hidden = true; $('camType').value = S.type; camUnit();
   { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { } ocr().catch(() => { }); }
@@ -146,27 +156,28 @@ async function autoSave(v, via, flag, c) {
 async function accept(v, via, flag, c, others) {
   const old = S.recs.find(r => r.serial === v); others.forEach(x => { if (x !== v) notSerial.add(x); });
   if (old) { const same = v === Q.last; Q.set = new Set([...(same ? Q.set : []), ...Q.L.acc.keys()]); Q.last = v; Q.done = gray(c); Q.L = label(); if (!same) { beep(false); hint(`Seri ${v} đã có ở ${short(old.unit)}`); } return; }
-  const tw = twin(v, via === 'Mã vạch'); if (tw) { Q.done = gray(c); Q.L = label(); chips([v], via); return hint(`Gần giống ${tw.serial} ở ${short(tw.unit)}. Là máy khác thì chạm vào seri`); }
-  if (via === 'Đọc chữ' && near(v)) { Q.done = gray(c); Q.L = label(); chips([v], via); return hint('Gần giống máy đã lưu. Chạm vào seri nếu là máy khác'); }
+  const tw = twin(v, via === 'Mã vạch'); if (tw) { Q.done = gray(c); Q.L = label(); chips([v], via); return hint(`Gần giống ${tw.serial} ở ${short(tw.unit)}. Máy khác thì chạm vào seri`); }
+  if (via === 'Đọc chữ' && near(v)) { Q.done = gray(c); Q.L = label(); chips([v], via); return hint('Gần giống máy vừa lưu. Máy khác thì chạm vào seri'); }
   await autoSave(v, via, flag, c);
 }
 async function autoStep() {
   const q = Q, c = grab(60), th = gray(c), steady = diff(th, q.prev) < 12; q.prev = th;
   if (q.done && diff(th, q.done) >= 14) q.done = null; // tem cũ đã rời khung: hai máy cùng loại có tem gần giống hệt nhau nên không so với ảnh cũ nữa
-  const B = await codes(pixels(c), turn++ % 2 === 0), alive = () => stream && auto && q === Q && $('pick').hidden; if (!alive()) return;
+  const B = await codes(pixels(c)), alive = () => stream && auto && q === Q && $('pick').hidden; if (!alive()) return;
   const R = Serial.rank(B, '').filter(x => x.s >= 30 && !notSerial.has(x.v)); let L = q.L;
   if (R.length) {
     if (L.acc.size && !R.some(x => L.acc.has(x.v))) { L = q.L = label(); $('hits').textContent = ''; }
+    R.forEach(x => L.cnt.set(x.v, (L.cnt.get(x.v) || 0) + 1)); // mã vạch mờ đôi khi đọc sai, chỉ tin mã đọc ra giống nhau ít nhất hai lần
     R.forEach(x => L.acc.set(x.v, Math.max(x.s, L.acc.get(x.v) || 0))); L.n++; L.miss = 0;
     if (L.acc.has(q.last) && [...L.acc.keys()].every(k => k === q.last || q.set.has(k))) return; // vẫn là tem vừa xong
-    const same = R.filter(x => pats.has(pat(x.v))); if (same.length === 1) return accept(same[0].v, 'Mã vạch', false, c, R.map(x => x.v));
+    const same = R.filter(x => pats.has(pat(x.v)) && L.cnt.get(x.v) >= 2); if (same.length === 1) return accept(same[0].v, 'Mã vạch', false, c, R.map(x => x.v));
     if (L.n < 2) return hint('Giữ yên máy');
   } else {
     if (++L.miss >= 3 && L.acc.size) { L = q.L = label(); $('hits').textContent = ''; }
     if (!steady || q.done) return;
   }
   let text = '';
-  if (!R.length || L.tried < 4) { L.tried++; try { text = (await (await ocr()).recognize(forOcr(c))).data.text; } catch (e) { console.warn(e); } if (!alive() || L !== q.L) return; }
+  if (!R.length || L.tried < 4) { L.tried++; try { text = await ocrRun(c, L.tried % 2 ? '6' : '11'); } catch (e) { console.warn(e); } if (!alive() || L !== q.L) return; }
   const K = Serial.rank(B, text), sure = K.find(x => /^Mã vạch/.test(x.src) && x.s >= 95), t = K.find(x => x.src === 'Chữ sau S/N');
   K.forEach(x => { if (x.s <= 10 && L.acc.has(x.v)) { L.acc.delete(x.v); notSerial.add(x.v); } });
   if (sure) pats.add(pat(sure.v)); if (sure) return accept(sure.v, 'Mã vạch', false, c, [...L.acc.keys()]);
@@ -174,7 +185,7 @@ async function autoStep() {
     L.votes = L.vote === t.v ? L.votes + 1 : 1; L.vote = t.v; if (L.votes >= 2) return accept(t.v, 'Đọc chữ', true, c, []); return hint('Đang đọc số seri, giữ yên');
   }
   if (!R.length) { if (text) hint('Đưa tem seri vào khung, giữ chắc tay'); return; }
-  if (L.n >= 5 && !L.acc.has(q.last)) { const left = [...L.acc.keys()]; if (left.length === 1 && L.acc.get(left[0]) >= 60) return accept(left[0], 'Mã vạch', true, c, []); if (left.length) { chips(left, 'Mã vạch'); hint('Chạm vào số seri đúng'); } }
+  if (L.n >= 5 && !L.acc.has(q.last)) { const left = [...L.acc.keys()].filter(v => L.cnt.get(v) >= 2); if (left.length === 1 && L.acc.get(left[0]) >= 60) return accept(left[0], 'Mã vạch', true, c, []); if (left.length) { chips(left, 'Mã vạch'); hint('Chạm vào số seri đúng'); } }
 }
 /* Bấm nhanh: lưu ảnh ngay, đọc seri ở phía sau. Ảnh chưa đọc xong vẫn còn nếu ứng dụng bị tắt giữa chừng. */
 async function snap() {
@@ -190,7 +201,7 @@ let reading = false;
 async function readQueue() {
   if (reading) return; reading = true;
   for (let r; r = S.recs.find(x => x.wait);) {
-    let K = [], c = null; try { c = await toCanvas(r.photo); const B = await codes(pixels(c)); K = Serial.rank(B, ''); const p = K.filter(x => pats.has(pat(x.v))); if (p.length === 1) K = [{ v: p[0].v, s: 100, src: 'Mã vạch' }]; else K = Serial.rank(B, (await (await ocr()).recognize(forOcr(c))).data.text); } catch (e) { console.warn(e); }
+    let K = [], c = null; try { c = await toCanvas(r.photo); const B = await codes(pixels(c)); K = Serial.rank(B, ''); const p = K.filter(x => pats.has(pat(x.v))); if (p.length === 1) K = [{ v: p[0].v, s: 100, src: 'Mã vạch' }]; else K = Serial.rank(B, await readText(c)); } catch (e) { console.warn(e); }
     if (!S.recs.includes(r)) continue; // đã sửa hoặc xóa trong lúc đọc
     const t = K.find(x => x.s >= 35 && !notSerial.has(x.v)), old = t && S.recs.find(x => x !== r && x.serial === t.v), n = Object.assign({}, r, { wait: false }), left = S.recs.filter(x => x.wait).length - 1;
     if (old) {
@@ -218,7 +229,7 @@ function openForm(o) {
   const r = o.rec; F = { rec: r, unit: r ? r.unit : S.unit, photo: r ? r.photo : '', via: r ? r.via : 'Nhập tay', touched: !!(r || o.picked) };
   $('fT').textContent = r ? 'Sửa thông tin máy' : 'Kiểm tra số seri'; $('fDel').style.visibility = r ? 'visible' : 'hidden'; $('fNext').textContent = r ? 'Lưu thay đổi' : 'Lưu, chụp máy tiếp'; $('fSave').hidden = !!r; $('fNext').style.gridColumn = r ? '1/3' : '';
   $('iSerial').value = r ? r.serial : o.picked || ''; $('iType').value = r ? r.type : S.type; $('iModel').value = r ? r.model : ''; $('iUser').value = r ? r.user : ''; $('iNote').value = r ? r.note : '';
-  $('fUnit').textContent = F.unit ? cap(short(F.unit)) : ''; $('cands').textContent = ''; $('fState').textContent = ''; $('form').querySelector('.body').scrollTop = 0;
+  $('fUnit').textContent = F.unit ? cap(short(F.unit)) : ''; $('cands').textContent = ''; $('fState').textContent = ''; $('form').querySelector('.body').scrollTop = 0; $('fPic').classList.remove('big');
   if (o.canvas) { const c = o.canvas, s = canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)); F.photo = s.toDataURL('image/jpeg', .72); }
   if (o.picked) F.via = 'Mã vạch';
   if (r && !r.serial && r.photo) toCanvas(r.photo).then(c => { if (F && F.rec === r) { F.touched = false; read(c); } }).catch(() => { });
@@ -233,7 +244,7 @@ async function read(c, picked) {
   if (!live()) return; show(Serial.rank(B, ''));
   if (picked) { $('fState').textContent = 'Đã lấy từ mã vạch.'; return; }
   $('fState').textContent = 'Đang đọc chữ trên tem…'; let bad = false;
-  try { text = (await (await ocr()).recognize(forOcr(c))).data.text; } catch (e) { console.warn(e); bad = true; }
+  try { text = await readText(c); } catch (e) { console.warn(e); bad = true; }
   if (!live()) return;
   const R = Serial.rank(B, text); show(R); F.text = text;
   $('fState').textContent = R.length ? (R[0].s >= 60 && /^Mã vạch/.test(R[0].src) ? 'Đã đọc từ mã vạch. So lại với ảnh trước khi lưu.' : 'Đọc từ chữ in. Dễ nhầm 0 với O, 1 với I, 8 với B, hãy so lại với ảnh.') : bad ? 'Không đọc được chữ trên máy này. Hãy gõ số seri theo ảnh.' : 'Không thấy số seri. Hãy chụp gần hơn hoặc gõ tay theo ảnh.';
@@ -290,10 +301,12 @@ let shown = 100;
 function render() {
   const c = counts(), done = S.units.filter(u => c[u]).length;
   $('sub').textContent = `${S.recs.length} máy, ${done}/${S.units.length} đơn vị`;
-  $('unitName').textContent = S.unit ? cap(short(S.unit)) : 'Chạm để chọn đơn vị'; $('unitCount').textContent = S.unit ? (c[S.unit] || 0) + ' máy' : '';
+  $('unitName').textContent = S.unit ? cap(short(S.unit)) : 'Chạm để chọn';
+  const need = S.recs.filter(r => r.check && !r.wait).length; $('bNeed').hidden = !need; $('needT').textContent = `${need} máy cần xem lại số seri`; $('bAll').hidden = !S.recs.length;
+  if (stream) { const l = S.recs[S.recs.length - 1], p = l && l.photo; $('camLast').classList.toggle('has', !!p); $('camLast').style.backgroundImage = p ? `url(${p})` : ''; } $('unitCount').textContent = S.unit ? (c[S.unit] || 0) + ' máy' : '';
   $('types').textContent = ''; TYPES.forEach(t => { const b = el('button', t === S.type ? 'on' : '', t); b.onclick = () => { S.type = t; kv('type', t); render(); }; $('types').append(b); });
   const byNew = S.recs.slice().sort((a, b) => b.at - a.at);
-  $('recent').textContent = ''; byNew.slice(0, 5).forEach(r => $('recent').append(recRow(r, true))); if (!byNew.length) $('recent').append(el('p', 'empty', 'Chưa có máy nào. Chọn đơn vị rồi bấm "Chụp tem seri".'));
+  $('recent').textContent = ''; byNew.slice(0, 3).forEach(r => $('recent').append(recRow(r, true))); if (!byNew.length) $('recent').append(el('p', 'empty', 'Chưa có máy nào. Chọn đơn vị rồi bấm Tự động chụp liên tiếp.'));
   if (S.view === 'vMay') {
     const W = warnings(S.recs), nc = S.recs.filter(r => r.check).length; if ((S.chk === 'x' && !nc) || (S.chk === 'd' && !W.size)) S.chk = '';
     $('mFilter').textContent = ''; if (nc || W.size) [['', 'Tất cả'], nc && ['x', `Cần xem lại (${nc})`], W.size && ['d', `Trùng, gần giống (${W.size})`]].filter(Boolean).forEach(([k, t]) => { const b = el('button', (S.chk || '') === k ? 'on' : '', t); b.onclick = () => { S.chk = k; render(); }; $('mFilter').append(b); });
@@ -303,7 +316,7 @@ function render() {
     if (!L.length) box.append(el('p', 'empty', q ? 'Không tìm thấy.' : 'Chưa có máy nào.'));
   }
   if (S.view === 'vDv') {
-    $('dvSum').textContent = `Đã có máy: ${done}/${S.units.length} đơn vị`; $('bDef').hidden = !S.custom;
+    $('dvSum').textContent = `Đã có máy: ${done}/${S.units.length} đơn vị`; $('bDef').hidden = !S.custom; $('dvBar').style.width = (S.units.length ? done / S.units.length * 100 : 0) + '%';
     $('dvFilter').textContent = ''; [['all', 'Tất cả'], ['no', 'Chưa có'], ['yes', 'Đã có']].forEach(([k, t]) => { const b = el('button', S.dv === k ? 'on' : '', t); b.onclick = () => { S.dv = k; render(); }; $('dvFilter').append(b); });
     const q = plain($('qDv').value.trim()), box = $('dvList'); box.textContent = '';
     S.units.filter(u => plain(u).includes(q) && (S.dv === 'all' || !!c[u] === (S.dv === 'yes'))).forEach(u => box.append(unitRow(u, c[u] || 0, () => { setUnit(u); go('vChup'); })));
@@ -437,7 +450,8 @@ $('expWho').oninput = e => { S.who = e.target.value.trim().replace(/\s+/g, ' ');
 $('fMerge').onchange = e => { const f = [...e.target.files]; e.target.value = ''; mergeFiles(f); };
 $('fXls').onchange = e => { const f = e.target.files[0]; e.target.value = ''; importUnits(f); };
 $('bDef').onclick = async () => { S.units = await (await fetch('units.json')).json(); S.custom = false; await tx('kv', 'readwrite', s => s.delete('units')); if (!S.units.includes(S.unit)) S.unit = ''; render(); };
-$('camX').onclick = closeCam; $('camGo').onclick = () => take(); $('camT').onclick = () => { torch = !torch; stream && stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch }] }).catch(() => toast('Không bật được đèn')); };
+$('camX').onclick = closeCam; $('camLast').onclick = () => { closeCam(); go('vMay'); }; $('bAll').onclick = () => go('vMay'); $('bNeed').onclick = () => { S.chk = 'x'; go('vMay'); }; $('fPic').onclick = () => $('fPic').classList.toggle('big');
+addEventListener('resize', layoutCam); $('vid').addEventListener('resize', layoutCam); $('camGo').onclick = () => take(); $('camT').onclick = () => { torch = !torch; $('camT').classList.toggle('on', torch); stream && stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch }] }).catch(() => toast('Không bật được đèn')); };
 $('fX').onclick = leave; $('fSave').onclick = () => save(false); $('fNext').onclick = () => save(true); $('fUnit').onclick = () => pickUnit(u => { F.unit = u; $('fUnit').textContent = cap(short(u)); if (!F.rec) setUnit(u); });
 $('fDel').onclick = async () => { const r = F.rec; if (!r || !await ask(`Xóa máy ${r.serial || 'chưa có seri'}? Không lấy lại được.`, 'Xóa')) return; await tx('rec', 'readwrite', s => s.delete(r.id)); S.recs = S.recs.filter(x => x.id !== r.id); closeForm(); render(); toast('Đã xóa'); };
 $('iSerial').oninput = () => { F.touched = true; F.via = 'Nhập tay'; check(); }; $('pX').onclick = () => { $('pick').hidden = true; };

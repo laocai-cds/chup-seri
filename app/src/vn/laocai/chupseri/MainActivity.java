@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
             String p = u.getPath().substring(1);
             InputStream in = getAssets().open(p);
             String m = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".json") ? "application/json"
-                    : p.endsWith(".wasm") ? "application/wasm" : p.endsWith(".css") ? "text/css" : "application/octet-stream";
+                    : p.endsWith(".wasm") ? "application/wasm" : p.endsWith(".css") ? "text/css" : p.endsWith(".png") ? "image/png" : "application/octet-stream";
             return new WebResourceResponse(m, m.startsWith("text") || m.endsWith("json") ? "utf-8" : null, in);
         } catch (Exception e) {
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));

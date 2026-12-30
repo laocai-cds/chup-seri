@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.4.0 (30/12/2026)
+
+- Giao diện mới: màn hình chính gọn trong một trang, có biểu tượng, báo ngay số máy cần xem lại.
+- Camera hiện trọn hình, không cắt mép; các nút nằm ngoài hình; khung ngắm lớn hơn; có ảnh máy vừa chụp.
+- Đọc chữ trên tem chính xác hơn; mã vạch mờ phải đọc ra giống nhau hai lần mới nhận.
+
 ## 1.3.1 (30/12/2026)
 
 - Cảnh báo seri gần giống (0/O, 1/I, 8/B, 5/S, 2/Z), không chỉ seri trùng hẳn.
