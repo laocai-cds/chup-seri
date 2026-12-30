@@ -15,6 +15,7 @@
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 <symbol id="i-torch" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></symbol>
 <symbol id="i-merge" viewBox="0 0 24 24"><path d="M6 3v5c0 4 6 4 6 8v5M18 3v5c0 4-6 4-6 8M9 18l3 3 3-3"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
 </defs></svg>
 
@@ -28,12 +29,6 @@
   </section>
   <button id="bAuto" class="shoot"><svg class="i"><use href="#i-scan"/></svg><span><b>Tự động chụp liên tiếp</b><small>Không cần bấm nút, máy tự chụp và tự lưu</small></span></button>
   <label class="sw"><span>Mở ứng dụng là vào camera ngay</span><input id="tBoot" type="checkbox"></label>
-  <div class="quick">
-    <button id="bCam"><svg class="i"><use href="#i-cam"/></svg>Từng máy</button>
-    <label><svg class="i"><use href="#i-phone"/></svg>Camera máy<input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
-    <label><svg class="i"><use href="#i-img"/></svg>Chọn ảnh<input id="fImg" type="file" accept="image/*" hidden></label>
-    <button id="bHand"><svg class="i"><use href="#i-pen"/></svg>Nhập tay</button>
-  </div>
   <button id="bNeed" class="need" hidden><svg class="i"><use href="#i-warn"/></svg><span id="needT"></span><svg class="i go"><use href="#i-go"/></svg></button>
   <div class="hrow"><h2>Vừa chụp</h2><button id="bAll" class="link">Xem tất cả</button></div>
   <div id="recent" class="list"></div>
@@ -44,6 +39,11 @@
 <main id="vMay" hidden>
   <input id="qMay" class="search" type="search" placeholder="Tìm seri, đơn vị, người dùng" autocomplete="off">
   <div class="chips row" id="mFilter"></div>
+  <div class="quick">
+    <label><svg class="i"><use href="#i-phone"/></svg>Camera máy<input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
+    <label><svg class="i"><use href="#i-img"/></svg>Chọn ảnh<input id="fImg" type="file" accept="image/*" hidden></label>
+    <button id="bHand"><svg class="i"><use href="#i-pen"/></svg>Nhập tay</button>
+  </div>
   <label class="btn wide merge"><svg class="i"><use href="#i-merge"/></svg>Gộp tệp Excel của người khác<input id="fMerge" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
   <button id="bBlank" class="btn wide merge" hidden></button>
   <button id="bFuse" class="btn pri wide merge" hidden>Gộp hết các máy trùng seri</button>
@@ -64,7 +64,7 @@
 <section id="cam" class="full" hidden>
   <div class="ctop"><button id="camX" aria-label="Đóng camera"><svg class="i"><use href="#i-x"/></svg></button><button id="camUnit"></button><select id="camType" aria-label="Loại thiết bị"></select></div>
   <div id="stage"><video id="vid" playsinline muted autoplay></video><div id="frame"></div><div id="hits"></div><button id="camZ" aria-label="Phóng to">1×</button></div>
-  <div class="cstat"><p id="camHint">Đưa tem seri vào khung</p><div id="saved" hidden><div><b id="savedN" class="mono"></b><small id="savedT"></small></div><button id="savedX">Bỏ</button></div></div>
+  <div class="cstat"><p id="camHint">Đưa tem seri vào khung</p><div id="saved" hidden><div><b id="savedN" class="mono"></b><small id="savedT"></small></div><button id="savedX">Xóa</button></div></div>
   <div id="modes"><button data-m="auto">Tự động</button><button data-m="snap">Bấm nhanh</button><button data-m="form">Từng máy</button></div>
   <div class="cambar"><button id="camLast" aria-label="Xem các máy vừa chụp"><svg class="i"><use href="#i-list"/></svg></button><button id="camGo" aria-label="Chụp"></button><button id="camT" aria-label="Bật tắt đèn"><svg class="i"><use href="#i-torch"/></svg></button></div>
 </section>
@@ -102,6 +102,7 @@
   <label class="cap" for="expWho">Người chụp</label><input id="expWho" placeholder="Họ và tên" autocomplete="name" autocapitalize="words">
   <p id="expName" class="fname"></p>
   <label class="chk"><input type="checkbox" id="expPic" checked> Kèm ảnh tem trong tệp</label>
+  <label class="chk" id="rowOnly"><input type="checkbox" id="expOnly" checked> <span id="onlyT"></span></label>
   <button id="expSend" class="btn pri wide">Gửi qua Zalo, email</button>
   <button id="expSave" class="btn wide">Lưu vào máy</button>
   <button id="expFiles" class="btn wide">Mở tệp Excel đã lưu</button>
@@ -119,6 +120,7 @@
   <div class="foot"><button id="vwSend" class="btn">Gửi</button><button id="vwOpen" class="btn pri"></button></div>
 </section>
 <section id="ask" class="dim" hidden><div class="card"><p id="askT"></p><button id="askY" class="btn pri wide"></button><button id="askN" class="btn wide">Không</button></div></section>
+<div id="undo" role="status" hidden><span id="undoT"></span><button id="undoB">Hoàn tác</button></div>
 <div id="toast" role="status"></div>
 <script src="lib/zxing.js"></script><script src="serial.js"></script><script src="app.js"></script>
 </body></html>

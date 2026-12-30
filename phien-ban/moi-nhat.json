@@ -1,8 +1,8 @@
 {
- "versionCode": 13,
- "versionName": "1.5.3",
- "path": "1.5.3/ChupSeri.apk",
- "sha256": "19f9fc41e12c3282c8411e5e2f0597b9fb9255807bd4b7ac40efdfed6e4a90ef",
+ "versionCode": 14,
+ "versionName": "1.5.4",
+ "path": "1.5.4/ChupSeri.apk",
+ "sha256": "288f2649d9670bd53c76f102b5c2a101bea90d41597bc3f2121bd6a640041ec1",
  "size": 6682021,
- "notes": "Mở và xem tệp Excel đã lưu, giữ phiếu đang nhập dở."
+ "notes": "Thấy số là chụp ngay, lọc ảnh không phải seri, xóa nhanh, Excel xanh lá."
 }

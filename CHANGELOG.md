@@ -1,5 +1,14 @@
 # Các phiên bản
 
+## 1.5.4 (30/12/2026)
+
+- Thấy số là chụp ngay: máy bắt hình tức thì, đọc và đối chiếu số seri ở phía sau.
+- Lọc ảnh không phải số seri: Tự động không lưu tem chỉ có mã sản phẩm hoặc không ghi S/N, chỉ nhắc tìm đúng tem.
+- Nút xóa ngay trên từng ảnh vừa chụp, có Hoàn tác; trong camera xóa được lần lượt từng máy.
+- Màn hình chính gọn hơn: Camera máy, Chọn ảnh, Nhập tay chuyển sang tab Danh sách máy.
+- Phần xuất và xem Excel dùng màu xanh lá.
+- Danh sách có mục Không có seri, xóa hết một lần; Excel mặc định bỏ các ảnh này.
+
 ## 1.5.3 (30/12/2026)
 
 - Lưu Excel xong có nút Mở tệp; thêm mục Mở tệp Excel đã lưu (giữ 10 tệp gần nhất).

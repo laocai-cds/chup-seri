@@ -60,5 +60,5 @@
   }
   // Có vẻ là tem máy: có nhãn S/N, P/N, Model... hoặc tên hãng. Để không tự chụp giấy tờ, mặt bàn
   const looksLabel = t => { t = String(t || ''); return KEY.test(t) || NOT.test(t) || /\b(?:DELL|LENOVO|THINK(?:PAD|CENTRE)|ASUS|ACER|SAMSUNG|CANON|EPSON|BROTHER|FUJITSU|TOSHIBA|VIEWSONIC|PLUSTEK|KODAK)\b/i.test(t); };
-  g.Serial = { looksLabel, rank, fromText, fromCodes, clean, fold };
+  g.Serial = { hasKey: t => KEY.test(String(t || '')), looksLabel, rank, fromText, fromCodes, clean, fold };
 })(typeof window === 'undefined' ? globalThis : window);
