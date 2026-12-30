@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.7.5 (30/12/2026)
+
+- Mục Vừa chụp hiện tối đa 2 máy mới nhất.
+
 ## 1.7.4 (30/12/2026)
 
 - Bản web: khi trình duyệt không cho gửi thẳng tệp Excel qua Zalo, ứng dụng tải tệp về và chỉ rõ cách gửi. Trước đây chỉ tải về mà không báo.
