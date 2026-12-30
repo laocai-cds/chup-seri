@@ -1,5 +1,5 @@
 'use strict'; // Phần chỉ có ở bản web: chạy ngoại tuyến, cài lên màn hình chính, báo bản mới
-$('ver').textContent = 'Phiên bản 1.2.1 (web)';
+$('ver').textContent = 'Phiên bản 1.3.0 (web)';
 if ('serviceWorker' in navigator) {
   const had = !!navigator.serviceWorker.controller; let asked = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && asked) location.reload(); });
@@ -12,9 +12,9 @@ if ('serviceWorker' in navigator) {
 (() => {
   const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), b = $('bUpd');
   if (app) return;
-  if (ios) { const p = el('p', 'by', 'Cài lên iPhone: mở bằng Safari, bấm Chia sẻ, chọn "Thêm vào MH chính". Nên cài để dữ liệu không bị Safari tự xóa.'); b.after(p); return; }
+  if (ios) { const p = el('p', 'tip', 'Cài lên iPhone: mở bằng Safari, bấm Chia sẻ, chọn "Thêm vào MH chính". Nên cài để dữ liệu không bị Safari tự xóa.'); b.after(p); return; }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); b.hidden = false; b.textContent = 'Cài lên màn hình chính'; b.onclick = async () => { e.prompt(); await e.userChoice; b.hidden = true; }; });
   addEventListener('appinstalled', () => { b.hidden = true; });
 })();
 // Rời trang khi camera đang mở thì tắt camera
-document.addEventListener('visibilitychange', () => { if (document.hidden) window.appPaused(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) window.appPaused(); else window.appResumed(); });

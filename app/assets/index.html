@@ -11,14 +11,14 @@
   <label class="cap">Loại thiết bị</label>
   <div id="types" class="chips"></div>
   <button id="bCam" class="shoot"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Chụp tem seri</button>
-  <button id="bAuto" class="btn wide auto"><b>Tự động chụp liên tiếp</b><small>Đọc được seri là tự lưu, rồi sang máy tiếp</small></button>
+  <button id="bAuto" class="btn wide auto"><b>Tự động chụp liên tiếp</b><small>Camera mở suốt, đọc được seri là tự chụp và tự lưu</small></button>
   <div class="row3">
     <label class="btn">Camera máy<input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
     <label class="btn">Chọn ảnh<input id="fImg" type="file" accept="image/*" hidden></label>
     <button id="bHand" class="btn">Nhập tay</button>
   </div>
   <h2>Vừa chụp</h2><div id="recent"></div>
-  <p class="by">Tác giả: Mr Dũng - Phòng CĐS-CY VPTU Lào Cai<br><span id="ver"></span></p>
+  <div class="by"><small>Tác giả</small><b>Mr Dũng</b><span>Phòng CĐS-CY VPTU Lào Cai</span><em id="ver"></em></div>
   <button id="bUpd" class="btn plain wide" hidden>Kiểm tra bản mới</button>
 </main>
 
@@ -42,7 +42,9 @@
 <section id="cam" class="full" hidden>
   <video id="vid" playsinline muted autoplay></video>
   <div id="frame"></div>
-  <button id="camUnit" hidden></button>
+  <div id="camTop"><button id="camUnit"></button><select id="camType" aria-label="Loại thiết bị"></select></div>
+  <button id="camZ" aria-label="Phóng to">1×</button>
+  <div id="modes"><button data-m="auto">Tự động</button><button data-m="snap">Bấm nhanh</button><button data-m="form">Từng máy</button></div>
   <div id="saved" hidden><div><b id="savedN" class="mono"></b><small id="savedT"></small></div><button id="savedX">Bỏ</button></div>
   <p id="camHint">Đưa tem seri vào khung</p>
   <div id="hits"></div>
@@ -75,6 +77,8 @@
 
 <section id="exp" class="dim" hidden><div class="card">
   <h2>Xuất Excel</h2><p id="expInfo"></p>
+  <label class="cap" for="expWho">Người chụp</label><input id="expWho" placeholder="Họ và tên" autocomplete="name" autocapitalize="words">
+  <p id="expName" class="fname"></p>
   <label class="chk"><input type="checkbox" id="expPic" checked> Kèm ảnh tem trong tệp</label>
   <button id="expSend" class="btn pri wide">Gửi qua Zalo, email</button>
   <button id="expSave" class="btn wide">Lưu vào máy</button>

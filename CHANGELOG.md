@@ -1,5 +1,14 @@
 # Các phiên bản
 
+## 1.3.0 (30/12/2026)
+
+- Xuất Excel có ô Người chụp: tên nằm trong tên tệp và ở đầu bảng, nhớ cho lần sau.
+- Chụp nhanh linh hoạt: đổi ngay trong camera giữa Tự động, Bấm nhanh và Từng máy; đổi đơn vị, loại thiết bị, phóng to 1×, 2×, 3×.
+- Tự động: camera mở suốt, tự chụp và tự lưu; chuyển ứng dụng rồi quay lại thì camera tự mở tiếp.
+- Bấm nhanh: lưu ảnh ngay, đọc seri ở phía sau. Ảnh không đọc được vẫn giữ để nhập sau.
+- Tự động lưu nhanh hơn với các máy cùng dạng số seri.
+- Khung tác giả có màu.
+
 ## 1.2.1 (30/12/2026)
 
 - Tên đơn vị trong Excel bỏ chữ "Đảng bộ".
