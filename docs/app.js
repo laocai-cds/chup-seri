@@ -166,7 +166,7 @@ function openForm(o) {
   const r = o.rec; F = { rec: r, unit: r ? r.unit : S.unit, photo: r ? r.photo : '', via: r ? r.via : 'Nhập tay', touched: !!(r || o.picked) };
   $('fT').textContent = r ? 'Sửa thông tin máy' : 'Kiểm tra số seri'; $('fDel').style.visibility = r ? 'visible' : 'hidden'; $('fNext').textContent = r ? 'Lưu thay đổi' : 'Lưu, chụp máy tiếp'; $('fSave').hidden = !!r; $('fNext').style.gridColumn = r ? '1/3' : '';
   $('iSerial').value = r ? r.serial : o.picked || ''; $('iType').value = r ? r.type : S.type; $('iModel').value = r ? r.model : ''; $('iUser').value = r ? r.user : ''; $('iNote').value = r ? r.note : '';
-  $('fUnit').textContent = F.unit; $('cands').textContent = ''; $('fState').textContent = ''; $('form').querySelector('.body').scrollTop = 0;
+  $('fUnit').textContent = F.unit ? cap(short(F.unit)) : ''; $('cands').textContent = ''; $('fState').textContent = ''; $('form').querySelector('.body').scrollTop = 0;
   if (o.canvas) { const c = o.canvas, s = canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)); F.photo = s.toDataURL('image/jpeg', .72); }
   if (o.picked) F.via = 'Mã vạch';
   if (r && r.check) $('fState').textContent = 'So số seri với ảnh. Đúng thì bấm Lưu để bỏ dấu cần xem lại.';
@@ -272,7 +272,7 @@ async function workbook(pics) {
   const cols = [['TT', 6], ['Đơn vị', 38], ['Loại thiết bị', 18], ['Hãng, model', 22], ['Số seri', 24], ['Người sử dụng, phòng', 24], ['Ghi chú', 22], ['Cách đọc', 16], ['Thời gian chụp', 18]]; if (pics) cols.push(['Ảnh tem', 27]);
   const ws = sheet('Danh sách máy', 'DANH SÁCH SỐ SERI THIẾT BỊ', cols), L = S.recs.slice().sort((a, b) => at.get(a.unit) - at.get(b.unit) || a.at - b.at);
   for (let i = 0; i < L.length; i++) {
-    const r = L[i], row = ws.getRow(i + 4), d = new Date(r.at); row.values = [i + 1, r.unit, r.type, r.model || null, r.serial, r.user || null, r.note || null, r.via + (r.check ? ', cần xem lại' : ''), new Date(r.at - d.getTimezoneOffset() * 60000)];
+    const r = L[i], row = ws.getRow(i + 4), d = new Date(r.at); row.values = [i + 1, cap(short(r.unit)), r.type, r.model || null, r.serial, r.user || null, r.note || null, r.via + (r.check ? ', cần xem lại' : ''), new Date(r.at - d.getTimezoneOffset() * 60000)];
     for (let k = 1; k <= cols.length; k++) { const x = row.getCell(k); x.font = k === 5 ? { name: font.name, size: 12, bold: true } : font; x.border = border; x.alignment = { vertical: 'middle', wrapText: true, horizontal: [1, 8, 9].includes(k) ? 'center' : 'left' }; }
     row.getCell(5).numFmt = '@'; row.getCell(9).numFmt = 'dd/mm/yyyy hh:mm'; row.height = 34;
     if (pics && r.photo) try { const t = await thumb(r.photo), k = Math.min(180 / t.w, 84 / t.h); row.height = 68; ws.addImage(wb.addImage({ base64: t.b, extension: 'jpeg' }), { tl: { col: 9.03, row: i + 3.04 }, ext: { width: t.w * k, height: t.h * k }, editAs: 'oneCell' }); } catch (e) { console.warn(e); }
@@ -280,7 +280,7 @@ async function workbook(pics) {
   }
   const last = Math.max(4, L.length + 3); ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: last, column: 9 } };
   const w2 = sheet('Tổng hợp đơn vị', `TỔNG HỢP THEO ${units.length} ĐƠN VỊ`, [['TT', 6], ['Đơn vị', 52], ['Số máy', 12], ['Tình trạng', 16]]);
-  units.forEach((u, i) => { const n = i + 4, v = c[u] || 0, row = w2.getRow(n); row.values = [i + 1, u, { formula: `COUNTIF('Danh sách máy'!$B$4:$B$${last},B${n})`, result: v }, { formula: `IF(C${n}>0,"Đã có","Chưa có")`, result: v ? 'Đã có' : 'Chưa có' }]; for (let k = 1; k < 5; k++) { const x = row.getCell(k); x.font = font; x.border = border; x.alignment = { vertical: 'middle', wrapText: true, horizontal: k === 2 ? 'left' : 'center' }; } });
+  units.forEach((u, i) => { const n = i + 4, v = c[u] || 0, row = w2.getRow(n); row.values = [i + 1, cap(short(u)), { formula: `COUNTIF('Danh sách máy'!$B$4:$B$${last},B${n})`, result: v }, { formula: `IF(C${n}>0,"Đã có","Chưa có")`, result: v ? 'Đã có' : 'Chưa có' }]; for (let k = 1; k < 5; k++) { const x = row.getCell(k); x.font = font; x.border = border; x.alignment = { vertical: 'middle', wrapText: true, horizontal: k === 2 ? 'left' : 'center' }; } });
   const e = units.length + 3, tr = w2.getRow(e + 1); tr.values = [null, 'Tổng số máy', { formula: `SUM(C4:C${e})`, result: L.length }, { formula: `COUNTIF(C4:C${e},">0")&"/${units.length} đơn vị"`, result: `${units.filter(u => c[u]).length}/${units.length} đơn vị` }];
   for (let k = 1; k < 5; k++) { const x = tr.getCell(k); x.font = { name: font.name, size: 12, bold: true }; x.border = border; x.alignment = { horizontal: k === 2 ? 'left' : 'center' }; }
   return new Uint8Array(await wb.xlsx.writeBuffer());
@@ -341,7 +341,7 @@ $('bUnit').onclick = () => pickUnit(setUnit); $('bCam').onclick = () => openCam(
 $('fXls').onchange = e => { const f = e.target.files[0]; e.target.value = ''; importUnits(f); };
 $('bDef').onclick = async () => { S.units = await (await fetch('units.json')).json(); S.custom = false; await tx('kv', 'readwrite', s => s.delete('units')); if (!S.units.includes(S.unit)) S.unit = ''; render(); };
 $('camX').onclick = closeCam; $('camGo').onclick = () => take(); $('camT').onclick = () => { torch = !torch; stream && stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch }] }).catch(() => toast('Không bật được đèn')); };
-$('fX').onclick = leave; $('fSave').onclick = () => save(false); $('fNext').onclick = () => save(true); $('fUnit').onclick = () => pickUnit(u => { F.unit = u; $('fUnit').textContent = u; if (!F.rec) setUnit(u); });
+$('fX').onclick = leave; $('fSave').onclick = () => save(false); $('fNext').onclick = () => save(true); $('fUnit').onclick = () => pickUnit(u => { F.unit = u; $('fUnit').textContent = cap(short(u)); if (!F.rec) setUnit(u); });
 $('fDel').onclick = async () => { const r = F.rec; if (!r || !await ask(`Xóa máy có seri ${r.serial}? Không lấy lại được.`, 'Xóa')) return; await tx('rec', 'readwrite', s => s.delete(r.id)); S.recs = S.recs.filter(x => x.id !== r.id); closeForm(); render(); toast('Đã xóa'); };
 $('iSerial').oninput = () => { F.touched = true; F.via = 'Nhập tay'; check(); }; $('pX').onclick = () => { $('pick').hidden = true; };
 $('qPick').oninput = drawPick; $('qMay').oninput = () => { shown = 100; render(); }; $('qDv').oninput = render;

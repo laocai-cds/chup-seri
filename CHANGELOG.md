@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.2.1 (30/12/2026)
+
+- Tên đơn vị trong Excel bỏ chữ "Đảng bộ".
+- Thêm 5 cơ quan tham mưu, giúp việc Tỉnh ủy: Văn phòng, Ban Tổ chức, Ủy ban Kiểm tra, Ban Tuyên giáo, Ban Nội chính.
+
 ## Bản web (30/12/2026)
 
 - Thêm bản web dùng được trên iPhone, Android và máy tính, tạo từ cùng giao diện bằng `build-web.sh`.

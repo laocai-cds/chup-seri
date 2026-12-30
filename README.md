@@ -1,6 +1,6 @@
 # Chụp Seri
 
-Ứng dụng Android chụp tem số seri máy tính, đọc số từ mã vạch hoặc chữ in, ghi theo 103 đơn vị có sẵn và xuất Excel. Chạy không cần mạng. Android 7 trở lên.
+Ứng dụng Android chụp tem số seri máy tính, đọc số từ mã vạch hoặc chữ in, ghi theo 108 đơn vị có sẵn (103 đảng bộ trực thuộc và 5 cơ quan tham mưu, giúp việc Tỉnh ủy) và xuất Excel. Chạy không cần mạng. Android 7 trở lên.
 
 Tác giả: Mr Dũng - Phòng CĐS-CY VPTU Lào Cai
 
@@ -14,6 +14,7 @@ Mở <https://laocai-cds.github.io/chup-seri/> rồi thêm vào màn hình chín
 
 | Phiên bản | Ngày | Tệp |
 |---|---|---|
+| 1.2.1 | 30/12/2026 | [ChupSeri-1.2.1.apk](phien-ban/ChupSeri-1.2.1.apk) |
 | 1.2.0 | 30/12/2026 | [ChupSeri-1.2.0.apk](phien-ban/ChupSeri-1.2.0.apk) |
 | 1.1.0 | 30/12/2026 | [ChupSeri-1.1.0.apk](phien-ban/ChupSeri-1.1.0.apk) |
 | 1.0.1 | 30/12/2026 | [ChupSeri-1.0.1.apk](phien-ban/ChupSeri-1.0.1.apk) |

@@ -1,8 +1,8 @@
 {
- "versionCode": 4,
- "versionName": "1.2.0",
- "path": "1.2.0/ChupSeri.apk",
- "sha256": "6226e08b6aafe8b302f38ecc24207cf58c2d0a84bc7a3144f8928edfdddce1ba",
+ "versionCode": 5,
+ "versionName": "1.2.1",
+ "path": "1.2.1/ChupSeri.apk",
+ "sha256": "944514d8e5cfaea74d50e9d849982f77875674a049bbce881ddc1f874049735d",
  "size": 6661480,
- "notes": "Ứng dụng tự báo và tải bản mới."
+ "notes": "Excel bỏ chữ Đảng bộ, thêm 5 cơ quan giúp việc Tỉnh ủy."
 }
