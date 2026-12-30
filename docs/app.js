@@ -220,7 +220,7 @@ function autoStart() {
   { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { } So.boot().catch(e => console.warn(e)); ocr().then(() => duo && ocr(1)).catch(() => { }); }
 }
 function camType() { const i = TYPES.indexOf(S.type); $('camType').innerHTML = `<svg class="i"><use href="#i-${TICON[i]}"/></svg>`; $('camType').append(el('span', '', i ? S.type : 'Máy bàn')); $('camTypes').hidden = true; tiles($('camTypes'), S.type, t => { S.type = t; render(); camType(); }); }
-function camUnit() { $('camUnit').textContent = `${cap(short(S.unit))}, ${counts()[S.unit] || 0} máy`; }
+function camUnit() { $('camUnit').textContent = `${cap(short(S.unit))}, ${counts()[S.unit] || 0}\u00a0máy`; }
 const hint = t => { if ($('camHint').textContent !== t) $('camHint').textContent = t; };
 // Tiếng màn trập: hai tiếng "tách" ngắn liền nhau, tự tạo nên không cần tệp âm thanh
 let clickBuf; function shutter() {
@@ -443,7 +443,9 @@ async function importUnits(f) {
 const eye = new IntersectionObserver(L => L.forEach(e => { if (!e.isIntersecting) return; eye.unobserve(e.target); photoOf(e.target.dataset.p).then(u => { if (u) e.target.src = u; }).catch(() => { }); }), { rootMargin: '300px' });
 function lazy(i, p) { const u = p[0] === '#' ? pics.get(p.slice(1)) : p; if (u) i.src = u; else { i.dataset.p = p; eye.observe(i); } }
 function recRow(r, showUnit, w) { const b = el('button', 'item'); if (r.photo) { const i = el('img'); i.alt = ''; lazy(i, r.photo); b.append(i); } const d = el('div'); d.append(el('b', 'mono', r.serial || (r.wait ? 'Đang đọc…' : 'Chưa có seri')), el('small', '', [showUnit && cap(short(r.unit)), r.type, r.model, r.user].filter(Boolean).join(', ')), el('small', r.check ? 'flag' : '', r.check ? (r.via === 'Mã sản phẩm' ? 'Mã sản phẩm, chưa phải số seri' : r.serial ? 'Cần xem lại, so với ảnh' : 'Mở ảnh để nhập số seri') : when(r.at))); if (r.times > 1) d.append(el('small', '', `Đã gộp ${r.times} lần chụp`)); if (w) d.append(el('small', w.bad ? 'bad' : 'flag', `${w.bad ? 'Trùng' : 'Gần giống'} ${w.other.serial}, ${short(w.other.unit)}`)); b.append(d); b.onclick = () => openForm({ rec: r }); const w2 = el('div', 'rw'), x = el('button', 'delx'); x.setAttribute('aria-label', 'Xóa ' + (r.serial || 'ảnh này')); x.innerHTML = '<svg class="i"><use href="#i-del"/></svg>'; x.onclick = () => drop(r); w2.append(b, x); return w2; }
-let shown = 100;
+// Hiện vừa đủ số máy vừa chụp để cả màn hình chính nằm trong một khung nhìn
+function fitHome() { const b = $('recent'); while (b.children.length > 1 && document.documentElement.scrollHeight > innerHeight) b.lastChild.remove(); }
+let shown = 100, fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (S.view === 'vChup' && !stream && $('form').hidden) render(); }, 150); });
 function render() {
   const c = counts(), done = S.units.filter(u => c[u]).length; eye.disconnect();
   $('sub').textContent = `${S.recs.length} máy, ${done}/${S.units.length} đơn vị`;
@@ -452,7 +454,7 @@ function render() {
   if (stream) { const l = S.recs[S.recs.length - 1], p = l && l.photo; $('camLast').classList.toggle('has', !!p); if (p) photoOf(p).then(u => { $('camLast').style.backgroundImage = u ? `url(${u})` : ''; }).catch(() => { }); else $('camLast').style.backgroundImage = ''; } $('unitCount').textContent = S.unit ? (c[S.unit] || 0) + ' máy' : '';
   $('types').textContent = ''; tiles($('types'), S.type, t => { S.type = t; render(); });
   const byNew = S.recs.slice().sort((a, b) => b.at - a.at);
-  $('recent').textContent = ''; byNew.slice(0, 5).forEach(r => $('recent').append(recRow(r, true))); if (!byNew.length) $('recent').append(el('p', 'empty', 'Chưa có máy nào. Chọn đơn vị rồi bấm Tự động chụp liên tiếp.'));
+  $('recent').textContent = ''; byNew.slice(0, 6).forEach(r => $('recent').append(recRow(r, true))); if (S.view === 'vChup') fitHome(); if (!byNew.length) $('recent').append(el('p', 'empty', 'Chưa có máy nào. Chọn đơn vị rồi bấm Tự động chụp liên tiếp.'));
   if (S.view === 'vMay') {
     const W = warnings(S.recs), nc = S.recs.filter(r => r.check && !junk(r)).length, nj = S.recs.filter(junk).length; if ((S.chk === 'x' && !nc) || (S.chk === 'n' && !nj) || (S.chk === 'd' && !W.size)) S.chk = '';
     $('mFilter').textContent = ''; if (nc || nj || W.size) [['', 'Tất cả'], nc && ['x', `Cần xem lại (${nc})`], nj && ['n', `Không có seri (${nj})`], W.size && ['d', `Trùng, gần giống (${W.size})`]].filter(Boolean).forEach(([k, t]) => { const b = el('button', (S.chk || '') === k ? 'on' : '', t); b.onclick = () => { S.chk = k; render(); }; $('mFilter').append(b); });

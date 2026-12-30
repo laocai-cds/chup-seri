@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.7.3 (30/12/2026)
+
+- Màn hình chính nằm gọn trong một khung nhìn, không phải vuốt. Danh sách vừa chụp tự hiện nhiều hay ít theo chiều cao máy.
+- Khung tác giả gọn trong hai dòng. Tên đơn vị trong camera không còn bị cắt.
+
 ## 1.7.2 (30/12/2026)
 
 - Bảng Tổng hợp đơn vị trong Excel chia theo từng loại thiết bị, có cột Tổng và dòng Tổng cộng, tên đơn vị luôn hiện khi vuốt ngang.

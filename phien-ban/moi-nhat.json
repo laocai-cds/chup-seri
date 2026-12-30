@@ -1,8 +1,8 @@
 {
- "versionCode": 23,
- "versionName": "1.7.2",
- "path": "1.7.2/ChupSeri.apk",
- "sha256": "50dd9789566adf1d7714d8c75dd44a8aef40d978b36c743d3c4737cf1692678b",
+ "versionCode": 24,
+ "versionName": "1.7.3",
+ "path": "1.7.3/ChupSeri.apk",
+ "sha256": "bf87281e6ead0f95aa09118d54f648a0883fad1888687c3a876573d8ec16256b",
  "size": 6653387,
- "notes": "Excel: tổng hợp từng loại thiết bị theo đơn vị"
+ "notes": "Màn hình chính gọn trong một khung nhìn"
 }
