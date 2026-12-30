@@ -1,5 +1,5 @@
 'use strict'; // Phần chỉ có ở bản web: chạy ngoại tuyến, cài lên màn hình chính, báo bản mới
-$('ver').textContent = '1.7.6 (web)';
+$('ver').textContent = '1.7.7 (web)';
 if ('serviceWorker' in navigator) {
   const had = !!navigator.serviceWorker.controller; let asked = false, touched = Date.now(); addEventListener('pointerdown', () => { touched = Date.now(); }, true);
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && asked) location.reload(); });
@@ -37,6 +37,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) windo
         if (s.val() !== true) { got.on = null; return draw(); }
         try { await me.onDisconnect().remove(); await me.set(true); if (!hear) { hear = true; all.on('value', x => { got.last = Math.max(1, x.numChildren()); got.on = got.last; draw(); }, () => { }); } else { got.on = got.last; draw(); } } catch (e) { console.warn('online', e); }
       });
+      // Trang bị bỏ quên ở phía sau quá 30 giây thì không tính là đang online; mở lại thì tính tiếp
+      let idle; const rest = () => { clearTimeout(idle); if (document.hidden) idle = setTimeout(() => db.goOffline(), 30000); else db.goOnline(); };
+      document.addEventListener('visibilitychange', rest); addEventListener('pagehide', () => db.goOffline()); addEventListener('pageshow', rest); if (document.hidden) rest();
       const watch = () => seen.on('value', x => { got.all = Number(x.val()) || 0; draw(); }, () => { });
       if (ss('cs_dem')) watch(); else seen.transaction(n => (n || 0) + 1, (e, ok) => { if (!e && ok) ss('cs_dem', '1'); watch(); });
     } catch (e) { begun = false; }

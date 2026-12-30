@@ -1,8 +1,8 @@
 {
- "versionCode": 27,
- "versionName": "1.7.6",
- "path": "1.7.6/ChupSeri.apk",
- "sha256": "566591e90acd697bc4807457b0f764ea69dcfdfc9ca85ea6dd9a8f76abe6f02f",
+ "versionCode": 28,
+ "versionName": "1.7.7",
+ "path": "1.7.7/ChupSeri.apk",
+ "sha256": "ad6d2a096c1335b910a5b1720ff4ea7e5a91f2262f0ae1b9d2e33d75ca017410",
  "size": 6657483,
- "notes": "Bản web hiện số người đang online"
+ "notes": "Tự bỏ ảnh không có số"
 }

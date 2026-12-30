@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.7.7 (30/12/2026)
+
+- Ảnh chụp nhầm chỗ không có chữ số nào thì tự bỏ, hoàn tác được trong vài giây.
+- Bản web: trang bị bỏ quên ở phía sau không còn tính là đang online.
+
 ## 1.7.6 (30/12/2026)
 
 - Bản web hiện số người đang online và tổng lượt truy cập ở đầu trang. Không gửi seri hay ảnh.

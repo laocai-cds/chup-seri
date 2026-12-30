@@ -103,6 +103,8 @@ async function readTess(D, n) {
   return best;
 }
 const findD = c => Dong.find(c, spin);
+// Ảnh có chữ số nào không (dù chưa ra số seri): để phân biệt tem mờ với mặt bàn, dây cáp
+async function hasText(c) { const D = findD(c); if (!D) return false; const S = D.strips(); for (const f of [false, true]) if ((await So.read(S, f)).some(l => l.length >= 4 && l.reduce((s, x) => s + x.p, 0) / l.length > .55)) return true; return false; }
 async function readLines(c, deep) {
   const D = findD(c); if (!D) return null; let r = null; try { r = await readSo(D); } catch (e) { console.warn(e); }
   if (r && r.k >= 80) return r; if (!deep && r && turnN++ % 3) return r;
@@ -316,9 +318,13 @@ let reading = false;
 async function readQueue() {
   if (reading) return; reading = true;
   for (let r; r = S.recs.find(x => x.wait);) {
-    let K = [], c = null, strong = false, alt = ''; try { c = await toCanvas(r.photo); const o = await readText(c, r.rot); K = Serial.rank(o.text); strong = o.sure >= .95; if (o.so && K[0] && K[0].s === 90 && !strong) { const D = findD(c), z = D && Serial.rank((await readTess(D, 1)).text)[0]; if (z && z.v === K[0].v) strong = true; else if (z && z.s === 90) alt = z.v; } // chưa chắc thì hỏi thêm bộ đọc thứ hai
+    let K = [], c = null, strong = false, alt = '', bare = false; try { c = await toCanvas(r.photo); const o = await readText(c, r.rot); K = Serial.rank(o.text); strong = o.sure >= .95; if (o.so && K[0] && K[0].s === 90 && !strong) { const D = findD(c), z = D && Serial.rank((await readTess(D, 1)).text)[0]; if (z && z.v === K[0].v) strong = true; else if (z && z.s === 90) alt = z.v; } // chưa chắc thì hỏi thêm bộ đọc thứ hai
+      if (!K.length && !r.guess && !Serial.looksLabel(o.text)) bare = !await hasText(c);
       if (o.rot) c = spin(c, o.rot); } catch (e) { console.warn(e); }
     if (!S.recs.includes(r)) continue; // đã sửa hoặc xóa trong lúc đọc
+    if (bare) { // chụp nhầm chỗ không có số: bỏ, vẫn hoàn tác được vài giây
+      r.wait = false; const mine = Q && Q.rec === r; if (await drop(r)) { $('undoT').textContent = 'Ảnh không có số, đã bỏ'; if (mine && stream) { Q.n = Math.max(0, Q.n - 1); Q.last = ''; lastShot(); camUnit(); hint('Ảnh vừa rồi không có số. Đưa số vào khung'); } } continue;
+    }
     const t = K.find(x => x.s === 90) || (r.guess ? K.find(x => x.v === r.guess) || { v: r.guess, s: 90 } : K.find(x => x.s >= 40)), sure = t && K.includes(t) && (!r.guess || t.v === r.guess) && strong && clear(t.v), old = t && S.recs.find(x => x !== r && x.serial === t.v), n = Object.assign({}, r, { wait: false, guess: undefined, rot: undefined, sure: undefined }), left = S.recs.filter(x => x.wait).length - 1;
     if (old) {
       try { await fuseIn(old, Object.assign({}, r, { serial: t.v, via: viaOf(t.src), check: !sure, photo: c ? canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)).toDataURL('image/jpeg', .72) : r.photo }), r); } catch (e) { console.warn(e); r.wait = false; continue; }
@@ -442,7 +448,7 @@ async function importUnits(f) {
 // Ảnh nhỏ trong danh sách: cuộn tới mới nạp
 const eye = new IntersectionObserver(L => L.forEach(e => { if (!e.isIntersecting) return; eye.unobserve(e.target); photoOf(e.target.dataset.p).then(u => { if (u) e.target.src = u; }).catch(() => { }); }), { rootMargin: '300px' });
 function lazy(i, p) { const u = p[0] === '#' ? pics.get(p.slice(1)) : p; if (u) i.src = u; else { i.dataset.p = p; eye.observe(i); } }
-function recRow(r, showUnit, w) { const b = el('button', 'item'); if (r.photo) { const i = el('img'); i.alt = ''; lazy(i, r.photo); b.append(i); } const d = el('div'); d.append(el('b', 'mono', r.serial || (r.wait ? 'Đang đọc…' : 'Chưa có seri')), el('small', '', [showUnit && cap(short(r.unit)), r.type, r.model, r.user].filter(Boolean).join(', ')), el('small', r.check ? 'flag' : '', r.check ? (r.via === 'Mã sản phẩm' ? 'Mã sản phẩm, chưa phải số seri' : r.serial ? 'Cần xem lại, so với ảnh' : 'Mở ảnh để nhập số seri') : when(r.at))); if (r.times > 1) d.append(el('small', '', `Đã gộp ${r.times} lần chụp`)); if (w) d.append(el('small', w.bad ? 'bad' : 'flag', `${w.bad ? 'Trùng' : 'Gần giống'} ${w.other.serial}, ${short(w.other.unit)}`)); b.append(d); b.onclick = () => openForm({ rec: r }); const w2 = el('div', 'rw'), x = el('button', 'delx'); x.setAttribute('aria-label', 'Xóa ' + (r.serial || 'ảnh này')); x.innerHTML = '<svg class="i"><use href="#i-del"/></svg>'; x.onclick = () => drop(r); w2.append(b, x); return w2; }
+function recRow(r, showUnit, w) { const b = el('button', 'item'); if (r.photo) { const i = el('img'); i.alt = ''; lazy(i, r.photo); b.append(i); } const d = el('div'); d.append(el('b', 'mono', r.serial || (r.wait ? 'Đang đọc…' : 'Chưa có seri')), el('small', '', [showUnit && cap(short(r.unit)), r.type, r.model, r.user].filter(Boolean).join(', ')), el('small', r.check ? 'flag' : '', r.check ? (r.via === 'Mã sản phẩm' ? 'Mã sản phẩm, chưa phải số seri' : r.wait ? 'Chờ một chút, đang đọc số' : r.serial ? 'Cần xem lại, so với ảnh' : 'Mở ảnh để nhập số seri') : when(r.at))); if (r.times > 1) d.append(el('small', '', `Đã gộp ${r.times} lần chụp`)); if (w) d.append(el('small', w.bad ? 'bad' : 'flag', `${w.bad ? 'Trùng' : 'Gần giống'} ${w.other.serial}, ${short(w.other.unit)}`)); b.append(d); b.onclick = () => openForm({ rec: r }); const w2 = el('div', 'rw'), x = el('button', 'delx'); x.setAttribute('aria-label', 'Xóa ' + (r.serial || 'ảnh này')); x.innerHTML = '<svg class="i"><use href="#i-del"/></svg>'; x.onclick = () => drop(r); w2.append(b, x); return w2; }
 // Hiện vừa đủ số máy vừa chụp để cả màn hình chính nằm trong một khung nhìn
 function fitHome() { const b = $('recent'), over = () => document.documentElement.scrollHeight > innerHeight, m = $('vChup').classList; m.remove('gon'); if (over()) m.add('gon'); while (b.children.length > 1 && over()) b.lastChild.remove(); }
 let shown = 100, fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (S.view === 'vChup' && !stream && $('form').hidden) render(); }, 150); });
