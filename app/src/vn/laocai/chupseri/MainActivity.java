@@ -115,6 +115,7 @@ public class MainActivity extends Activity {
             i = new Intent(Intent.ACTION_GET_CONTENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType(image ? "image/*" : "*/*");
+            if (p.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         }
         try { startActivityForResult(i, REQ_FILE); }
         catch (Exception e) { pendingFile = null; cb.onReceiveValue(null); js("toast", "Máy không có ứng dụng phù hợp để mở"); }
@@ -127,7 +128,10 @@ public class MainActivity extends Activity {
         Uri[] r = null;
         if (res == RESULT_OK) {
             if (photoFile != null && photoFile.length() > 0) r = new Uri[]{FileProvider.uri(photoFile)};
-            else if (d != null && d.getData() != null) r = new Uri[]{d.getData()};
+            else if (d != null && d.getClipData() != null && d.getClipData().getItemCount() > 0) {
+                r = new Uri[d.getClipData().getItemCount()];
+                for (int k = 0; k < r.length; k++) r[k] = d.getClipData().getItemAt(k).getUri();
+            } else if (d != null && d.getData() != null) r = new Uri[]{d.getData()};
         }
         pendingFile.onReceiveValue(r); pendingFile = null;
     }

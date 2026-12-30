@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.3.1 (30/12/2026)
+
+- Cảnh báo seri gần giống (0/O, 1/I, 8/B, 5/S, 2/Z), không chỉ seri trùng hẳn.
+- Excel tô đỏ seri trùng, tô vàng seri gần giống, thêm cột Người chụp và Cảnh báo trùng.
+- Gộp tệp Excel của nhiều người, tự bỏ máy trùng seri và báo máy trùng nhưng khác đơn vị.
+
 ## 1.3.0 (30/12/2026)
 
 - Xuất Excel có ô Người chụp: tên nằm trong tên tệp và ở đầu bảng, nhớ cho lần sau.

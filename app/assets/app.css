@@ -67,3 +67,4 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #d9919c;outline-
 #bUpd{color:var(--red)}
 nav{padding-bottom:env(safe-area-inset-bottom)}main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}.foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}.cambar{bottom:env(safe-area-inset-bottom)}#saved{bottom:calc(136px + env(safe-area-inset-bottom))}.card{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){#frame,#hits,#camTop,#modes,#saved{left:calc(50% - 320px);right:calc(50% - 320px)}.body,.ps,.foot{width:100%;max-width:640px;margin:0 auto}#camZ{right:calc(50% - 310px)}}
+.merge{margin:0 0 12px}.item small.bad{color:#b3202f;font-weight:700}#askT{white-space:pre-line;max-height:60vh;overflow:auto}

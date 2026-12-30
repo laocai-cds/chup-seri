@@ -1,8 +1,8 @@
 {
- "versionCode": 6,
- "versionName": "1.3.0",
- "path": "1.3.0/ChupSeri.apk",
- "sha256": "7dbdd3106a3bd55a6a30e3d15e4dcacaf56582c322574afdb2169685000f84d4",
- "size": 6661480,
- "notes": "Tự động chụp liên tiếp nhanh hơn, tên người chụp trong tệp Excel."
+ "versionCode": 7,
+ "versionName": "1.3.1",
+ "path": "1.3.1/ChupSeri.apk",
+ "sha256": "403b71241d0b86091db0f62a4e2d7503ba6bf0f3d6c27a8ed40bee02fc1ac8c8",
+ "size": 6665576,
+ "notes": "Cảnh báo seri gần giống, gộp tệp Excel của nhiều người."
 }
