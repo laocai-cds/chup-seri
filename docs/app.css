@@ -8,7 +8,7 @@ input:focus,select:focus,button:focus-visible,label:focus-within{outline:3px sol
 header{position:fixed;z-index:2;top:0;left:0;right:0;height:64px;padding:0 14px;display:flex;align-items:center;gap:11px;color:#fff;background:linear-gradient(100deg,var(--deep),var(--red));box-shadow:0 2px 10px rgba(80,10,20,.25)}
 header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gold)}
 header img{width:38px;height:38px;border-radius:9px;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}header div{flex:1;min-width:0}
-header b{display:block;font-size:19px;line-height:1.2}header span{font-size:13px;color:#ffe3e0}
+header b{display:block;font-size:19px;line-height:1.2;white-space:nowrap}header span{font-size:13px;color:#ffe3e0}
 .hbtn{display:flex;align-items:center;gap:6px;height:42px;padding:0 13px 0 10px;border-radius:10px;background:#fff;color:var(--deep);font-weight:700;font-size:15px}.hbtn .i{width:20px;height:20px}
 main{padding:78px 14px calc(84px + var(--sb));max-width:640px;margin:auto}
 nav{position:fixed;z-index:2;bottom:0;left:0;right:0;display:flex;padding-bottom:var(--sb);background:var(--card);box-shadow:0 -1px 0 var(--line),0 -4px 16px rgba(27,31,36,.05)}
@@ -72,3 +72,4 @@ input:not([type=checkbox]):not([type=file]),select,.pickb{width:100%;height:50px
 #askT{white-space:pre-line;max-height:60vh;overflow:auto}.fname{margin:6px 0 4px!important;font-size:13.5px;color:var(--mut);overflow-wrap:anywhere}.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--red)}
 #toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(82px + var(--sb));margin:auto;max-width:520px;padding:12px 16px;border-radius:12px;background:var(--ink);color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 @media(min-width:700px){.body,.ps{width:100%;max-width:668px;margin:0 auto}.foot{padding-left:calc(50% - 320px);padding-right:calc(50% - 320px)}.dim{align-items:center}.card{margin:auto;border-radius:20px}.ctop,.cstat,#modes,.cambar{width:100%;max-width:640px;margin-left:auto;margin-right:auto}nav{justify-content:center}nav button{max-width:213px}header{padding:0 calc(50% - 320px)}}
+@media(max-width:385px){header{gap:9px;padding:0 10px}header b{font-size:17px}.hbtn{padding:0 10px 0 8px;font-size:14px}}

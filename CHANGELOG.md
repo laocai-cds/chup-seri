@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.5.1 (30/12/2026)
+
+- Đổi tên ứng dụng thành Chụp Seri Lào Cai.
+
 ## 1.5.0 (30/12/2026)
 
 - Tự động chụp hoàn toàn không cần bấm nút: tem khó đọc nằm yên vài giây thì máy tự chụp, đánh dấu cần xem lại.

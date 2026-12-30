@@ -5,7 +5,7 @@ python3 - <<'P'
 import re,os,json,hashlib
 v=re.search(r'versionName="([\d.]+)"',open('app/AndroidManifest.xml').read())[1]
 p='docs/index.html';s=open(p).read()
-head='<meta name="description" content="Chụp số seri máy tính, ghi theo đơn vị và xuất Excel"><meta name="theme-color" content="#6e1220"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chụp Seri">\n'
+head='<meta name="description" content="Chụp số seri máy tính, ghi theo đơn vị và xuất Excel"><meta name="theme-color" content="#6e1220"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chụp Seri Lào Cai">\n'
 assert s.count('<title>')==1 and s.count('<script src="app.js"></script>')==1
 s=s.replace('<title>',head+'<title>').replace('<script src="app.js"></script>','<script src="app.js"></script><script src="web.js"></script>')
 open(p,'w').write(s)

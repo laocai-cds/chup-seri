@@ -391,7 +391,7 @@ async function workbook(pics) {
   for (let k = 1; k < 5; k++) { const x = tr.getCell(k); x.font = { name: font.name, size: 12, bold: true }; x.border = border; x.alignment = { horizontal: k === 2 ? 'left' : 'center' }; }
   return new Uint8Array(await wb.xlsx.writeBuffer());
 }
-/* Gộp tệp Excel do Chụp Seri xuất từ máy khác: seri đã có thì bỏ qua, còn lại thêm vào danh sách */
+/* Gộp tệp Excel do Chụp Seri Lào Cai xuất từ máy khác: seri đã có thì bỏ qua, còn lại thêm vào danh sách */
 const toB64 = u8 => { let s = ''; for (let j = 0; j < u8.length; j += 8192) s += String.fromCharCode.apply(null, u8.subarray(j, j + 8192)); return btoa(s); };
 async function readExport(f) {
   const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await f.arrayBuffer());
@@ -418,7 +418,7 @@ async function mergeFiles(files) {
       add.push(r); r.serial ? have.set(r.serial, r) : blank.push(r);
     });
   }
-  const s = [`Có ${add.length} máy mới, ${same} máy trùng seri sẽ gộp vào dòng có sẵn.`]; if (moved.length) s.push(`\nTrùng seri nhưng khác đơn vị, cần kiểm tra:\n${moved.slice(0, 8).join('\n')}${moved.length > 8 ? `\nvà ${moved.length - 8} máy nữa` : ''}`); if (bad.length) s.push(`\nKhông đọc được: ${bad.join(', ')}. Cần tệp do Chụp Seri xuất ra.`);
+  const s = [`Có ${add.length} máy mới, ${same} máy trùng seri sẽ gộp vào dòng có sẵn.`]; if (moved.length) s.push(`\nTrùng seri nhưng khác đơn vị, cần kiểm tra:\n${moved.slice(0, 8).join('\n')}${moved.length > 8 ? `\nvà ${moved.length - 8} máy nữa` : ''}`); if (bad.length) s.push(`\nKhông đọc được: ${bad.join(', ')}. Cần tệp do Chụp Seri Lào Cai xuất ra.`);
   $('toast').classList.remove('on'); if (!add.length && !upd.size) { await ask(s.join('\n'), 'Đã hiểu', 'Đóng'); return; }
   if (!await ask(s.join('\n'), add.length ? `Gộp ${add.length} máy vào danh sách` : `Bổ sung thông tin cho ${upd.size} máy`)) return;
   try { await tx('rec', 'readwrite', st => { add.forEach(r => st.put(r)); upd.forEach(r => st.put(r)); }); } catch (e) { return toast('Không lưu được, bộ nhớ máy có thể đã đầy'); }
