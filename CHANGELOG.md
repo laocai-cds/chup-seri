@@ -1,5 +1,14 @@
 # Các phiên bản
 
+## 1.6.0 (30/12/2026)
+
+- Chỉ còn một chế độ: nhìn thấy số là tự chụp. Bỏ hàng Tự động, Bấm nhanh, Từng máy trong camera.
+- Chỉ lấy phần số in trên tem, không đọc mã vạch nữa. Có nhãn S/N thì lấy số sau nhãn; không có thì lấy dãy số dài trên tem.
+- Đọc nhanh hơn: tìm các dòng số trước, cắt riêng, nắn thẳng rồi mới đọc, không đọc cả khung hình.
+- Chọn loại thiết bị bằng 6 ô có hình, nhìn thấy đủ và chạm một lần là chọn, cả ở màn hình chính, trong camera và trong phiếu.
+- Đọc được số lộn ngược hoặc nằm ngang; ảnh lưu được xoay lại cho đúng chiều.
+- Hai lần đọc ra như nhau thì không đánh dấu cần xem lại, trừ khi có chữ O, I, Q.
+
 ## 1.5.4 (30/12/2026)
 
 - Thấy số là chụp ngay: máy bắt hình tức thì, đọc và đối chiếu số seri ở phía sau.

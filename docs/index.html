@@ -17,6 +17,12 @@
 <symbol id="i-torch" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></symbol>
 <symbol id="i-merge" viewBox="0 0 24 24"><path d="M6 3v5c0 4 6 4 6 8v5M18 3v5c0 4-6 4-6 8M9 18l3 3 3-3"/></symbol>
 <symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-pc" viewBox="0 0 24 24"><path d="M2 5h12v10H2zM8 15v4M5 19h6M17 4h5v15h-5zM19.5 7.5h.01M19 15.5h1"/></symbol>
+<symbol id="i-lap" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM2 19h20l-2.5-4h-15z"/></symbol>
+<symbol id="i-mon" viewBox="0 0 24 24"><path d="M2 4h20v13H2zM12 17v3M8 20h8"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M6 17H3V8h18v9h-3M7 13h10v8H7zM17.5 10.5h.01"/></symbol>
+<symbol id="i-scanner" viewBox="0 0 24 24"><path d="M4 12L19 4M3 13h18v6H3zM6 16h7M17.5 16h.01"/></symbol>
+<symbol id="i-other" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6"/></symbol>
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
 </defs></svg>
 
@@ -26,14 +32,14 @@
   <div id="upd" hidden><div><b id="updT"></b><small id="updN"></small></div><button id="updB">Cập nhật</button></div>
   <section class="panel">
     <button id="bUnit" class="unit"><svg class="i"><use href="#i-unit"/></svg><span><small>Đơn vị đang làm</small><b id="unitName">Chọn đơn vị</b></span><em id="unitCount"></em><svg class="i go"><use href="#i-go"/></svg></button>
-    <div id="types" class="chips row" role="group" aria-label="Loại thiết bị"></div>
+    <div id="types" class="tiles" role="group" aria-label="Loại thiết bị"></div>
   </section>
-  <button id="bAuto" class="shoot"><svg class="i"><use href="#i-scan"/></svg><span><b>Tự động chụp liên tiếp</b><small>Không cần bấm nút, máy tự chụp và tự lưu</small></span></button>
+  <button id="bAuto" class="shoot"><svg class="i"><use href="#i-scan"/></svg><span><b>Tự động chụp liên tiếp</b><small>Nhìn thấy số là chụp, tem ngược cũng đọc</small></span></button>
   <label class="sw"><span>Mở ứng dụng là vào camera ngay</span><input id="tBoot" type="checkbox"></label>
   <button id="bNeed" class="need" hidden><svg class="i"><use href="#i-warn"/></svg><span id="needT"></span><svg class="i go"><use href="#i-go"/></svg></button>
   <div class="hrow"><h2>Vừa chụp</h2><button id="bAll" class="link">Xem tất cả</button></div>
   <div id="recent" class="list"></div>
-  <div class="by"><span><small>Tác giả</small><b>Mr Dũng</b></span><span>Phòng CĐS-CY VPTU Lào Cai<em id="ver"></em></span></div>
+  <div class="by"><span><small>Tác giả</small><b>Mr.Dũng</b></span><span>Phòng CĐS-CY VPTU Lào Cai<em id="ver"></em></span></div>
   <button id="bUpd" class="link mid" hidden>Kiểm tra bản mới</button>
 </main>
 
@@ -63,10 +69,10 @@
 <nav><button data-v="vChup" class="on"><svg class="i"><use href="#i-cam"/></svg>Chụp</button><button data-v="vMay"><svg class="i"><use href="#i-list"/></svg>Danh sách máy</button><button data-v="vDv"><svg class="i"><use href="#i-unit"/></svg>Đơn vị</button></nav>
 
 <section id="cam" class="full" hidden>
-  <div class="ctop"><button id="camX" aria-label="Đóng camera"><svg class="i"><use href="#i-x"/></svg></button><button id="camUnit"></button><select id="camType" aria-label="Loại thiết bị"></select></div>
+  <div class="ctop"><button id="camX" aria-label="Đóng camera"><svg class="i"><use href="#i-x"/></svg></button><button id="camUnit"></button><button id="camType" aria-label="Đổi loại thiết bị"></button></div>
+  <div id="camTypes" class="tiles" role="group" aria-label="Loại thiết bị" hidden></div>
   <div id="stage"><video id="vid" playsinline muted autoplay></video><div id="frame"></div><div id="hits"></div><button id="camZ" aria-label="Phóng to">1×</button></div>
-  <div class="cstat"><p id="camHint">Đưa tem seri vào khung</p><div id="saved" hidden><div><b id="savedN" class="mono"></b><small id="savedT"></small></div><button id="savedX">Xóa</button></div></div>
-  <div id="modes"><button data-m="auto">Tự động</button><button data-m="snap">Bấm nhanh</button><button data-m="form">Từng máy</button></div>
+  <div class="cstat"><p id="camHint">Đưa số vào khung</p><div id="saved" hidden><div><b id="savedN" class="mono"></b><small id="savedT"></small></div><button id="savedX">Xóa</button></div></div>
   <div class="cambar"><button id="camLast" aria-label="Xem các máy vừa chụp"><svg class="i"><use href="#i-list"/></svg></button><button id="camGo" aria-label="Chụp"></button><button id="camT" aria-label="Bật tắt đèn"><svg class="i"><use href="#i-torch"/></svg></button></div>
 </section>
 
@@ -83,7 +89,7 @@
     </section>
     <section class="panel">
       <label class="cap">Đơn vị</label><button id="fUnit" class="pickb"></button>
-      <label class="cap" for="iType">Loại thiết bị</label><select id="iType"></select>
+      <p class="cap">Loại thiết bị</p><div id="fTypes" class="tiles" role="group" aria-label="Loại thiết bị"></div><select id="iType" hidden></select>
       <label class="cap" for="iModel">Hãng, model</label><input id="iModel" autocomplete="off">
       <label class="cap" for="iUser">Người sử dụng, phòng</label><input id="iUser" autocomplete="off">
       <label class="cap" for="iNote">Ghi chú</label><input id="iNote" autocomplete="off">
@@ -123,5 +129,5 @@
 <section id="ask" class="dim" hidden><div class="card"><p id="askT"></p><button id="askY" class="btn pri wide"></button><button id="askN" class="btn wide">Không</button></div></section>
 <div id="undo" role="status" hidden><span id="undoT"></span><button id="undoB">Hoàn tác</button></div>
 <div id="toast" role="status"></div>
-<script src="lib/zxing.js"></script><script src="serial.js"></script><script src="app.js"></script><script src="web.js"></script>
+<script src="serial.js"></script><script src="dong.js"></script><script src="app.js"></script><script src="web.js"></script>
 </body></html>

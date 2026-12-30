@@ -1,8 +1,8 @@
 {
- "versionCode": 14,
- "versionName": "1.5.4",
- "path": "1.5.4/ChupSeri.apk",
- "sha256": "288f2649d9670bd53c76f102b5c2a101bea90d41597bc3f2121bd6a640041ec1",
- "size": 6682021,
- "notes": "Thấy số là chụp ngay, lọc ảnh không phải seri, xóa nhanh, Excel xanh lá."
+ "versionCode": 15,
+ "versionName": "1.6.0",
+ "path": "1.6.0/ChupSeri.apk",
+ "sha256": "b78dc672cb9da7dce67b2ee72ad593cfdd526b9840f007bdb744b8db7494dee6",
+ "size": 6255958,
+ "notes": "Chỉ lấy phần số, nhận nhanh hơn, tem ngược cũng đọc; chọn thiết bị bằng 6 ô có hình"
 }

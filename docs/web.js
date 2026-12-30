@@ -1,5 +1,5 @@
 'use strict'; // Phần chỉ có ở bản web: chạy ngoại tuyến, cài lên màn hình chính, báo bản mới
-$('ver').textContent = 'Phiên bản 1.5.4 (web)';
+$('ver').textContent = 'Phiên bản 1.6.0 (web)';
 if ('serviceWorker' in navigator) {
   const had = !!navigator.serviceWorker.controller; let asked = false, touched = Date.now(); addEventListener('pointerdown', () => { touched = Date.now(); }, true);
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && asked) location.reload(); });
