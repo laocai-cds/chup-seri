@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.4.1 (30/12/2026)
+
+- Chụp trúng seri đã có thì tự gộp vào dòng cũ, bổ sung thông tin còn thiếu, không tạo dòng trùng.
+- Trùng seri nhưng khác đơn vị: gộp, ghi đơn vị kia vào Ghi chú và đánh dấu cần xem lại.
+- Thêm nút gộp hết các dòng trùng đã lưu từ trước.
+
 ## 1.4.0 (30/12/2026)
 
 - Giao diện mới: màn hình chính gọn trong một trang, có biểu tượng, báo ngay số máy cần xem lại.

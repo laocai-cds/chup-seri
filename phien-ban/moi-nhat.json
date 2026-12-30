@@ -1,8 +1,8 @@
 {
- "versionCode": 8,
- "versionName": "1.4.0",
- "path": "1.4.0/ChupSeri.apk",
- "sha256": "4a036334c31fba7d0d3550d98c3145fd766707cc283392baf8fba72955cabd1f",
+ "versionCode": 9,
+ "versionName": "1.4.1",
+ "path": "1.4.1/ChupSeri.apk",
+ "sha256": "d27de7d5af69deac862956b3655a4fbe3f73fece54ddfb37465a423b026879f3",
  "size": 6673829,
- "notes": "Giao diện mới, camera hiện trọn hình, đọc tem chính xác hơn."
+ "notes": "Chụp trùng seri thì tự gộp, không tạo dòng trùng."
 }
