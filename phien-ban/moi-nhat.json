@@ -1,8 +1,8 @@
 {
- "versionCode": 16,
- "versionName": "1.6.1",
- "path": "1.6.1/ChupSeri.apk",
- "sha256": "ed2ca2efaa0af161ae708f7b35823384f8649c2a19cd51d75df2f386374904b1",
+ "versionCode": 17,
+ "versionName": "1.6.2",
+ "path": "1.6.2/ChupSeri.apk",
+ "sha256": "89b995f283ccc87159a4f7fa297dfcad1083132283c68ec3555662875da41b82",
  "size": 6255958,
- "notes": "Bỏ mục vào camera ngay; mở ứng dụng luôn chọn sẵn Máy bàn"
+ "notes": "Khung tác giả thiết kế lại, cùng cỡ chữ"
 }

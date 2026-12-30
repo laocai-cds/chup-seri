@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.6.2 (30/12/2026)
+
+- Khung tác giả thiết kế lại: ba dòng Tác giả, Đơn vị, Phiên bản, cùng cỡ chữ, thẳng hàng.
+
 ## 1.6.1 (30/12/2026)
 
 - Bỏ mục "Mở ứng dụng là vào camera ngay".
