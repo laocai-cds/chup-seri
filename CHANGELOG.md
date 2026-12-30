@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.1.0 (30/12/2026)
+
+- Tự động chụp liên tiếp: camera mở suốt, đọc được seri là tự lưu, kêu bíp, rồi chờ máy tiếp theo.
+- Seri đã có thì không lưu trùng; nút Bỏ để xóa máy vừa lưu.
+- Máy chưa chắc số seri được đánh dấu "Cần xem lại" trong danh sách và trong Excel.
+
 ## 1.0.1 (30/12/2026)
 
 - Thêm dòng tác giả và số phiên bản ở màn hình Chụp.

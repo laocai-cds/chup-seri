@@ -156,6 +156,7 @@ public class MainActivity extends Activity {
 
     /** Nhận tệp từ giao diện theo từng khúc base64 để không tràn bộ nhớ. */
     class Bridge {
+        @JavascriptInterface public void awake(final boolean on) { runOnUiThread(new Runnable() { public void run() { web.setKeepScreenOn(on); } }); }
         @JavascriptInterface public String begin(String name) {
             try {
                 File[] old = FileProvider.dir(MainActivity.this).listFiles();

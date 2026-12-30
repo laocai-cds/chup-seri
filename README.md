@@ -8,6 +8,7 @@ Tác giả: Mr Dũng - Phòng CĐS-CY VPTU Lào Cai
 
 | Phiên bản | Ngày | Tệp |
 |---|---|---|
+| 1.1.0 | 30/12/2026 | [ChupSeri.apk](phien-ban/1.1.0/ChupSeri.apk) |
 | 1.0.1 | 30/12/2026 | [ChupSeri.apk](phien-ban/1.0.1/ChupSeri.apk) |
 | 1.0.0 | 30/12/2026 | [ChupSeri.apk](phien-ban/1.0.0/ChupSeri.apk) |
 
