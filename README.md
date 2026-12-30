@@ -2,10 +2,13 @@
 
 Ứng dụng Android chụp tem số seri máy tính, đọc số từ mã vạch hoặc chữ in, ghi theo 103 đơn vị có sẵn và xuất Excel. Chạy không cần mạng. Android 7 trở lên.
 
+Tác giả: Mr Dũng - Phòng CĐS-CY VPTU Lào Cai
+
 ## Tải về
 
 | Phiên bản | Ngày | Tệp |
 |---|---|---|
+| 1.0.1 | 30/12/2026 | [ChupSeri.apk](phien-ban/1.0.1/ChupSeri.apk) |
 | 1.0.0 | 30/12/2026 | [ChupSeri.apk](phien-ban/1.0.0/ChupSeri.apk) |
 
 Nội dung từng bản ghi trong [CHANGELOG.md](CHANGELOG.md).
