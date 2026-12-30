@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## Bản web (30/12/2026)
+
+- Thêm bản web dùng được trên iPhone, Android và máy tính, tạo từ cùng giao diện bằng `build-web.sh`.
+
 ## 1.2.0 (30/12/2026)
 
 - Tự kiểm tra bản mới khi mở ứng dụng; có Wi-Fi thì tự tải rồi hỏi cài, dùng 4G thì hỏi trước khi tải.

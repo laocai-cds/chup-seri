@@ -4,7 +4,11 @@
 
 Tác giả: Mr Dũng - Phòng CĐS-CY VPTU Lào Cai
 
-## Tải về
+## Bản web (iPhone, Android, máy tính)
+
+Mở <https://laocai-cds.github.io/chup-seri/> rồi thêm vào màn hình chính. Mở lần đầu cần mạng, sau đó chạy không cần mạng. Dữ liệu nằm trong trình duyệt của máy, không gửi đi đâu.
+
+## Tải về (Android)
 
 **[Tải bản mới nhất](https://github.com/laocai-cds/chup-seri/raw/main/phien-ban/ChupSeri.apk)** (liên kết này không đổi)
 

@@ -2,7 +2,7 @@
 # Đóng gói và đưa bản mới vào phien-ban/. Dùng: bash phat-hanh.sh "Nội dung ngắn cho người dùng"
 set -e; cd "$(dirname "$0")"; [ -n "$1" ] || { echo "Thiếu nội dung bản mới"; exit 1; }
 [ -f khoa-ky.p12 ] && [ -f khoa-ky.txt ] || { echo "Thiếu khóa ký khoa-ky.p12, khoa-ky.txt. Dừng để không ký bằng khóa khác."; exit 1; }
-bash build.sh; NOTE="$1" python3 - <<'P'
+bash build.sh; bash build-web.sh; NOTE="$1" python3 - <<'P'
 import re,json,os,hashlib,shutil,datetime,sys
 m=open('app/AndroidManifest.xml').read();c=int(re.search(r'versionCode="(\d+)"',m)[1]);v=re.search(r'versionName="([\d.]+)"',m)[1]
 J='phien-ban/moi-nhat.json'

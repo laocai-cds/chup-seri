@@ -27,8 +27,9 @@ const blobUrl = async p => { const r = await fetch(url(p)); if (!r.ok) throw new
 let ocrP; const ocr = () => ocrP || (ocrP = (async () => {
   await script('lib/tesseract.min.js');
   const simd = WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
-  const [w, c, d] = await Promise.all([blobUrl('lib/worker.min.js'), blobUrl(simd ? 'lib/tesseract-core-simd-lstm.wasm.js' : 'lib/tesseract-core-lstm.wasm.js'), fetch(url('lib/eng.traineddata')).then(r => r.arrayBuffer())]);
-  const k = await Tesseract.createWorker([{ code: 'eng', data: new Uint8Array(d) }], 1, { workerPath: w, corePath: c + '#.js', workerBlobURL: false, cacheMethod: 'none', gzip: false });
+  const core = simd ? 'lib/tesseract-core-simd-lstm.wasm.js' : 'lib/tesseract-core-lstm.wasm.js', src = A ? blobUrl : async p => url(p); // bản web dùng thẳng đường dẫn
+  const [w, c, d] = await Promise.all([src('lib/worker.min.js'), src(core), fetch(url('lib/eng.traineddata')).then(r => r.arrayBuffer())]);
+  const k = await Tesseract.createWorker([{ code: 'eng', data: new Uint8Array(d) }], 1, { workerPath: w, corePath: A ? c + '#.js' : c, workerBlobURL: false, cacheMethod: 'none', gzip: false });
   await k.setParameters({ tessedit_pageseg_mode: '11', user_defined_dpi: '300' });
   return k;
 })().catch(e => { ocrP = null; throw e; }));
@@ -284,6 +285,11 @@ async function workbook(pics) {
   for (let k = 1; k < 5; k++) { const x = tr.getCell(k); x.font = { name: font.name, size: 12, bold: true }; x.border = border; x.alignment = { horizontal: k === 2 ? 'left' : 'center' }; }
   return new Uint8Array(await wb.xlsx.writeBuffer());
 }
+async function webShare(share, u8, name) { // bản web: mở bảng chia sẻ của máy, không có thì tải tệp về
+  if (!share || !navigator.canShare) return false;
+  const f = new File([u8], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); if (!navigator.canShare({ files: [f] })) return false;
+  try { await navigator.share({ files: [f] }); return true; } catch (e) { return e.name === 'AbortError'; }
+}
 async function exportXlsx(share) {
   const bs = ['expSend', 'expSave', 'expX'].map($); bs.forEach(b => b.disabled = true); $('expInfo').textContent = 'Đang tạo tệp…';
   try {
@@ -292,7 +298,7 @@ async function exportXlsx(share) {
       let e = A.begin(name); if (e) throw new Error(e); const K = 393216; // chia hết cho 3 để ghép base64 không lệch
       for (let i = 0; i < u8.length; i += K) { const p = u8.subarray(i, i + K); let s = ''; for (let j = 0; j < p.length; j += 8192) s += String.fromCharCode.apply(null, p.subarray(j, j + 8192)); if (e = A.append(btoa(s))) throw new Error(e); }
       const r = A.finish(share); if (r.startsWith('LOI:')) throw new Error(r.slice(4)); if (!share && r !== 'CHO') toast('Đã lưu: ' + r);
-    } else { const a = el('a'); a.href = URL.createObjectURL(new Blob([u8])); a.download = name; a.click(); }
+    } else if (!await webShare(share, u8, name)) { const a = el('a'); a.href = URL.createObjectURL(new Blob([u8])); a.download = name; a.click(); }
     $('exp').hidden = true;
   } catch (e) { console.warn(e); toast('Không xuất được: ' + e.message); info(); }
   bs.forEach(b => b.disabled = false);
