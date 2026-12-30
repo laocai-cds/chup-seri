@@ -31,6 +31,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     static final String XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    static final String APK = "application/vnd.android.package-archive";
     static final String HOST = "appassets.androidplatform.net";
     private static final int REQ_CAM = 1, REQ_FILE = 2, REQ_STORE = 3;
     private WebView web;
@@ -38,6 +39,9 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> pendingFile;
     private File photoFile, writing;
     private OutputStream out;
+    private volatile JSONObject update; // bản mới đã kiểm tra số phiên bản
+    private volatile boolean busy;
+    private boolean waitPermission;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -145,7 +149,8 @@ public class MainActivity extends Activity {
         });
     }
     @Override protected void onPause() { super.onPause(); js("appPaused", ""); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); js("appResumed", ""); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); js("appResumed", "");
+        if (waitPermission) { waitPermission = false; if (mayInstall()) install(); else js("updateState", "err:Chưa cho phép cài ứng dụng từ nguồn này"); } }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     private void js(final String fn, final String arg) {
@@ -154,8 +159,56 @@ public class MainActivity extends Activity {
         } });
     }
 
+    private int myCode() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return Integer.MAX_VALUE; } }
+    private File apkFile() { return new File(FileProvider.dir(this), "cap-nhat.apk"); }
+
+    private boolean mayInstall() {
+        if (Build.VERSION.SDK_INT < 26) return true;
+        try { return ((Boolean) PackageManager.class.getMethod("canRequestPackageInstalls").invoke(getPackageManager())).booleanValue(); } catch (Exception e) { return true; }
+    }
+    private void install() {
+        try {
+            if (!mayInstall()) {
+                waitPermission = true;
+                startActivity(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(FileProvider.uri(apkFile()), APK);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) { waitPermission = false; js("updateState", "err:Không mở được trình cài đặt"); }
+    }
+
     /** Nhận tệp từ giao diện theo từng khúc base64 để không tràn bộ nhớ. */
     class Bridge {
+        @JavascriptInterface public String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
+        @JavascriptInterface public boolean freeNetwork() {
+            android.net.ConnectivityManager m = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            return m != null && !m.isActiveNetworkMetered();
+        }
+        /** Trả lời qua updateInfo: JSON khi có bản mới, "" khi đang dùng bản mới nhất, "err:..." khi không kiểm tra được. */
+        @JavascriptInterface public void checkUpdate() {
+            new Thread(new Runnable() { public void run() {
+                try {
+                    JSONObject o = new JSONObject(Updater.info());
+                    if (o.getInt("versionCode") <= myCode()) { update = null; if (!busy) apkFile().delete(); js("updateInfo", ""); return; }
+                    if (!Updater.pathOk(o.getString("path"))) throw new Exception("thông tin bản mới không hợp lệ");
+                    update = o; js("updateInfo", o.toString());
+                } catch (Exception e) { js("updateInfo", "err:" + e.getMessage()); }
+            } }).start();
+        }
+        @JavascriptInterface public void downloadUpdate() {
+            final JSONObject o = update; if (o == null || busy) return; busy = true;
+            new Thread(new Runnable() { public void run() {
+                try {
+                    Updater.download(o.getString("path"), o.getString("sha256"), apkFile(), new Updater.Progress() { public void at(int k) { js("updateState", String.valueOf(k)); } });
+                    js("updateState", "ready");
+                } catch (Exception e) { js("updateState", "err:" + e.getMessage()); }
+                busy = false;
+            } }).start();
+        }
+        @JavascriptInterface public void installUpdate() { runOnUiThread(new Runnable() { public void run() { install(); } }); }
         @JavascriptInterface public void awake(final boolean on) { runOnUiThread(new Runnable() { public void run() { web.setKeepScreenOn(on); } }); }
         @JavascriptInterface public String begin(String name) {
             try {

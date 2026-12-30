@@ -23,7 +23,7 @@ public class FileProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
     @Override public String getType(Uri u) {
         String n = String.valueOf(u.getLastPathSegment());
-        return n.endsWith(".xlsx") ? MainActivity.XLSX : n.endsWith(".jpg") ? "image/jpeg" : "application/octet-stream";
+        return n.endsWith(".xlsx") ? MainActivity.XLSX : n.endsWith(".apk") ? MainActivity.APK : n.endsWith(".jpg") ? "image/jpeg" : "application/octet-stream";
     }
     @Override public ParcelFileDescriptor openFile(Uri u, String mode) throws FileNotFoundException {
         return ParcelFileDescriptor.open(file(u), ParcelFileDescriptor.parseMode(mode));

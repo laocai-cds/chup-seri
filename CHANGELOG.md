@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.2.0 (30/12/2026)
+
+- Tự kiểm tra bản mới khi mở ứng dụng; có Wi-Fi thì tự tải rồi hỏi cài, dùng 4G thì hỏi trước khi tải.
+- Thêm nút Kiểm tra bản mới.
+
 ## 1.1.0 (30/12/2026)
 
 - Tự động chụp liên tiếp: camera mở suốt, đọc được seri là tự lưu, kêu bíp, rồi chờ máy tiếp theo.

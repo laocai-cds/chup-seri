@@ -299,7 +299,33 @@ async function exportXlsx(share) {
 }
 const info = () => { $('expInfo').textContent = `${S.recs.length} máy, kèm bảng tổng hợp ${S.units.length} đơn vị.`; };
 
+/* ---------- Cập nhật phiên bản ---------- */
+const U = { info: null, state: '', at: 0, manual: false, asked: false };
+const idle = () => ['cam', 'form', 'pick', 'exp', 'ask'].every(x => $(x).hidden);
+function checkUpd(manual) { if (!A || !A.checkUpdate) return; U.manual = !!manual; U.at = Date.now(); if (manual) toast('Đang kiểm tra bản mới…'); A.checkUpdate(); }
+function drawUpd() {
+  $('upd').hidden = !U.info; if (!U.info) return; const v = U.info.versionName, s = U.state, b = $('updB');
+  $('updT').textContent = `Có bản mới ${v}`; $('updN').textContent = s === 'ready' ? 'Đã tải xong, bấm để cài. Dữ liệu vẫn giữ nguyên.' : /^\d+$/.test(s) ? `Đang tải ${s}%` : s.startsWith('err:') ? 'Chưa cập nhật được: ' + s.slice(4) : U.info.notes || '';
+  b.hidden = /^\d+$/.test(s); b.textContent = s === 'ready' ? 'Cài ngay' : s.startsWith('err:') ? 'Thử lại' : 'Cập nhật';
+}
+window.updateInfo = t => {
+  const m = U.manual; U.manual = false;
+  if (t.startsWith('err:')) { if (m) toast('Không kiểm tra được, hãy xem lại mạng'); return; }
+  if (!t) { U.info = null; U.state = ''; drawUpd(); if (m) toast('Đang dùng bản mới nhất'); return; }
+  const o = JSON.parse(t), same = U.info && U.info.versionCode === o.versionCode; U.info = o; if (!same) { U.state = ''; U.asked = false; }
+  if (!/^\d+$/.test(U.state) && U.state !== 'ready' && (m || A.freeNetwork())) { U.state = '0'; A.downloadUpdate(); }
+  drawUpd(); if (m && U.state === 'ready') offer(true);
+};
+window.updateState = s => { U.state = s; drawUpd(); if (s === 'ready') offer(U.tapped); if (s.startsWith('err:') && U.tapped) toast(s.slice(4)); if (!/^\d+$/.test(s)) U.tapped = false; };
+async function offer(now) { // đang chụp dở thì không chen ngang, chỉ để dải báo ở màn hình Chụp
+  if (now) return A.installUpdate(); if (U.asked || !idle()) return; U.asked = true;
+  if (await ask(`Đã tải xong bản ${U.info.versionName}. ${U.info.notes || ''} Cài ngay? Các máy đã chụp vẫn giữ nguyên.`, 'Cài ngay')) A.installUpdate();
+}
+window.appResumed = () => { if (Date.now() - U.at > 6 * 3600e3) checkUpd(); };
+
 /* ---------- Nối nút ---------- */
+$('updB').onclick = () => { if (U.state === 'ready') A.installUpdate(); else { U.tapped = true; U.state = '0'; drawUpd(); A.downloadUpdate(); } };
+$('bUpd').onclick = () => checkUpd(true); $('bUpd').hidden = !(A && A.checkUpdate); $('ver').textContent = A && A.version ? 'Phiên bản ' + A.version() : '';
 window.goBack = () => { if (!$('ask').hidden) { askEnd && askEnd(false); return true; } if (!$('exp').hidden) { if (!$('expX').disabled) $('exp').hidden = true; return true; } if (!$('pick').hidden) { $('pick').hidden = true; return true; } if (!$('cam').hidden) { closeCam(); return true; } if (!$('form').hidden) { leave(); return true; } if (S.view !== 'vChup') { go('vChup'); return true; } return false; };
 const leave = async () => { if (F && !F.rec && $('iSerial').value && !await ask('Bỏ máy này, không lưu?', 'Bỏ')) return; closeForm(); };
 window.appPaused = () => { if (stream) closeCam(); }; // hộp xin quyền camera cũng gây tạm dừng, lúc đó chưa có stream
@@ -321,5 +347,5 @@ TYPES.forEach(t => $('iType').append(new Option(t, t)));
     S.recs = await tx('rec', 'readonly', s => s.getAll()); S.unit = await kv('unit') || ''; S.type = await kv('type') || S.type; if (!S.units.includes(S.unit)) S.unit = '';
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) { console.warn(e); toast('Không mở được bộ nhớ ứng dụng'); }
-  render(); initZx().catch(e => console.warn(e)); setTimeout(() => ocr().catch(e => console.warn(e)), 1500);
+  render(); setTimeout(checkUpd, 2500); initZx().catch(e => console.warn(e)); setTimeout(() => ocr().catch(e => console.warn(e)), 1500);
 })();
