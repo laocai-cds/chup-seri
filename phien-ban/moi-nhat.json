@@ -1,8 +1,8 @@
 {
- "versionCode": 18,
- "versionName": "1.6.3",
- "path": "1.6.3/ChupSeri.apk",
- "sha256": "6a36c4757c069605cf78928106fa4f571f3a74999871dcf01c38660e2ab79eca",
+ "versionCode": 19,
+ "versionName": "1.6.4",
+ "path": "1.6.4/ChupSeri.apk",
+ "sha256": "69af4101e75ef10f592c9d71cea68ab4df84927ee9f0dbefdc238c2d20056c42",
  "size": 6255958,
- "notes": "Thêm số điện thoại tác giả"
+ "notes": "Có tiếng màn trập khi chụp; thêm số điện thoại tác giả"
 }

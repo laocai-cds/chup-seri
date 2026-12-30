@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.6.4 (30/12/2026)
+
+- Chụp xong có tiếng màn trập máy ảnh, cả khi tự động và khi bấm nút.
+
 ## 1.6.3 (30/12/2026)
 
 - Thêm số điện thoại vào khung tác giả, chạm vào là gọi.

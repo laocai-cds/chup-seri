@@ -177,6 +177,14 @@ function autoStart() {
 function camType() { const i = TYPES.indexOf(S.type); $('camType').innerHTML = `<svg class="i"><use href="#i-${TICON[i]}"/></svg>`; $('camType').append(el('span', '', i ? S.type : 'Máy bàn')); $('camTypes').hidden = true; tiles($('camTypes'), S.type, t => { S.type = t; render(); camType(); }); }
 function camUnit() { $('camUnit').textContent = `${cap(short(S.unit))}, ${counts()[S.unit] || 0} máy`; }
 const hint = t => { if ($('camHint').textContent !== t) $('camHint').textContent = t; };
+// Tiếng màn trập: hai tiếng "tách" ngắn liền nhau, tự tạo nên không cần tệp âm thanh
+let clickBuf; function shutter() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume();
+    if (!clickBuf) { const R = ac.sampleRate; clickBuf = ac.createBuffer(1, Math.round(R * .17), R); const d = clickBuf.getChannelData(0); [[0, .028, .8], [.075, .04, 1]].forEach(([at, len, v]) => { for (let i = 0, n = R * len, o = Math.round(at * R); i < n * 2.2 && o + i < d.length; i++) d[o + i] += (Math.random() * 2 - 1) * v * Math.exp(-i / n * 4) + Math.sin(i / R * 2 * Math.PI * 1900) * v * .45 * Math.exp(-i / n * 6); }); let m = 0; d.forEach(x => { m = Math.max(m, Math.abs(x)); }); for (let i = 0; i < d.length; i++) d[i] *= .95 / m; }
+    const s = ac.createBufferSource(); s.buffer = clickBuf; s.connect(ac.destination); s.start();
+  } catch (e) { } if (navigator.vibrate) navigator.vibrate(90);
+}
 function beep(ok) { try { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = ok ? 1250 : 420; g.gain.value = .25; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (ok ? .12 : .25)); } catch (e) { } if (navigator.vibrate) navigator.vibrate(ok ? 90 : [60, 60, 60]); }
 function gray(c) { const t = canvas(c, 0, 0, c.width, c.height, 32), d = pixels(t).data, o = []; for (let i = 0; i < d.length; i += 4) o.push((d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8); return o; }
 const diff = (a, b) => !a || !b || a.length !== b.length ? 255 : a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
@@ -190,7 +198,7 @@ async function autoSave(v, via, flag, c, note) {
   const s = canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)), r = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: Date.now(), unit: S.unit, type: S.type, serial: v, model: '', user: '', note: note || '', via, check: flag, photo: s.toDataURL('image/jpeg', .72) };
   Q.last = v; Q.done = gray(c); Q.L = label(); fresh(Q); S.recs.push(r); // ghi nhận ngay để lượt quét sau không lưu trùng
   try { await tx('rec', 'readwrite', x => x.put(r)); } catch (e) { S.recs = S.recs.filter(x => x !== r); Q.last = ''; beep(false); return hint('Không lưu được, bộ nhớ máy có thể đã đầy'); }
-  Q.n++; Q.rec = r; Q.ids.push(r.id); beep(true); $('hits').textContent = ''; $('frame').classList.add('ok'); setTimeout(() => $('frame').classList.remove('ok'), 700);
+  Q.n++; Q.rec = r; Q.ids.push(r.id); shutter(); $('hits').textContent = ''; $('frame').classList.add('ok'); setTimeout(() => $('frame').classList.remove('ok'), 700);
   $('saved').hidden = false; $('savedN').textContent = v; $('savedT').textContent = `Đã lưu máy thứ ${Q.n}${flag ? ', cần xem lại' : ''}`; hint('Đưa máy tiếp theo vào khung'); camUnit(); render();
 }
 // Vừa xóa mà tem còn trong khung thì chưa chụp lại; tem rời khung 4 giây mới tính là chụp mới
@@ -246,13 +254,13 @@ async function autoStep() {
 }
 /* Bấm nhanh: lưu ảnh ngay, đọc seri ở phía sau. Ảnh chưa đọc xong vẫn còn nếu ứng dụng bị tắt giữa chừng. */
 function shoot(c, th, guess, rot) { // tự chụp ngay khung hình vừa thấy số, đọc kỹ ở phía sau
-  Q.last = guess; Q.done = th; Q.held = ''; Q.L = label(); fresh(Q); $('hits').textContent = ''; beep(true); $('frame').classList.add('ok'); setTimeout(() => $('frame').classList.remove('ok'), 700); hint('Đã chụp, đưa máy tiếp theo vào');
+  Q.last = guess; Q.done = th; Q.held = ''; Q.L = label(); fresh(Q); $('hits').textContent = ''; shutter(); $('frame').classList.add('ok'); setTimeout(() => $('frame').classList.remove('ok'), 700); hint('Đã chụp, đưa máy tiếp theo vào');
   return snap(c, { guess, rot });
 }
 async function snap(c0, more) {
   if (!stream || !$('vid').videoWidth) return; const c = c0 && c0.getContext ? c0 : grab(60), s = canvas(c, 0, 0, c.width, c.height, Math.min(1800, c.width)), q = Q;
   const r = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: Date.now(), unit: S.unit, type: S.type, serial: '', model: '', user: '', note: '', via: 'Chưa đọc được', check: true, wait: true, photo: s.toDataURL('image/jpeg', .86) }; if (more) Object.assign(r, more);
-  if (!more) { $('cam').classList.add('flash'); setTimeout(() => $('cam').classList.remove('flash'), 90); if (navigator.vibrate) navigator.vibrate(40); }
+  if (!more) { $('cam').classList.add('flash'); setTimeout(() => $('cam').classList.remove('flash'), 90); shutter(); }
   S.recs.push(r); try { await tx('rec', 'readwrite', x => x.put(r)); } catch (e) { S.recs = S.recs.filter(x => x !== r); beep(false); return hint('Không lưu được, bộ nhớ máy có thể đã đầy'); }
   q.n++; q.rec = r; q.ids.push(r.id); banner(`Máy thứ ${q.n}`, 'Đang đọc số seri'); camUnit(); render(); readQueue();
 }
@@ -272,7 +280,7 @@ async function readQueue() {
       if (t) { n.serial = t.v; n.via = viaOf(t.src); n.check = !sure || !!twin(t.v, false, r); if (r.guess && r.guess !== t.v) n.note = `Lần đọc khác: ${r.guess}`; if (c) n.photo = canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)).toDataURL('image/jpeg', .72); }
       S.recs[S.recs.indexOf(r)] = n; try { await tx('rec', 'readwrite', s => s.put(n)); } catch (e) { console.warn(e); }
       if (Q && Q.rec === r) { Q.rec = n; if (n.serial) Q.last = n.serial; banner(n.serial || 'Chưa đọc được seri', n.serial ? `Đã lưu máy thứ ${Q.n}${n.check ? ', cần xem lại' : ''}` : 'Đã giữ ảnh, xem lại sau trong Danh sách máy'); }
-      if (stream && !left && !r.guess) beep(!!n.serial);
+      if (stream && !left && !r.guess && !n.serial) beep(false);
     }
     if (stream) camUnit(); render();
   }
