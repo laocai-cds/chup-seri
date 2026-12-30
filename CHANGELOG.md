@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.7.1 (30/12/2026)
+
+- Không bỏ sót số seri kết thúc bằng chữ A kèm số khi lọc thông số điện.
+
 ## 1.7.0 (30/12/2026)
 
 - Bộ đọc số seri mới, tự huấn luyện riêng cho tem máy: đọc được số mờ nhẹ, nghiêng, ngược, dính vạch.

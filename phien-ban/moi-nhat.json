@@ -1,8 +1,8 @@
 {
- "versionCode": 21,
- "versionName": "1.7.0",
- "path": "1.7.0/ChupSeri.apk",
- "sha256": "f2cab4f1df85ff0e8981d295d2bc09bfca8a65317391d21cd64e84cce0c6db26",
+ "versionCode": 22,
+ "versionName": "1.7.1",
+ "path": "1.7.1/ChupSeri.apk",
+ "sha256": "4d1882286743de1ff920e5e35e367c79dec54db0a062d1b7ce2118950bcf5747",
  "size": 6653387,
  "notes": "Bộ đọc số mới: nhanh hơn, đọc được số mờ, nghiêng, ngược"
 }
