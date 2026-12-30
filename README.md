@@ -6,7 +6,7 @@ Tác giả: Mr.Dũng - Phòng CĐS-CY VPTU Lào Cai
 
 ## Bản web (iPhone, Android, máy tính)
 
-Mở <https://laocai-cds.github.io/chup-seri/> rồi thêm vào màn hình chính. Mở lần đầu cần mạng, sau đó chạy không cần mạng. Dữ liệu nằm trong trình duyệt của máy, không gửi đi đâu.
+Mở <https://laocai-cds.github.io/chup-seri/> rồi thêm vào màn hình chính. Mở lần đầu cần mạng, sau đó chạy không cần mạng. Dữ liệu nằm trong trình duyệt của máy, không gửi đi đâu. Trang chỉ đếm số người đang online và lượt truy cập, không kèm seri hay ảnh.
 
 ## Tải về (Android)
 
@@ -14,6 +14,7 @@ Mở <https://laocai-cds.github.io/chup-seri/> rồi thêm vào màn hình chín
 
 | Phiên bản | Ngày | Tệp |
 |---|---|---|
+| 1.7.6 | 30/12/2026 | [ChupSeri-1.7.6.apk](phien-ban/ChupSeri-1.7.6.apk) |
 | 1.7.5 | 30/12/2026 | [ChupSeri-1.7.5.apk](phien-ban/ChupSeri-1.7.5.apk) |
 | 1.7.4 | 30/12/2026 | [ChupSeri-1.7.4.apk](phien-ban/ChupSeri-1.7.4.apk) |
 | 1.7.3 | 30/12/2026 | [ChupSeri-1.7.3.apk](phien-ban/ChupSeri-1.7.3.apk) |

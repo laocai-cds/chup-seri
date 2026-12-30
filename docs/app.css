@@ -100,3 +100,4 @@ input:not([type=checkbox]):not([type=file]),select,.pickb{width:100%;height:50px
 @media(max-width:372px){.by{font-size:13px;gap:3px 8px}}
 .gon #recent .item{min-height:46px;padding-top:3px;padding-bottom:3px}.gon #recent .item img{width:52px;height:38px}.gon #recent .item b{line-height:1.2}.gon #recent .item small{line-height:1.3}.gon #recent .item small:nth-of-type(n+2):not(.flag),.gon #recent .item small:first-of-type:has(+.flag){display:none}
 @media(min-height:740px){.gon #types button{height:62px}}
+#sub{display:block;line-height:1.3}#live{display:flex;align-items:center;gap:5px;font-size:12px;line-height:1.2;color:#ffe3a8;white-space:nowrap}#live i{width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 2px rgba(61,220,132,.28)}

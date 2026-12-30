@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.7.6 (30/12/2026)
+
+- Bản web hiện số người đang online và tổng lượt truy cập ở đầu trang. Không gửi seri hay ảnh.
+
 ## 1.7.5 (30/12/2026)
 
 - Mục Vừa chụp hiện tối đa 2 máy mới nhất.

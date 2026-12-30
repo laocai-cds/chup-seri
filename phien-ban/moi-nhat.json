@@ -1,8 +1,8 @@
 {
- "versionCode": 26,
- "versionName": "1.7.5",
- "path": "1.7.5/ChupSeri.apk",
- "sha256": "71aca7cd830875ee31dc21cea881e9494eac9aaf8ddb36f00b179d64f64e273b",
+ "versionCode": 27,
+ "versionName": "1.7.6",
+ "path": "1.7.6/ChupSeri.apk",
+ "sha256": "566591e90acd697bc4807457b0f764ea69dcfdfc9ca85ea6dd9a8f76abe6f02f",
  "size": 6657483,
- "notes": "Vừa chụp hiện tối đa 2 máy mới nhất"
+ "notes": "Bản web hiện số người đang online"
 }
