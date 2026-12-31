@@ -22,8 +22,9 @@
   // Chữ c đọc ra, chữ d là phương án thứ hai: hai chữ đó có phải cùng một số không, khi biết chỗ này chỉ có số
   const cung = (c, d) => { c = c.toUpperCase(); d = d.toUpperCase(); return c === d || (DIG[c] || c) === (DIG[d] || d); };
   const toanSo = pre => /^[A-Z]{0,2}\d{3,}$/.test(pre || '');
-  // Các đầu số người dùng nhập, cách nhau bằng dấu phẩy (chấp nhận cả dấu chấm phẩy, dấu cách, xuống dòng)
-  const list = t => [...new Set(String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').split(/[,;，、\s]+/).map(x => clean(x).slice(0, 16)).filter(Boolean))].slice(0, 30);
+  // Các đầu số người dùng nhập, cách nhau bằng dấu phẩy. Gõ nhầm dấu khác cũng được: mọi dấu trừ - và / đều coi là ngăn cách.
+  // Quên dấu phẩy sau A0081 thì tự tách: sau A0081 chỉ có chữ số, nên chữ cái tiếp theo là đầu số khác
+  const list = t => [...new Set(String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/(^|[^A-Z0-9\-\/])(A\d{4})(?=[A-Z])/g, '$1$2,').split(/[^A-Z0-9\-\/]+/).map(x => clean(x).slice(0, 16)).filter(Boolean))].slice(0, 30);
   // Số có đúng một trong các đầu số không. Đúng từng chữ thì lấy ngay; đọc nhầm chữ giống nhau thì chỉ nhận khi không lẫn giữa hai đầu số
   function match(v) {
     const L = (Array.isArray(rule.pre) ? rule.pre : list(rule.pre)).slice().sort((a, b) => b.length - a.length), p = L.find(x => v.startsWith(x) && (v.length > x.length || x.length >= 6)); if (p) return { v: p + digits(v.slice(p.length), p), pre: p, dung: true };
@@ -55,19 +56,23 @@
     });
     return out;
   }
-  // Dãy 13 số dưới mã vạch bán hàng là mã sản phẩm, máy nào cùng loại cũng giống nhau: không lấy
-  const ean = d => /^\d{13}$/.test(d) && [...d].reduce((s, x, i) => s + x * (i % 2 ? 3 : 1), 0) % 10 === 0;
+  // Dãy 12, 13 số dưới mã vạch bán hàng là mã sản phẩm, máy nào cùng loại cũng giống nhau: không lấy, không gợi ý. Trừ khi khớp đầu số người dùng đã nhập
+  // Vạch biên của mã vạch hay bị đọc thêm thành 1, I, J, L, T nên bỏ các chữ đó ra rồi mới xét
+  const ean = d => {
+    if (rule.pre.length && match(d)) return false; const s = d.replace(/[IJLT]/g, ''), dung = x => [...x].reverse().reduce((t, c, i) => t + c * (i % 2 ? 3 : 1), 0) % 10 === 0;
+    return /^\d{13}$/.test(s) || (/^\d{12}$/.test(s) && (s !== d || dung(s))) || (/^\d{14}$/.test(s) && (s !== d || [...s].some((c, i) => c === '1' && dung(s.slice(0, i) + s.slice(i + 1)))));
+  };
   // Số điện thoại, tổng đài in trên tem bảo hành: chỉ để gợi ý, không tự chụp
   const tel = v => /^(?:1[89]00\d{4,6}|0[235789]\d{8}|02\d{9}|84[235789]\d{8})$/.test(v);
   const phone = v => { v = v.replace(/[\-.]/g, ''); return tel(v) || (v.replace(/\D/g, '').length >= 7 && tel(v.replace(/[A-Z]/g, c => DIG[c] || c))); }; // đọc nhầm một hai chữ vẫn nhận ra
   // Các dãy số trên một dòng chữ, kèm tên nhãn đứng trước nó, để người dùng chọn. bare: nhãn đứng một mình, số nằm chỗ khác
   const TEN = [[SER, 'Serial Number'], [/\bSERVICE\s*TAG\b/i, 'Service Tag'], [/\bP\s?[\/\\|]\s?N\b|\bPN\b|\bPA?R?T\s*N\w+|\bPART\b/i, 'Part Number'], [/\bC[AO]{0,2}DE\b/i, 'Code'], [/\bMODEL\b|\bMTM\b/i, 'Model'], [/\bIMEI\b/i, 'IMEI'], [/\bHOTL[I1L]NE\b|\bTEL\b|\bPHONE\b|\bMAC\b|\bINPUT\b|\bOUTPUT\b|\bISO\b|\bDATE\b|\bEXPRESS\b|\bFCC\b/i, '-']];
-  const plainNum = v => { const d = v.replace(/\D/g, '').length; return v.length >= 5 && v.length <= 24 && d >= 2 && !/^\d+(?:[.,]\d+)?(?:[GTMK]B|[GMK]?HZ|WH?|VAC|VDC|V|M?AH?|KG|MM|CM|DPI|RPM)$/.test(v) && !/\dV.{0,8}HZ$/.test(v) && !/^[I1L][3579]-?\d{3,5}[A-Z]*$/.test(v) && !/^\d{1,2}[\/.\-]\d{4}[\-.]?$/.test(v) && !/^\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}$/.test(v) && !/^ISO|^DDR|^PSU|^LED|^SSD|^HDD|^RAM|^WIN|[0-9O]GB$|[0-9O]TB$|GHZ$|PRO$/.test(v) && !/^\d{4}[:.\-]?20\d\d/.test(v) && !phone(v); };
+  const plainNum = v => { const d = v.replace(/\D/g, '').length; return v.length >= 5 && v.length <= 24 && d >= 2 && !/^\d+(?:[.,]\d+)?(?:[GTMK]B|[GMK]?HZ|WH?|VAC|VDC|V|M?AH?|KG|MM|CM|DPI|RPM)$/.test(v) && !/\dV.{0,8}HZ$/.test(v) && !/^[I1L][3579]-?\d{3,5}[A-Z]*$/.test(v) && !/^\d{1,2}[\/.\-]\d{4}[\-.]?$/.test(v) && !/^\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}$/.test(v) && !/^(?:19|20)\d\d[\/.\-]\d{1,2}$/.test(v) && !/(?:19|20)\d\d[\/.\-]\d{1,2}[\/.\-]\d{1,2}$|^REV[.\-]/.test(v) && !/^ISO|^DDR|^PSU|^LED|^SSD|^HDD|^RAM|^WIN|[0-9O]GB$|[0-9O]TB$|GHZ$|PRO$/.test(v) && !/^\d{4}[:.\-]?20\d\d/.test(v) && !phone(v); };
   const loose = (v, l) => v.replace(/\D/g, '').length >= 3 && v.length >= l * .45; // số không có nhãn: phải là phần chính của dòng, không phải con số lẫn trong câu
   function parts(t) {
     t = String(t || ''); const M = []; TEN.forEach(([re, ten]) => { const g = new RegExp(re.source, 'gi'); for (let m; (m = g.exec(t));) M.push({ i: m.index, e: m.index + m[0].length, ten }); });
     M.sort((a, b) => a.i - b.i || b.e - a.e); const L = M.filter((m, i) => !M.slice(0, i).some(p => p.e > m.i)), out = [];
-    const take = (a, b, ten) => { let n = 0; for (const m of t.slice(a, b).matchAll(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/gi)) { const v = clean(m[0]); if (/[:]/.test(t[a + m.index + m[0].length] || '') || (MAC.test(m[0]) && /[:-]/.test(m[0]))) continue; if (ten === 'Serial Number' ? v.length >= 5 && /\d/.test(v) : plainNum(v) && (ten || loose(v, t.trim().length))) { out.push({ v: ten === 'Serial Number' ? zero(v) : v, ten: ean(v) && ten !== 'Serial Number' ? 'Mã sản phẩm' : ten, i: a + m.index, e: a + m.index + m[0].length }); n++; if (ten) break; } } return n; };
+    const take = (a, b, ten) => { let n = 0; for (const m of t.slice(a, b).matchAll(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/gi)) { const v = clean(m[0]); if (/[:]/.test(t[a + m.index + m[0].length] || '') || (MAC.test(m[0]) && /[:-]/.test(m[0]))) continue; if (ten !== 'Serial Number' && ean(v)) { out.ma = (out.ma || 0) + 1; continue; } if (ten === 'Serial Number' ? v.length >= 5 && /\d/.test(v) : plainNum(v) && (ten || loose(v, t.trim().length))) { out.push({ v: ten === 'Serial Number' ? zero(v) : v, ten, i: a + m.index, e: a + m.index + m[0].length }); n++; if (ten) break; } } return n; };
     take(0, L.length ? L[0].i : t.length, ''); L.forEach((m, k) => { const b = L[k + 1] ? L[k + 1].i : t.length; if (m.ten === '-') return; if (!take(m.e, b, m.ten)) out.push({ bare: true, ten: m.ten, i: m.i, e: m.e }); });
     return out;
   }

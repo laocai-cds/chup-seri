@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.16.1 (31/12/2026)
+
+- Bảng Chọn số cần lấy không tự bật lên che camera nữa. Khi tem không có số đúng điều kiện, thanh dưới có nút Chọn số để mở lúc cần.
+- Số dưới mã vạch sản phẩm không còn được lấy hay gợi ý. Ảnh chỉ có mã vạch thì tự bỏ.
+- Điều kiện chụp gõ thiếu dấu phẩy sau A0081, hoặc dùng dấu khác, vẫn tự tách thành từng đầu số.
+
 ## 1.16.0 (31/12/2026)
 
 - Khung chụp nhỏ sẵn từ đầu, vừa một dòng số. Chỉ lấy số nằm trong khung, các số khác trên tem không bị chụp nhầm.

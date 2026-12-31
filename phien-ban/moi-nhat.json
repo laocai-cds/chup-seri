@@ -1,8 +1,8 @@
 {
- "versionCode": 42,
- "versionName": "1.16.0",
- "path": "1.16.0/ChupSeri.apk",
- "sha256": "c085983baad3e14cca349536442342089a13108ff1e81b8855a1098c8ce1c177",
+ "versionCode": 43,
+ "versionName": "1.16.1",
+ "path": "1.16.1/ChupSeri.apk",
+ "sha256": "d2daab181ab0fc53e00ba0e292562f2c9111a675710a6f808c98d71af594f534",
  "size": 6686155,
- "notes": "Khung chụp nhỏ vừa một dòng số, kéo góc để co giãn theo ý muốn. Đọc nhanh hơn nữa."
+ "notes": "Bỏ bảng chọn số tự bật lên, bỏ số dưới mã vạch sản phẩm. Điều kiện chụp gõ thiếu dấu phẩy vẫn tự tách."
 }
