@@ -22,7 +22,7 @@
       while (k) { const p = st[--k], x = p % W, y = (p - x) / W, u = x - X0, z = y - Y0; n++; syy += z * z; sx += u; sy += z; sxx += u * u; sxy += u * z; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy, t = Y * W + X; if (X >= 0 && Y >= 0 && X < W && Y < H && bin[t]) { bin[t] = 0; st[k++] = t; } } }
       const w = x1 - x0 + 1, h0 = y1 - y0 + 1; let h = h0, a = 0;
-      if (raw && n >= 14 && Math.max(w, h0) >= 7 && Math.max(w, h0) < W * .45) { const A = sxx - sx * sx / n, C = syy - sy * sy / n, Bx = sxy - sx * sy / n, d = Math.hypot(A - C, 2 * Bx), l1 = (A + C + d) / 2 / n, l2 = Math.max(.1, (A + C - d) / 2 / n); raw.push({ cx: x0 + w / 2, cy: y0 + h0 / 2, s: Math.max(w, h0), t: Math.sqrt(l2) * 3.4, long: Math.sqrt(l1 / l2), th: Math.atan2(2 * Bx, A - C) / 2 }); } // ảnh mờ: nhiều chữ dính thành một mảng dài, tính luôn độ nghiêng của mảng
+      if (raw && n >= 14 && Math.max(w, h0) >= 7 && Math.max(w, h0) < W * .45) { const A = sxx - sx * sx / n, C = syy - sy * sy / n, Bx = sxy - sx * sy / n, d = Math.hypot(A - C, 2 * Bx), l1 = (A + C + d) / 2 / n, l2 = Math.max(.1, (A + C - d) / 2 / n); raw.push({ cx: x0 + w / 2, cy: y0 + h0 / 2, s: Math.max(w, h0), t: Math.sqrt(l2) * 3.4, long: Math.sqrt(l1 / l2), th: Math.atan2(2 * Bx, A - C) / 2, A: A / n, B: Bx / n, C: C / n }); } // ảnh mờ: nhiều chữ dính thành một mảng dài, tính luôn độ nghiêng của mảng
       if (w > h0 * 2) { a = (sxy - sx * sy / n) / Math.max(1, sxx - sx * sx / n); h = Math.max(4, h0 - Math.abs(a) * w); }
       if (h >= 8 && h0 <= H * .2 && h <= H * .16 && w <= h * 16 && h <= w * 7 && n >= w * h * (w > h * 2 ? .25 : .14) && (w < h * 2 || (n < w * h * .85 && wavy(v, W, x0, y0, w, h0)))) out.push({ x: x0, y: y0, w, h, a, e: Math.max(1, Math.round(w / h / .75)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
     }
@@ -77,25 +77,51 @@
     }
     const top = () => V.reduce((m, x, i) => x > V[m] ? i : m, 0), a = top(), m = V[a]; if (m < 3) return [0, 90]; for (let k = -25; k <= 25; k++) V[(a + k + 180) % 180] = 0; const b = top(); return V[b] > m * .4 ? [a, b] : [a];
   }
+  // Nối các chữ cạnh nhau thành chuỗi theo hướng bất kỳ. Mỗi chuỗi có góc riêng nên không bị chữ ở mặt khác của hộp kéo lệch hướng
+  function chains(raw, W, least = 6) {
+    const R = raw.filter(r => r.s >= 7 && r.s < W * .16 && r.long < 9), out = [], used = new Set(), cell = 40, G = new Map(), key = (x, y) => Math.floor(x / cell) * 4096 + Math.floor(y / cell);
+    if (R.length > 900) R.sort((a, b) => b.s - a.s).length = 900; R.forEach((r, i) => { r.i = i; const k = key(r.cx, r.cy); if (!G.has(k)) G.set(k, []); G.get(k).push(r); });
+    const near = (x, y, d) => { const o = []; for (let gx = Math.floor((x - d) / cell); gx <= Math.floor((x + d) / cell); gx++) for (let gy = Math.floor((y - d) / cell); gy <= Math.floor((y + d) / cell); gy++) { const c = G.get(gx * 4096 + gy); if (c) for (const r of c) if (Math.hypot(r.cx - x, r.cy - y) <= d) o.push(r); } return o; };
+    const tall = (r, ux, uy) => Math.sqrt(Math.max(.1, r.A * uy * uy - 2 * r.B * ux * uy + r.C * ux * ux)) * 3.2; // chiều cao chữ, đo vuông góc với dòng
+    const walk = (a, b, H) => { // đi tiếp từ a qua b, được bước qua chỗ trống hoặc chữ bị vẽ đè
+      const L = [], seen = new Set([a.i, b.i]); let ux = b.cx - a.cx, uy = b.cy - a.cy, d = Math.hypot(ux, uy), p = b; ux /= d; uy /= d;
+      for (;;) {
+        let best = null, bs = 1e9; for (const r of near(p.cx, p.cy, Math.min(d * 3.6, H * 3.4))) { if (seen.has(r.i)) continue; const x = r.cx - p.cx, y = r.cy - p.cy, f = x * ux + y * uy, e = Math.abs(x * uy - y * ux), t = tall(r, ux, uy); if (f < d * .45 || e > H * .2 + f * .1 || t < H * .6 || t > H * 1.5) continue; const q = f + e * 2; if (q < bs) { bs = q; best = r; } }
+        if (!best) return L; const x = best.cx - p.cx, y = best.cy - p.cy, m = Math.hypot(x, y); ux = ux * .75 + x / m * .25; uy = uy * .75 + y / m * .25; const n = Math.hypot(ux, uy); ux /= n; uy /= n; if (m < d * 1.6) d = d * .7 + m * .3; L.push(best); seen.add(best.i); p = best;
+      }
+    };
+    const C = [];
+    for (const a of R) for (const b of near(a.cx, a.cy, a.s * 1.9)) {
+      if (b.i <= a.i) continue; const d = Math.hypot(b.cx - a.cx, b.cy - a.cy); if (d < 4) continue; const ux = (b.cx - a.cx) / d, uy = (b.cy - a.cy) / d, ta = tall(a, ux, uy), tb = tall(b, ux, uy), H = (ta + tb) / 2; if (Math.min(ta, tb) < Math.max(ta, tb) * .65 || d < H * .3 || d > H * 1.6 || H < 7) continue;
+      const l = [...walk(b, a, H).reverse(), a, b, ...walk(a, b, H)]; if (l.length >= least) C.push(l);
+    }
+    C.sort((a, b) => b.length - a.length);
+    for (const l of C) {
+      if (out.length >= 10) break; if (l.filter(r => used.has(r.i)).length > l.length * .4) continue; l.forEach(r => used.add(r.i));
+      const n = l.length, mx = l.reduce((s, r) => s + r.cx, 0) / n, my = l.reduce((s, r) => s + r.cy, 0) / n; let xx = 0, yy = 0, xy = 0; l.forEach(r => { const x = r.cx - mx, y = r.cy - my; xx += x * x; yy += y * y; xy += x * y; }); const a = Math.atan2(2 * xy, xx - yy) / 2, ux = Math.cos(a), uy = Math.sin(a), P = l.map(r => (r.cx - mx) * ux + (r.cy - my) * uy), h = l.map(r => tall(r, ux, uy)).sort((x, y) => x - y)[Math.floor(n * .6)], lo = Math.min(...P) - h * .4, hi = Math.max(...P) + h * .4, m = (lo + hi) / 2;
+      out.push({ n, a, h, len: hi - lo, cx: mx + ux * m, cy: my + uy * m });
+    }
+    return out;
+  }
   const weigh = L => L.reduce((s, l) => s + l.n * l.n, 0);
   /** find(ảnh) → { canvas, rot, n } : rot là 0 hoặc 90, còn ngược hay xuôi thì phải đọc thử mới biết. Không có dòng nào thì trả về null */
   g.Dong = { find(c, spin) {
     let win = null; const k = Math.min(1, 900 / Math.max(c.width, c.height));
     const small = s => { const t = mk(Math.round(s.width * k), Math.round(s.height * k)), x = ctx(t); x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, t.width, t.height); return t; };
-    const t0 = small(c), take = (L, w, s, rot) => { if (L.length && (!win || w > win.w)) win = { L, w, s, k, rot }; };
+    const pool = []; const t0 = small(c), take = (L, w, s, rot) => { if (L.length && (!win || w > win.w)) win = { L, w, s, k, rot }; };
     for (const soft of [false, true]) { if (soft && win && win.w >= 60) break; // chữ rõ thì một lượt là đủ, mờ mới nới ngưỡng
       for (const light of [false, true]) {
         if (light && win && win.w >= 250) break; // chữ tối nền sáng đã rõ, khỏi dò chữ sáng nền tối
-        const raw = [], L0 = scan(t0, light, soft, raw), m = light ? .77 : 1; take(L0, weigh(L0) * m, c, 0);
+        const raw = [], L0 = scan(t0, light, soft, raw), m = light ? .77 : 1; take(L0, weigh(L0) * m, c, 0); if (!soft || !pool.length) pool.push({ raw, light });
         for (const h of headings(raw)) { if (h <= 9 || h >= 171) continue; const s = spin(c, 180 - h), L = scan(small(s), light, soft); take(L, weigh(L) * m, s, 180 - h); }
       }
     }
-    if (!win) return null;
-    const cut = (list, TH, one) => { // one: chỉ một dòng, cao đúng 32 điểm, cho bộ đọc riêng
+    if (!win) win = { L: [], w: 0, s: c, k, rot: 0 };
+    const cut = (list, TH, one, src = win.s) => { // one: chỉ một dòng, cao đúng 32 điểm, cho bộ đọc riêng
     const L = list, P = 12, R = L.map(l => { const z = TH / l.h; return { l, z, w: Math.min(one ? 900 : 1500, Math.ceil((l.len + l.h * (one ? 1.8 : 2.6)) * z)), h: one ? 32 : Math.ceil(l.h * 1.7 * z) }; });
     const o = mk(Math.max(...R.map(r => r.w)) + 40, R.reduce((s, r) => s + r.h + P, P)), x = ctx(o); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); let y = P;
     for (const r of R) {
-      const t = mk(r.w, r.h), u = ctx(t); u.imageSmoothingQuality = 'high'; u.translate(r.w / 2, r.h / 2); u.scale(r.z * win.k, r.z * win.k); u.rotate(-r.l.a); u.drawImage(win.s, -r.l.cx / win.k * 1, -r.l.cy / win.k * 1);
+      const t = mk(r.w, r.h), u = ctx(t); u.imageSmoothingQuality = 'high'; u.translate(r.w / 2, r.h / 2); u.scale(r.z * win.k, r.z * win.k); u.rotate(-r.l.a); u.drawImage(src, -r.l.cx / win.k * 1, -r.l.cy / win.k * 1);
       const im = u.getImageData(0, 0, r.w, r.h), d = im.data, q = new Array(256).fill(0); for (let i = 0; i < d.length; i += 4) { const v = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8; d[i] = r.l.light ? 255 - v : v; q[d[i]]++; }
       const n = d.length / 4; let lo = 0, hi = 255, a = 0; while ((a += q[lo]) < n * .03) lo++; a = 0; while ((a += q[hi]) < n * .35) hi--; const f = 255 / Math.max(25, hi - lo);
       for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, (d[i] - lo) * f)); for (let i = 3; i < d.length; i += 4) d[i] = 255;
@@ -104,6 +130,12 @@
     return o; };
     const all = win.L.sort((a, b) => b.n - a.n).slice(0, 12).sort((a, b) => a.cy - b.cy);
     // nums: từng dòng có thể là dãy 13 số, cắt riêng ở cỡ lớn
-    return { canvas: () => cut(all, 30), rot: win.rot, n: all.length, strips: () => all.map(l => cut([l], 19, true)), nums: th => all.filter(l => l.len / l.h > 6.5 && l.len / l.h < 24).sort((a, b) => b.n - a.n).slice(0, 3).map(l => cut([l], th)) };
+    return { canvas: () => cut(all, 30), rot: win.rot, n: all.length,
+      // Ảnh mờ, chữ bị vỡ: lấy góc của các chuỗi ngắn, xoay cả ảnh theo góc đó rồi tìm lại dòng (gom được nhóm số ở xa)
+      *more() {
+        const A = []; pool.flatMap(p => chains(p.raw, t0.width, 4).map(l => ({ l, light: p.light }))).sort((a, b) => b.l.n - a.l.n).forEach(({ l, light }) => { const d = l.a * 180 / Math.PI; if (A.length < 3 && !A.some(x => Math.abs(((x.d - d + 270) % 180) - 90) < 10)) A.push({ d, light }); });
+        for (const { d, light } of A) { const s = spin(c, -d), t = small(s), L = scan(t, light, true).sort((a, b) => b.n - a.n).slice(0, 8).sort((a, b) => a.cy - b.cy); if (L.length) yield { S: L.map(l => cut([l], 19, true, s)), rot: -d }; }
+      },
+      strips: () => all.map(l => cut([l], 19, true)), chains: () => pool.flatMap(p => chains(p.raw, t0.width).map(l => ({ l, light: p.light }))).slice(0, 12).map(({ l, light }) => ({ c: cut([Object.assign(l, { light })], 19, true, c), a: l.a * 180 / Math.PI })), nums: th => all.filter(l => l.len / l.h > 6.5 && l.len / l.h < 24).sort((a, b) => b.n - a.n).slice(0, 3).map(l => cut([l], th)) };
   } };
 })(window);

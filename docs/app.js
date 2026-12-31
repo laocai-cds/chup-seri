@@ -92,28 +92,39 @@ function mend(l) {
   return out.length === 1 ? out[0] : null;
 }
 async function readSo(D) {
-  const S = D.strips(); let best = null;
-  for (const f of [flip, 180 - flip]) {
-    let L = (await So.read(f ? S.slice().reverse() : S, !!f)).filter(l => l.length > 2 && l.reduce((s, x) => s + x.p, 0) / l.length > .6);
+  let best = null;
+  const read = async (S, f, rot) => {
+    const L = (await So.read(f ? S.slice().reverse() : S, !!f)).filter(l => l.length > 2 && l.reduce((s, x) => s + x.p, 0) / l.length > .6);
     const m = L.map(mend).find(Boolean), text = L.map(l => l.map(x => x.c).join('').trim()).join('\n') + (m ? '\n' + m.v : ''), top = Serial.rank(text)[0], all = L.flat(), conf = all.length ? all.reduce((s, x) => s + x.p, 0) / all.length : 0;
-    const r = { text, conf: conf * 100, rot: (D.rot + f) % 360, k: top ? top.s : 0, sure: top ? (m && m.v === top.v ? m.p : sureOf(L, top.v)) : 0, so: true }; if (r.k < 80 && conf < .8) r.k = 0;
-    if (r.k >= 80 || (conf > .88 && all.length > 7)) { flip = f; return r; } if (!best || r.k > best.k || (r.k === best.k && all.length > best.len)) best = Object.assign(r, { len: all.length });
+    const r = { text, conf: conf * 100, rot: ((Math.round(rot) + f) % 360 + 360) % 360, k: top ? top.s : 0, sure: top ? (m && m.v === top.v ? m.p : sureOf(L, top.v)) : 0, so: true, len: all.length }; if (r.k < 80 && conf < .8) r.k = 0; return r;
+  };
+  const S = D.n ? D.strips() : [];
+  if (S.length) for (const f of [flip, 180 - flip]) {
+    const r = await read(S, f, D.rot); if (r.k >= 80) { flip = f; return r; }
+    if (!best || r.k > best.k || (r.k === best.k && r.len > best.len)) best = r; if (r.conf > 88 && r.len > 7) { flip = f; break; }
   }
+  if (best && best.k >= 40 && best.sure > .8) return best;
+  // Chưa ra số: đọc từng chuỗi chữ theo góc riêng của nó
+  const C = D.chains(); if (C.length) for (const f of [0, 180]) {
+    const O = await Promise.all(C.map(x => read([x.c], f, -x.a))); for (const r of O) if (!best || r.k > best.k || (r.k === best.k && r.k && r.sure > best.sure)) best = r; if (best.k >= 80) return best;
+  }
+  for (const { S: M, rot } of D.more()) for (const f of [flip, 180 - flip]) { const r = await read(M, f, rot); if (r.k >= 80) return r; if (!best || r.k > best.k) best = r; if (r.conf > 88 && r.len > 7) break; }
   return best;
 }
 // Bộ đọc chung (Tesseract) trên các dòng đã cắt: ý kiến thứ hai khi bộ đọc riêng chưa ra hoặc chưa chắc
 async function readTess(D, n) {
+  if (!D.n) return null;
   let best = null; const cv = D.canvas();
   for (const f of [flip, 180 - flip]) { const o = await ocrRun(cv, '6', f, cv.width, n), r = { text: o.text, conf: o.conf, rot: (D.rot + f) % 360, k: (Serial.rank(o.text)[0] || { s: 0 }).s, sure: .8 }; if (r.k < 80 && r.conf < 50) r.k = 0; if (r.k >= 80) { flip = f; return r; } if (!best || r.k > best.k || (r.k === best.k && r.conf > best.conf)) best = r; }
   return best;
 }
 const findD = c => Dong.find(c, spin);
 // Ảnh có chữ số nào không (dù chưa ra số seri): để phân biệt tem mờ với mặt bàn, dây cáp
-async function hasText(c) { const D = findD(c); if (!D) return false; const S = D.strips(); for (const f of [false, true]) if ((await So.read(S, f)).some(l => l.length >= 4 && l.reduce((s, x) => s + x.p, 0) / l.length > .55)) return true; return false; }
+async function hasText(c) { const D = findD(c); if (!D) return false; const S = (D.n ? D.strips() : []).concat(D.chains().map(x => x.c)); if (!S.length) return false; for (const f of [false, true]) if ((await So.read(S, f)).some(l => l.length >= 4 && l.reduce((s, x) => s + x.p, 0) / l.length > .55)) return true; return false; }
 async function readLines(c, deep) {
   const D = findD(c); if (!D) return null; let r = null; try { r = await readSo(D); } catch (e) { console.warn(e); }
   if (r && r.k >= 80) return r; if (!deep && r && turnN++ % 3) return r;
-  const t = await readTess(D, deep ? 1 : 0); return !r || t.k > r.k || (t.k === r.k && !r.text) ? t : r;
+  const t = await readTess(D, deep ? 1 : 0); if (!t) return r; return !r || t.k > r.k || (t.k === r.k && !r.text) ? t : r;
 }
 async function readText(c, first) {
   const q = await readLines(c, true).catch(e => { console.warn(e); return null; }); if (q && q.k >= 40) return q;
@@ -294,7 +305,7 @@ async function autoStep() {
   if (v) {
     L.votes = L.vote === v ? L.votes + 1 : 1; L.vote = v;
     if (S.recs.some(r => r.serial === v) || (!g && twin(v, false))) { if (g || L.votes >= 2) await accept(v, g ? 'Mã sản phẩm' : 'Đọc chữ', !g, upright(c, rot)); if (q === Q && (g || L.votes >= 2 || L !== q.L)) q.done = th; return; }
-    if (sure < .7 && L.votes < 4) return hint('Số hơi mờ. Giữ yên, hoặc lùi ra một chút cho rõ'); if (sure < .9 && L.votes < 2) return hint('Thấy số, giữ yên máy'); // còn chữ chưa chắc thì nhiều khung hình đọc như nhau mới lấy
+    if (sure < (g ? .45 : .7) && L.votes < 4) return hint('Số hơi mờ. Giữ yên, hoặc lùi ra một chút cho rõ'); if (sure < .9 && L.votes < 2) return hint('Thấy số, giữ yên máy'); // còn chữ chưa chắc thì nhiều khung hình đọc như nhau mới lấy
     if (g) { hint('Đã lấy số'); await accept(v, 'Mã sản phẩm', false, upright(c, rot)); if (q === Q) q.done = th; return; } // 13 số, đúng số kiểm tra: lấy ngay
     if (n && L.votes < 2) return hint('Thấy số, giữ yên máy'); // số không có nhãn S/N: hai lần đọc như nhau mới lấy
     if (near(v) && L.votes < 4) return hint('Gần giống máy vừa lưu, đang đọc lại cho chắc'); return shoot(c, th, v, rot, sure);
@@ -323,7 +334,7 @@ let reading = false;
 async function readQueue() {
   if (reading) return; reading = true;
   for (let r; r = S.recs.find(x => x.wait);) {
-    let K = [], c = null, strong = false, alt = '', bare = false; try { c = await toCanvas(r.photo); const o = await readText(c, r.rot); K = Serial.rank(o.text); strong = o.sure >= .95; if (o.so && K[0] && K[0].s === 90 && !strong) { const D = findD(c), z = D && Serial.rank((await readTess(D, 1)).text)[0]; if (z && z.v === K[0].v) strong = true; else if (z && z.s === 90) alt = z.v; } // chưa chắc thì hỏi thêm bộ đọc thứ hai
+    let K = [], c = null, strong = false, alt = '', bare = false; try { c = await toCanvas(r.photo); const o = await readText(c, r.rot); K = Serial.rank(o.text); strong = o.sure >= .95; if (o.so && K[0] && K[0].s === 90 && !strong) { const D = findD(c), z = D && Serial.rank(((await readTess(D, 1)) || { text: '' }).text)[0]; if (z && z.v === K[0].v) strong = true; else if (z && z.s === 90) alt = z.v; } // chưa chắc thì hỏi thêm bộ đọc thứ hai
       if (!K.length && !r.guess && !Serial.looksLabel(o.text)) bare = !await hasText(c);
       if (o.rot) c = upright(c, o.rot); } catch (e) { console.warn(e); }
     if (!S.recs.includes(r)) continue; // đã sửa hoặc xóa trong lúc đọc

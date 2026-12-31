@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.8.1 (31/12/2026)
+
+- Đọc được số trên hộp chụp xiên có nhiều chữ khác hướng ở các mặt bên, kể cả khi có nét bút đè lên số.
+- Có ảnh xem trước khi chia sẻ liên kết trang web.
+
 ## 1.8.0 (31/12/2026)
 
 - Đọc được tem chụp chéo ở mọi góc và chụp nhìn xiên từ một bên: máy tự dò hướng dòng chữ, xoay thẳng rồi mới đọc.

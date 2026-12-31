@@ -1,8 +1,8 @@
 {
- "versionCode": 29,
- "versionName": "1.8.0",
- "path": "1.8.0/ChupSeri.apk",
- "sha256": "dc57475beb772c2d490321782fcb3bcfc06976939950c53344a09b8b12e48056",
+ "versionCode": 30,
+ "versionName": "1.8.1",
+ "path": "1.8.1/ChupSeri.apk",
+ "sha256": "5db51d7335f7e4f09b6d6caffe88513243d99a03df7fd518142997c3f808d79e",
  "size": 6657483,
- "notes": "Đọc được tem chụp chéo ở mọi góc"
+ "notes": "Đọc được số trên hộp chụp xiên, nhiều chữ khác hướng"
 }
