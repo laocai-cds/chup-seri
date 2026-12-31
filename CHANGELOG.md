@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.10.2 (31/12/2026)
+
+- Mỗi lần mở, ứng dụng tự đối chiếu với Google Trang tính: bảng bị xóa trống thì tự gửi lại, bảng thiếu máy thì báo.
+- Dòng trạng thái ghi rõ số máy đã lưu lên Google.
+
 ## 1.10.1 (31/12/2026)
 
 - Bản web có nút Cài đặt ngay trên màn hình chính, kèm hướng dẫn theo từng loại điện thoại.
