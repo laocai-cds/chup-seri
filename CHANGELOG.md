@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.18.3 (31/12/2026, bản web)
+
+- Hướng dẫn có thêm ảnh tổng 11 bước, chạm để mở to, có nút Gửi ảnh và Lưu ảnh.
+
 ## 1.18.2 (31/12/2026, bản web)
 
 - Hướng dẫn chụp thành 11 bước tuần tự, mỗi bước một ảnh nguyên màn hình, khoanh đỏ chỗ cần chạm. Vuốt ngang hoặc bấm Bước sau để xem.

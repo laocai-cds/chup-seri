@@ -914,6 +914,11 @@ $('hdGo').onclick = () => go('vChup');
   const B = $('buoc'), n = B.children.length, rong = () => B.children[1].offsetLeft - B.children[0].offsetLeft, o = () => B.scrollLeft + B.clientWidth >= B.scrollWidth - 4 ? n - 1 : Math.round(B.scrollLeft / (rong() || 1));
   const ve = () => { const i = o(); $('bSo').textContent = `${i + 1}/${n}`; $('bTr').disabled = !i; $('bSau').disabled = i === n - 1; }, toi = d => B.scrollTo({ left: (o() + d) * rong(), behavior: 'smooth' });
   B.onscroll = ve; $('bTr').onclick = () => toi(-1); $('bSau').onclick = () => toi(1); $('bTr').disabled = true;
+  // Gửi ảnh tổng qua bảng chia sẻ của máy (Zalo, email); ảnh nạp sẵn để bấm là mở được ngay. Máy không hỗ trợ thì chỉ còn nút Lưu ảnh
+  let tep = null; $('anhGui').hidden = !navigator.canShare; $('anhNut').hidden = !!A;
+  const nap = async () => { if (tep || !navigator.canShare || A) return; try { const f = new File([await (await fetch($('anhLuu').href)).blob()], 'Huong-dan-chup-seri.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] })) tep = f; else $('anhGui').hidden = true; } catch (e) { console.warn(e); } };
+  document.querySelector('nav [data-v=vHd]').addEventListener('click', nap);
+  $('anhGui').onclick = async () => { if (!tep) { await nap(); if (!tep) return $('anhLuu').click(); } try { await navigator.share({ files: [tep], title: 'Hướng dẫn chụp seri thiết bị' }); } catch (e) { if (e.name !== 'AbortError') $('anhLuu').click(); } };
 }
  $('camX').onclick = closeCam; $('camLast').onclick = () => { closeCam(); go('vMay'); }; $('bAll').onclick = () => go('vMay'); $('bNeed').onclick = () => { S.chk = $('bNeed').dataset.k; go('vMay'); }; $('fPic').onclick = () => $('fPic').classList.toggle('big');
 // Đổi cỡ khung: nhớ lại cho lần sau, đọc lại từ đầu
