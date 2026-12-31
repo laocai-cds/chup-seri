@@ -610,10 +610,10 @@ const GS_URL = 'https://script.google.com/macros/s/AKfycbytcd0V1Fhdm_G696qO1deTo
 const gsRow = r => ({ id: r.id, donVi: cap(short(r.unit)), loai: r.type, model: r.model || '', seri: r.serial, nguoiDung: r.user || '', ghiChu: r.note || '', cachDoc: r.via + (r.check ? ', cần xem lại' : ''), luc: r.at, nguoiChup: r.who || S.who || '' });
 const GS = { all: [], todo: [], sent: {}, del: [], ma: '', auto: true, busy: false, ready: false, wait: 0, t: 0, st: '', at: 0, thieu: 0 };
 const gsList = () => { GS.all = S.recs.filter(r => r.serial && !r.wait && r.unit).sort((a, b) => a.at - b.at).map(gsRow); GS.todo = GS.all.filter(m => GS.sent[m.id] !== JSON.stringify(m)); };
-async function gsBoot() { if (!GS_URL) return; GS.sent = await kv('gsSent') || {}; GS.del = await kv('gsDel') || []; GS.ma = await kv('gsMa') || ''; GS.auto = await kv('gsAuto') !== false; GS.ready = true; gsState(); gsKick(3000); setTimeout(gsProbe, 1500); }
+async function gsBoot() { if (!GS_URL) return; GS.sent = await kv('gsSent') || {}; GS.del = await kv('gsDel') || []; GS.ma = await kv('gsMa') || ''; GS.auto = await kv('gsAuto') !== false; GS.ready = true; render(); gsKick(3000); setTimeout(gsProbe, 1500); }
 // Dòng trạng thái cạnh chữ Vừa chụp
 function gsState(t) {
-  if (t !== undefined) GS.st = t; if (!GS.ready) return; gsList(); const n = GS.todo.length, b = $('gsS'); b.hidden = false; b.className = 'link gss' + (GS.st && !GS.busy ? ' bad' : '');
+  if (t !== undefined) GS.st = t; if (!GS.ready) return; gsList(); const n = GS.todo.length, b = $('gsS'); $('gsBar').hidden = !!GS.ma || !S.recs.length; b.hidden = !$('gsBar').hidden; b.className = 'link gss' + (GS.st && !GS.busy ? ' bad' : '');
   b.textContent = !GS.ma ? 'Bật tự lưu Google' : GS.busy ? 'Đang lưu lên Google…' : GS.st ? GS.st + (n ? `, còn ${n} máy` : '') : n ? (GS.auto ? `Chờ lưu ${n} máy` : `${n} máy chưa gửi`) : GS.thieu ? `Bảng thiếu ${GS.thieu} máy, gửi lại` : GS.all.length ? `Đã lưu ${GS.all.length} máy lên Google` : 'Tự lưu Google: bật';
 }
 // Mỗi lần ghi hoặc xóa máy đều qua đây. Chỉ đặt một hẹn giờ để nhiều ảnh chụp sát nhau đi chung một lượt
@@ -749,7 +749,7 @@ $('fDel').onclick = async () => { const r = F.rec; if (!r || !await ask(`Xóa m�
 $('qPick').oninput = drawPick; $('qMay').oninput = () => { shown = 100; render(); }; $('qDv').oninput = render;
 // Làm mới: tải bản mới nếu có rồi mở lại trang. Máy đã chụp nằm trong bộ nhớ nên không mất
 $('bRef').onclick = async () => { if ($('bRef').disabled) return; $('bRef').disabled = true; $('bRef').classList.add('spin'); toast('Đang làm mới…'); try { if (window.newVer && await window.newVer()) return; } catch (e) { console.warn(e); } location.reload(); };
-$('bExcel').onclick = () => { $('toast').classList.remove('on'); info(); $('exp').hidden = false; }; $('expX').onclick = () => { $('exp').hidden = true; }; $('expSend').onclick = () => exportXlsx(true); $('expSave').onclick = () => exportXlsx(false); $('expGs').hidden = !GS_URL; $('expGs').onclick = openGs; $('gsGo').onclick = sendGs; $('gsX').onclick = () => { $('gs').hidden = true; }; $('gsS').onclick = openGs; $('gsAuto').onchange = async () => { if (!GS.ma) return; await kv('gsAuto', GS.auto = $('gsAuto').checked); gsState(); gsKick(1000); }; addEventListener('online', gsWake); document.addEventListener('visibilitychange', () => { if (!document.hidden) { gsWake(); gsProbe(); } }); $('expWho').onchange = () => gsKick();
+$('bExcel').onclick = () => { $('toast').classList.remove('on'); info(); $('exp').hidden = false; }; $('expX').onclick = () => { $('exp').hidden = true; }; $('expSend').onclick = () => exportXlsx(true); $('expSave').onclick = () => exportXlsx(false); $('expGs').hidden = !GS_URL; $('expGs').onclick = openGs; $('gsGo').onclick = sendGs; $('gsX').onclick = () => { $('gs').hidden = true; }; $('gsS').onclick = openGs; $('gsBar').onclick = openGs; $('gsAuto').onchange = async () => { if (!GS.ma) return; await kv('gsAuto', GS.auto = $('gsAuto').checked); gsState(); gsKick(1000); }; addEventListener('online', gsWake); document.addEventListener('visibilitychange', () => { if (!document.hidden) { gsWake(); gsProbe(); } }); $('expWho').onchange = () => gsKick();
 TYPES.forEach(t => { $('iType').append(new Option(t, t)); });
 (async () => {
   try {

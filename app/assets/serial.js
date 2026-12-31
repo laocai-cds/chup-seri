@@ -32,10 +32,12 @@
       if (/\d[.,]\d{1,3}[.,]\d/.test(m)) return; const d = m.replace(/\D/g, ''), w = []; for (let k = 0; k + 13 <= d.length; k++) if (ean(d.slice(k, k + 13)) && d[k] > '2') w.push(d.slice(k, k + 13)); if (w.length === 1 && !out.includes(w[0])) out.push(w[0]);
     })); return out;
   };
+  // Số điện thoại, tổng đài in trên tem bảo hành: chỉ để gợi ý, không tự chụp
+  const phone = v => /^(?:1[89]00\d{4,6}|0[235789]\d{8}|02\d{9}|84[235789]\d{8})$/.test(v.replace(/[\-.]/g, ''));
   /** Chỉ lấy phần số, chắc nhất đứng đầu: 90 số sau nhãn S/N, 80 dãy 13 số bán hàng, 50 số dài không có nhãn, còn lại chỉ để gợi ý. */
   function rank(text) {
     const T = fromText(text), E = goods(text), res = T.filter(t => t.s === 90 || !E.includes(t.v)); E.forEach(v => res.push({ v, s: 80, src: 'Mã sản phẩm' }));
-    res.forEach(x => { if (x.s < 40 && x.v.length >= 8 && x.v.replace(/\D/g, '').length >= 5 && !/[.\/]/.test(x.v)) x.s = 50; });
+    res.forEach(x => { if (x.s < 40 && !phone(x.v) && x.v.length >= 8 && x.v.replace(/\D/g, '').length >= 5 && !/[.\/]/.test(x.v)) x.s = 50; });
     const seen = {};
     return res.sort((a, b) => b.s - a.s).filter(x => { const k = fold(x.v); if (seen[k]) return false; return seen[k] = 1; }).slice(0, 6);
   }

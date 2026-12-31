@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.10.4 (31/12/2026)
+
+- Chưa nhập mã gửi thì hiện nút xanh lớn "Chưa lưu lên Google" ngay trên màn hình chính.
+- Số tổng đài 1800, 1900 và số điện thoại trên tem bảo hành không còn bị chụp làm số seri.
+
 ## 1.10.3 (31/12/2026)
 
 - Thêm nút Làm mới cạnh Xuất Excel: tải bản mới nếu có rồi mở lại trang, máy đã chụp vẫn giữ nguyên.

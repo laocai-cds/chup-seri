@@ -1,8 +1,8 @@
 {
- "versionCode": 35,
- "versionName": "1.10.3",
- "path": "1.10.3/ChupSeri.apk",
- "sha256": "94ba081364e3bb6a91732740fb15864605457662f151aa0a52af3aad9193d09f",
+ "versionCode": 36,
+ "versionName": "1.10.4",
+ "path": "1.10.4/ChupSeri.apk",
+ "sha256": "bd668c83f45a7b3c09c9d92f9cf67aaa5caf18786f457bb8cd7a323abeedf8c0",
  "size": 6661579,
- "notes": "Thêm nút Làm mới cạnh Xuất Excel."
+ "notes": "Nút lớn nhắc bật lưu lên Google. Không chụp nhầm số tổng đài."
 }

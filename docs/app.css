@@ -105,3 +105,5 @@ input:not([type=checkbox]):not([type=file]),select,.pickb{width:100%;height:50px
 .hbtn.ref{flex:none;width:42px;padding:0;justify-content:center;background:rgba(255,255,255,.16)}.hbtn.ref.spin .i{animation:quay .8s linear infinite}@keyframes quay{to{transform:rotate(360deg)}}@media(max-width:385px){header{gap:7px}.hbtn.ref{width:38px}}
 #sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:400px){header img{width:34px;height:34px}header b{font-size:16px}header #sub{font-size:12px}#live{font-size:11.5px}#bExcel .i{display:none}#bExcel{padding:0 11px}}
 header .hbtn.ref{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:none;position:relative}header .hbtn.ref::after{content:"";position:absolute;inset:-7px -4px}header .hbtn.ref .i{width:17px;height:17px}
+#vChup .need.gsbar{background:var(--xl);color:#fff;min-height:50px;padding-top:4px;padding-bottom:4px}#vChup .need.gsbar[hidden]{display:none}.gsbar b,.gsbar small{display:block;line-height:1.25}.gsbar small{font-weight:400;font-size:13px}.gsbar .i{color:#fff!important}
+@media(max-height:739px){#vChup .gsbar:not([hidden])+.need{display:none}}
