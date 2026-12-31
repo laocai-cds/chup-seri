@@ -9,9 +9,19 @@
   // Phần đầu đã biết trước thì các chữ nhìn giống nhau coi là một: 0 với O, D, C; 8 với B...
   const LOOK = ['0OQDCGU', '1ILTJ', '8BS3', '5S', '2Z', '6G', '4A'], same = (a, b) => a === b || !/\d\d/.test(a + b) && LOOK.some(g => g.includes(a) && g.includes(b));
   const starts = (v, pre) => v.length > pre.length && [...pre].every((c, i) => same(v[i], c)) && [...pre].filter((c, i) => v[i] !== c).length <= Math.max(1, pre.length - 2);
-  // Phần đầu dạng một hai chữ cái rồi toàn số (A0081) thì phần sau cũng là số: O, D, C, Q là số 0, I và L là số 1, B là số 8...
+  // Các họ seri đã biết của tỉnh: đầu số, loại máy và khuôn (# chữ số, @ chữ cái). Máy in, máy scan Brother luôn dài 15 ký tự
+  const HO = [{ pre: 'A0081', loai: 'Máy tính để bàn' }, { pre: 'E81695', loai: 'Máy in' }, { pre: 'E81467', loai: 'Máy scan' }], BRO = '@#####@#@######';
+  const loai = v => (HO.find(h => String(v || '').startsWith(h.pre)) || {}).loai || '';
+  // Chỉ họ A0081 mới toàn chữ số ở phần sau: O, D, C, Q là số 0, I và L là số 1, B là số 8... Họ khác có chữ cái xen giữa nên không được đổi
   const DIG = { O: '0', Q: '0', D: '0', C: '0', U: '0', I: '1', L: '1', T: '1', J: '1', Z: '2', A: '4', S: '5', G: '6', B: '8' };
-  const digits = (t, pre) => { const u = t.replace(/[A-Z]/g, c => DIG[c] || c); return /^[A-Z]{0,2}\d{3,}$/.test(pre) && /^\d+$/.test(u) ? u : t; };
+  const toanSo = pre => /^A00\d+$/.test(pre || '');
+  const digits = (t, pre) => { if (!toanSo(pre)) return t; const u = t.replace(/[A-Z]/g, c => DIG[c] || c); return /^\d+$/.test(u) ? u : t; };
+  // Số Brother: chỗ nào trong khuôn là chữ số thì O là 0, I là 1...; chỗ chữ cái giữ nguyên. Không đúng khuôn thì trả về như cũ
+  const laBro = v => /^E8\d{4}/.test(v), dungBro = v => /^[A-Z]\d{5}[A-Z]\d[A-Z]\d{6}$/.test(v);
+  const nan = v => { if (!laBro(v) || v.length !== 15) return v; const u = [...v].map((c, i) => BRO[i] === '#' ? DIG[c] || c : c).join(''); return dungBro(u) ? u : v; };
+  // Số thuộc họ đã biết mà sai khuôn (thiếu, thừa chữ): nghi đọc nhầm
+  const saiKhuon = v => (laBro(v) && !dungBro(v)) || (/^A0081/.test(v) && !/^A0081\d{3,}$/.test(v));
+
   // Khớp số với phần đầu bắt buộc. Hai số 0 liền nhau hay bị đếm thừa hoặc thiếu một số: sửa lại nhưng đánh dấu để đọc lại cho chắc
   function fit(v, pre) {
     if (starts(v, pre)) return { v: pre + digits(v.slice(pre.length), pre) }; const p = pre.match(/^([A-Z]{0,2})(0{2,})(\d+)$/); if (!p) return null;
@@ -21,12 +31,12 @@
   const rule = { only: true, pre: [] };
   // Chữ c đọc ra, chữ d là phương án thứ hai: hai chữ đó có phải cùng một số không, khi biết chỗ này chỉ có số
   const cung = (c, d) => { c = c.toUpperCase(); d = d.toUpperCase(); return c === d || (DIG[c] || c) === (DIG[d] || d); };
-  const toanSo = pre => /^[A-Z]{0,2}\d{3,}$/.test(pre || '');
   // Các đầu số người dùng nhập, cách nhau bằng dấu phẩy. Gõ nhầm dấu khác cũng được: mọi dấu trừ - và / đều coi là ngăn cách.
   // Quên dấu phẩy sau A0081 thì tự tách: sau A0081 chỉ có chữ số, nên chữ cái tiếp theo là đầu số khác
-  const list = t => [...new Set(String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/(^|[^A-Z0-9\-\/])(A\d{4})(?=[A-Z])/g, '$1$2,').split(/[^A-Z0-9\-\/]+/).map(x => clean(x).slice(0, 16)).filter(Boolean))].slice(0, 30);
+  const list = t => [...new Set(String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/(^|[^A-Z0-9\-\/])(A\d{4})(?=[A-Z])/g, '$1$2,').split(/[^A-Z0-9\-\/]+/).map(x => clean(x).slice(0, 16)).filter(Boolean))].filter((x, i, L) => !L.some(y => y !== x && x.startsWith(y))).slice(0, 30); // đã có đầu ngắn hơn thì đầu dài thừa
   // Số có đúng một trong các đầu số không. Đúng từng chữ thì lấy ngay; đọc nhầm chữ giống nhau thì chỉ nhận khi không lẫn giữa hai đầu số
-  function match(v) {
+  function match(v) { const m = khop(v); return m && Object.assign(m, { v: nan(m.v) }); }
+  function khop(v) {
     const L = (Array.isArray(rule.pre) ? rule.pre : list(rule.pre)).slice().sort((a, b) => b.length - a.length), p = L.find(x => v.startsWith(x) && (v.length > x.length || x.length >= 6)); if (p) return { v: p + digits(v.slice(p.length), p), pre: p, dung: true };
     const M = L.map(x => Object.assign({ pre: x }, fit(v, x))).filter(x => x.v), k = M.filter(x => !x.doan), U = k.length ? k : M; return U.length && U.every(x => x.v === U[0].v) ? U[0] : null;
   }
@@ -72,7 +82,7 @@
   function parts(t) {
     t = String(t || ''); const M = []; TEN.forEach(([re, ten]) => { const g = new RegExp(re.source, 'gi'); for (let m; (m = g.exec(t));) M.push({ i: m.index, e: m.index + m[0].length, ten }); });
     M.sort((a, b) => a.i - b.i || b.e - a.e); const L = M.filter((m, i) => !M.slice(0, i).some(p => p.e > m.i)), out = [];
-    const take = (a, b, ten) => { let n = 0; for (const m of t.slice(a, b).matchAll(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/gi)) { const v = clean(m[0]); if (/[:]/.test(t[a + m.index + m[0].length] || '') || (MAC.test(m[0]) && /[:-]/.test(m[0]))) continue; if (ten !== 'Serial Number' && ean(v)) { out.ma = (out.ma || 0) + 1; continue; } if (ten === 'Serial Number' ? v.length >= 5 && /\d/.test(v) : plainNum(v) && (ten || loose(v, t.trim().length))) { out.push({ v: ten === 'Serial Number' ? zero(v) : v, ten, i: a + m.index, e: a + m.index + m[0].length }); n++; if (ten) break; } } return n; };
+    const take = (a, b, ten) => { let n = 0; for (const m of t.slice(a, b).matchAll(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/gi)) { const v = nan(clean(m[0])); if (/[:]/.test(t[a + m.index + m[0].length] || '') || (MAC.test(m[0]) && /[:-]/.test(m[0]))) continue; if (ten !== 'Serial Number' && ean(v)) { out.ma = (out.ma || 0) + 1; continue; } if (ten === 'Serial Number' ? v.length >= 5 && /\d/.test(v) : plainNum(v) && (ten || loose(v, t.trim().length))) { out.push({ v: ten === 'Serial Number' ? zero(v) : v, ten, i: a + m.index, e: a + m.index + m[0].length }); n++; if (ten) break; } } return n; };
     take(0, L.length ? L[0].i : t.length, ''); L.forEach((m, k) => { const b = L[k + 1] ? L[k + 1].i : t.length; if (m.ten === '-') return; if (!take(m.e, b, m.ten)) out.push({ bare: true, ten: m.ten, i: m.i, e: m.e }); });
     return out;
   }
@@ -86,10 +96,12 @@
       const co = rule.pre.length > 0, hop = co && match(x.v), tin = hop && (hop.pre.length >= 4 || (hop.pre.length === 3 && hop.dung && x.v.length >= 8) || (!rule.only && hop.pre.length > 1 && hop.dung && x.v.length >= 6)); if (tin && !x.ser && x.src === 'Chữ trên tem') x.s = 50; else if (rule.only && !x.ser) x.s = Math.min(x.s, 12);
       if (hop) { x.v = hop.v; x.doan = !!hop.doan; x.pre = hop.pre; x.tin = !!tin; } else if (co) { x.off = x.s >= 40; x.s = Math.min(x.s, 12); }
     });
-    const seen = {};
+    res.forEach(x => { x.v = nan(x.v); }); const seen = {};
     return res.sort((a, b) => b.s - a.s).filter(x => { const k = fold(x.v); if (seen[k]) return false; return seen[k] = 1; }).slice(0, 6);
   }
   // Có vẻ là tem máy: có nhãn S/N, P/N, Model... hoặc tên hãng. Để không tự chụp giấy tờ, mặt bàn
   const looksLabel = t => { t = String(t || ''); return KEY.test(t) || NOT.test(t) || /\b(?:DELL|LENOVO|THINK(?:PAD|CENTRE)|ASUS|ACER|SAMSUNG|CANON|EPSON|BROTHER|FUJITSU|TOSHIBA|VIEWSONIC|PLUSTEK|KODAK)\b/i.test(t); };
-  g.Serial = { parts, rule, list, khop: match, cung, toanSo, alone, zero, bareSN: t => { const k = String(t || '').match(SER); return !!k && !token(String(t).slice(k.index + k[0].length).split(NOT)[0], 1).length; }, hasKey: t => KEY.test(String(t || '')), looksLabel, rank, fromText, clean, fold };
+  // Đầu số nên dùng làm điều kiện để lần sau tự chụp các máy cùng loại với máy có số v
+  const dau = v => { v = clean(v); const h = HO.find(x => v.startsWith(x.pre)); if (h) return h.pre; const m = v.match(/^[A-Z]{0,2}\d{3,6}(?=[A-Z])/) || v.match(/^(?:[A-Z]{3}|\d[A-Z]{2}|[A-Z]{2}\d)/); return m ? m[0].slice(0, 6) : v.slice(0, Math.max(3, Math.min(5, v.length - 3))); };
+  g.Serial = { parts, rule, list, khop: match, cung, toanSo, loai, dau, saiKhuon, chuSo: (v, i) => (laBro(v) && v.length === 15 ? BRO[i] === '#' : false), alone, zero, bareSN: t => { const k = String(t || '').match(SER); return !!k && !token(String(t).slice(k.index + k[0].length).split(NOT)[0], 1).length; }, hasKey: t => KEY.test(String(t || '')), looksLabel, rank, fromText, clean, fold };
 })(typeof window === 'undefined' ? globalThis : window);

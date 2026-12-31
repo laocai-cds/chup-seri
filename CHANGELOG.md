@@ -1,5 +1,12 @@
 # Các phiên bản
 
+## 1.17.0 (31/12/2026)
+
+- Điều kiện chụp có sẵn ba đầu số: A0081 (máy bàn Thánh Gióng), E81695 (máy in Brother), E81467 (máy scan Brother). Máy đã cài từ trước được thêm tự động một lần.
+- Tự ghi đúng loại Máy tính để bàn, Máy in, Máy scan theo đầu số, không cần đổi loại khi chụp.
+- Chạm lấy một số chưa có trong điều kiện thì có nút thêm đầu số đó, lần sau máy cùng loại tự chụp.
+- Sửa lỗi: khi nhập đầu số như E816, chữ cái ở giữa số máy in, máy scan có thể bị đổi thành chữ số.
+
 ## 1.16.1 (31/12/2026)
 
 - Bảng Chọn số cần lấy không tự bật lên che camera nữa. Khi tem không có số đúng điều kiện, thanh dưới có nút Chọn số để mở lúc cần.

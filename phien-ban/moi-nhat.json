@@ -1,8 +1,8 @@
 {
- "versionCode": 43,
- "versionName": "1.16.1",
- "path": "1.16.1/ChupSeri.apk",
- "sha256": "d2daab181ab0fc53e00ba0e292562f2c9111a675710a6f808c98d71af594f534",
+ "versionCode": 44,
+ "versionName": "1.17.0",
+ "path": "1.17.0/ChupSeri.apk",
+ "sha256": "f5e891fb40398bc6b56359a34bed6378aef300621cbc4b98160dc75c0fa7ff3a",
  "size": 6686155,
- "notes": "Bỏ bảng chọn số tự bật lên, bỏ số dưới mã vạch sản phẩm. Điều kiện chụp gõ thiếu dấu phẩy vẫn tự tách."
+ "notes": "Điều kiện chụp có sẵn đầu số máy bàn, máy in, máy scan và tự ghi đúng loại máy."
 }
