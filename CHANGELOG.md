@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.18.4 (31/12/2026, bản web)
+
+- Sửa lỗi chạm vào ảnh tổng trong Hướng dẫn không mở được ảnh to.
+
 ## 1.18.3 (31/12/2026, bản web)
 
 - Hướng dẫn có thêm ảnh tổng 11 bước, chạm để mở to, có nút Gửi ảnh và Lưu ảnh.
