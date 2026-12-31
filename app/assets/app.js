@@ -651,7 +651,7 @@ function render() {
     if (!box.children.length) box.append(el('p', 'empty', 'Không có đơn vị nào.'));
   }
 }
-function go(v) { S.view = v; ['vChup', 'vMay', 'vDv'].forEach(x => $(x).hidden = x !== v); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); shown = 100; render(); scrollTo(0, 0); }
+function go(v) { S.view = v; ['vChup', 'vMay', 'vDv', 'vHd'].forEach(x => $(x).hidden = x !== v); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); shown = 100; render(); scrollTo(0, 0); }
 
 /* ---------- Excel ---------- */
 async function thumb(src) { const i = new Image(); i.src = src; await i.decode(); const w = Math.min(360, i.naturalWidth), c = canvas(i, 0, 0, i.naturalWidth, i.naturalHeight, w); return { b: c.toDataURL('image/jpeg', .7), w: c.width, h: c.height }; }
@@ -909,7 +909,7 @@ $('bFuse').onclick = fuseAll;
 $('fMerge').onchange = e => { const f = [...e.target.files]; e.target.value = ''; mergeFiles(f); };
 $('fXls').onchange = e => { const f = e.target.files[0]; e.target.value = ''; importUnits(f); };
 $('bDef').onclick = async () => { S.units = await (await fetch('units.json')).json(); S.custom = false; await tx('kv', 'readwrite', s => s.delete('units')); if (!S.units.includes(S.unit)) S.unit = ''; render(); };
-$('camX').onclick = closeCam; $('camLast').onclick = () => { closeCam(); go('vMay'); }; $('bAll').onclick = () => go('vMay'); $('bNeed').onclick = () => { S.chk = $('bNeed').dataset.k; go('vMay'); }; $('fPic').onclick = () => $('fPic').classList.toggle('big');
+$('hdGo').onclick = () => go('vChup'); $('camX').onclick = closeCam; $('camLast').onclick = () => { closeCam(); go('vMay'); }; $('bAll').onclick = () => go('vMay'); $('bNeed').onclick = () => { S.chk = $('bNeed').dataset.k; go('vMay'); }; $('fPic').onclick = () => $('fPic').classList.toggle('big');
 // Đổi cỡ khung: nhớ lại cho lần sau, đọc lại từ đầu
 const doiKhung = () => { layoutCam(); unhug(); $('hits').textContent = ''; $('hits').dataset.k = ''; if (Q) { Q.L = label(); Q.ref = null; Q.done = null; fresh(Q); modeHint(); } kv('khung', { nho: KH.nho, w: KH.w, h: KH.h, biet: KH.biet }).catch(() => { }); };
 $('camKhung').onclick = e => { const b = e.target.closest('button'); if (!b || !!b.dataset.k === KH.nho) return; KH.nho = !!b.dataset.k; doiKhung(); };

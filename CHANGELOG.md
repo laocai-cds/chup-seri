@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.18.0 (31/12/2026, bản web)
+
+- Thêm mục Hướng dẫn ở thanh dưới: các bước chụp, ảnh tem mẫu chỉ rõ số cần lấy của máy bàn Thánh Gióng, máy in và máy scan Brother, cách xử lý khi không chụp được.
+
 ## 1.17.2 (31/12/2026)
 
 - Thêm hai đơn vị: Công an tỉnh Lào Cai, Bộ Chỉ huy Quân sự tỉnh Lào Cai. Tổng cộng 112 đơn vị.

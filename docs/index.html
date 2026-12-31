@@ -24,6 +24,7 @@
 <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M6 17H3V8h18v9h-3M7 13h10v8H7zM17.5 10.5h.01"/></symbol>
 <symbol id="i-scanner" viewBox="0 0 24 24"><path d="M4 12L19 4M3 13h18v6H3zM6 16h7M17.5 16h.01"/></symbol>
 <symbol id="i-other" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.5h.01"/></symbol>
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
 </defs></svg>
 
@@ -67,7 +68,20 @@
   <button id="bDef" class="btn wide" hidden>Dùng lại danh sách đơn vị có sẵn</button>
 </main>
 
-<nav><button data-v="vChup" class="on"><svg class="i"><use href="#i-cam"/></svg>Chụp</button><button data-v="vMay"><svg class="i"><use href="#i-list"/></svg>Danh sách máy</button><button data-v="vDv"><svg class="i"><use href="#i-unit"/></svg>Đơn vị</button></nav>
+<main id="vHd" hidden>
+  <section class="panel hd"><h2>Hướng dẫn chụp seri thiết bị</h2><p>Mỗi thiết bị chỉ chụp <b>một dòng</b>: dòng có chữ Serial Number, SER. NO., S/N hoặc SN. Nhìn thấy số là máy tự chụp, không cần bấm nút.</p></section>
+  <section class="panel hd"><h3>Chuẩn bị</h3><ol><li>Cho phép dùng camera khi được hỏi.</li><li>Chạm <b>Bật tự lưu Google</b>, nhập họ tên người chụp và mã gửi. Mã gửi hỏi người quản lý bảng. Chỉ làm một lần.</li><li>Lau sạch tem. Chỗ tối thì bật đèn trong màn hình camera.</li></ol></section>
+  <section class="panel hd"><h3>Các bước chụp</h3><ol><li>Chạm <b>Đơn vị đang làm</b>, chọn đúng đơn vị có thiết bị. Gõ tên không cần dấu.</li><li>Chọn loại thiết bị: Máy bàn, Laptop, Máy in, Máy scan hoặc Khác.</li><li>Bấm <b>Tự động chụp liên tiếp</b>.</li><li>Đưa trọn dòng số seri vào khung và giữ yên. Tem nằm dọc hoặc ngược vẫn đọc được.</li><li>Nghe tiếng chụp thì so số trên màn hình với số trên tem. Sai thì bấm <b>Xóa</b> rồi chụp lại.</li><li>Đưa thiết bị tiếp theo vào khung. Sang đơn vị khác thì đổi đơn vị trước khi chụp.</li></ol></section>
+  <h2 class="hdh">Lấy số nào trên tem</h2><p class="hdp">Khung xanh là số cần lấy, khung đỏ là số không lấy. Trong ảnh mẫu, các số cuối đã che bằng chữ X.</p>
+  <section class="panel hd"><h3>Máy bàn Thánh Gióng</h3><p>Lấy số ngay dưới mã vạch của dòng <b>Serial Number</b>, bắt đầu bằng <b class="mono">A0081</b>.</p><figure><img src="huong-dan/ban.jpg" width="900" height="491" loading="lazy" alt="Tem máy bàn Thánh Gióng, khoanh xanh số bắt đầu bằng A0081"><figcaption>Không lấy Part Number, Code và số Hotline.</figcaption></figure></section>
+  <section class="panel hd"><h3>Máy in Brother</h3><p>Lấy số sau chữ <b>SER. NO.</b>, bắt đầu bằng <b class="mono">E81695</b>.</p><figure><img src="huong-dan/in.jpg" width="900" height="414" loading="lazy" alt="Tem máy in Brother, khoanh xanh số bắt đầu bằng E81695"><figcaption>Không lấy dãy số ở dòng dưới cùng.</figcaption></figure></section>
+  <section class="panel hd"><h3>Máy scan Brother</h3><p>Lấy số sau chữ <b>SN:</b>, bắt đầu bằng <b class="mono">E81467</b>.</p><figure><img src="huong-dan/scan.jpg" width="900" height="785" loading="lazy" alt="Tem máy scan Brother, khoanh xanh số bắt đầu bằng E81467"><figcaption>Không lấy dãy số ở giữa và dòng Mac Address LAN.</figcaption></figure></section>
+  <section class="panel hd"><h3>Laptop và thiết bị khác</h3><p>Chọn đúng loại thiết bị trước, rồi đưa dòng Serial Number, S/N hoặc SN vào khung. Ba loại máy ở trên được tự ghi đúng loại theo đầu số.</p></section>
+  <section class="panel hd"><h3>Khi không chụp được</h3><dl><dt>Số mờ, chưa tự chụp</dt><dd>Giữ yên, lùi ra một chút cho rõ nét, bật đèn nếu tối.</dd><dt>Báo số bị cắt ở mép</dt><dd>Đưa cả dòng số vào khung, hoặc kéo nút vàng ở góc để mở rộng khung.</dd><dt>Báo chưa thấy số đúng điều kiện</dt><dd>Bấm <b>Chọn số</b>, rồi chạm vào số seri trong ảnh.</dd><dt>Báo tem đã chụp</dt><dd>Thiết bị đã có trong danh sách, chuyển sang máy tiếp theo.</dd><dt>Tem rách, không đọc được</dt><dd>Vào <b>Danh sách máy</b>, bấm <b>Nhập tay</b>.</dd></dl></section>
+  <button id="hdGo" class="btn pri wide">Bắt đầu chụp</button>
+</main>
+
+<nav><button data-v="vChup" class="on"><svg class="i"><use href="#i-cam"/></svg>Chụp</button><button data-v="vMay"><svg class="i"><use href="#i-list"/></svg>Danh sách máy</button><button data-v="vDv"><svg class="i"><use href="#i-unit"/></svg>Đơn vị</button><button data-v="vHd"><svg class="i"><use href="#i-help"/></svg>Hướng dẫn</button></nav>
 
 <section id="cam" class="full" hidden>
   <div class="ctop"><button id="camX" aria-label="Đóng camera"><svg class="i"><use href="#i-x"/></svg></button><button id="camUnit"></button><button id="camType" aria-label="Đổi loại thiết bị"></button></div>
