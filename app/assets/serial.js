@@ -20,7 +20,7 @@
   const laBro = v => /^E8\d{4}/.test(v), dungBro = v => /^[A-Z]\d{5}[A-Z]\d[A-Z]\d{6}$/.test(v);
   const nan = v => { if (!laBro(v) || v.length !== 15) return v; const u = [...v].map((c, i) => BRO[i] === '#' ? DIG[c] || c : c).join(''); return dungBro(u) ? u : v; };
   // Số thuộc họ đã biết mà sai khuôn (thiếu, thừa chữ): nghi đọc nhầm
-  const saiKhuon = v => (laBro(v) && !dungBro(v)) || (/^A0081/.test(v) && !/^A0081\d{3,}$/.test(v));
+  const saiKhuon = v => suyt(v) || (laBro(v) && !dungBro(v)) || (/^A0081/.test(v) && !/^A0081\d{3,}$/.test(v));
 
   // Khớp số với phần đầu bắt buộc. Hai số 0 liền nhau hay bị đếm thừa hoặc thiếu một số: sửa lại nhưng đánh dấu để đọc lại cho chắc
   function fit(v, pre) {
@@ -28,7 +28,9 @@
     const m = v.match(new RegExp('^(.{' + p[1].length + '})([0OQDCU]{1,5})(.+)$')); if (!m || [...p[1]].some((c, i) => !same(m[1][i], c)) || Math.abs(m[2].length - p[2].length) !== 1 || m[3].length <= p[3].length || [...p[3]].some((c, i) => !same(m[3][i], c))) return null;
     return { v: pre + digits(m[3].slice(p[3].length), pre), doan: true };
   }
-  const rule = { only: true, pre: [] };
+  const rule = { only: true, pre: [], mo: false }; // mo: ngoài các đầu số, vẫn lấy số khác miễn là nằm ở dòng Serial Number
+  // Phần đầu chỉ lệch một chữ so với đầu số đã đặt: có thể là lô khác, cũng có thể là đọc nhầm
+  const suyt = v => rule.mo && !khop(v) && (Array.isArray(rule.pre) ? rule.pre : []).some(p => p.length >= 5 && v.length > p.length && [...p].filter((c, i) => !same(v[i], c)).length <= 1);
   // Chữ c đọc ra, chữ d là phương án thứ hai: hai chữ đó có phải cùng một số không, khi biết chỗ này chỉ có số
   const cung = (c, d) => { c = c.toUpperCase(); d = d.toUpperCase(); return c === d || (DIG[c] || c) === (DIG[d] || d); };
   // Các đầu số người dùng nhập, cách nhau bằng dấu phẩy. Gõ nhầm dấu khác cũng được: mọi dấu trừ - và / đều coi là ngăn cách.
@@ -41,6 +43,8 @@
     const M = L.map(x => Object.assign({ pre: x }, fit(v, x))).filter(x => x.v), k = M.filter(x => !x.doan), U = k.length ? k : M; return U.length && U.every(x => x.v === U[0].v) ? U[0] : null;
   }
   const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\-\/.]/g, '').replace(/^[\-\/.]+|[\-\/.]+$/g, '');
+  // Nhãn in sát số nên bị đọc dính vào, ví dụ SERNO.E81695...: bỏ phần nhãn
+  const boNhan = v => v.replace(/^(?:SERIAL(?:[.\-]*(?:NUM[B8]ER|NUM|N[O0]))?|SER[.\-]*N[O0]|S\/N)[.\-\/]*(?=[A-Z0-9\-]{5})/, '');
   const fold = s => clean(s).replace(/[OQD]/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2').replace(/G/g, '6');
   const token = (s, sn) => { const m = String(s).toUpperCase().match(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/g) || []; return m.filter(t => /\d/.test(t) && !(MAC.test(t) && (!sn || /[:-]/.test(t)))); };
 
@@ -57,9 +61,9 @@
         let t = token(rest, 1)[0];
         // Số ở dòng dưới: dòng đó phải chỉ có một dãy, không phải ngày tháng hay câu chữ
         if (!t && L[i + 1] && alone(L[i + 1])) t = token(L[i + 1], 1)[0];
-        if (t) out.push({ v: zero(clean(t)), raw: clean(t), s: 90, src: 'Chữ sau S/N', ser: SER.test(k[0]) });
+        if (t) t = boNhan(clean(t)); if (t) out.push({ v: zero(t), raw: t, s: 90, src: 'Chữ sau S/N', ser: SER.test(k[0]) });
       } else if (!NOT.test(l)) token(l).forEach(t => {
-        t = clean(t);
+        t = boNhan(clean(t));
         if (/^[\d.\-\/]+(?:VAC|VDC|V|HZ|W|KW|MA|A|KG|MM|CM)$|\dV.{0,8}HZ$|^[\d.\-\/]+HZ/.test(t)) return; // thông số điện, kích thước
         if (t.length >= 7 && t.length <= 24 && (/[A-Z]/.test(t) || t.length >= 9) && !/^\d+(?:[.\-\/]\d+)+$/.test(t)) out.push({ v: t, s: /[A-Z]/.test(t) ? 25 : 12, src: 'Chữ trên tem' });
       });
@@ -82,7 +86,7 @@
   function parts(t) {
     t = String(t || ''); const M = []; TEN.forEach(([re, ten]) => { const g = new RegExp(re.source, 'gi'); for (let m; (m = g.exec(t));) M.push({ i: m.index, e: m.index + m[0].length, ten }); });
     M.sort((a, b) => a.i - b.i || b.e - a.e); const L = M.filter((m, i) => !M.slice(0, i).some(p => p.e > m.i)), out = [];
-    const take = (a, b, ten) => { let n = 0; for (const m of t.slice(a, b).matchAll(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/gi)) { const v = nan(clean(m[0])); if (/[:]/.test(t[a + m.index + m[0].length] || '') || (MAC.test(m[0]) && /[:-]/.test(m[0]))) continue; if (ten !== 'Serial Number' && ean(v)) { out.ma = (out.ma || 0) + 1; continue; } if (ten === 'Serial Number' ? v.length >= 5 && /\d/.test(v) : plainNum(v) && (ten || loose(v, t.trim().length))) { out.push({ v: ten === 'Serial Number' ? zero(v) : v, ten, i: a + m.index, e: a + m.index + m[0].length }); n++; if (ten) break; } } return n; };
+    const take = (a, b, ten) => { let n = 0; for (const m of t.slice(a, b).matchAll(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/gi)) { const v = nan(boNhan(clean(m[0]))); if (/[:]/.test(t[a + m.index + m[0].length] || '') || (MAC.test(m[0]) && /[:-]/.test(m[0]))) continue; if (ten !== 'Serial Number' && ean(v)) { out.ma = (out.ma || 0) + 1; continue; } if (ten === 'Serial Number' ? v.length >= 5 && /\d/.test(v) : plainNum(v) && (ten || loose(v, t.trim().length))) { out.push({ v: ten === 'Serial Number' ? zero(v) : v, ten, i: a + m.index, e: a + m.index + m[0].length }); n++; if (ten) break; } } return n; };
     take(0, L.length ? L[0].i : t.length, ''); L.forEach((m, k) => { const b = L[k + 1] ? L[k + 1].i : t.length; if (m.ten === '-') return; if (!take(m.e, b, m.ten)) out.push({ bare: true, ten: m.ten, i: m.i, e: m.e }); });
     return out;
   }
@@ -94,7 +98,7 @@
     // Số không có nhãn Serial Number vẫn lấy nếu khớp đầu số đủ dài: từ 4 chữ, hoặc đúng cả 3 chữ và số dài từ 8 chữ; đã bỏ chọn "chỉ Serial Number" thì đầu 2 chữ cũng đủ
     res.forEach(x => {
       const co = rule.pre.length > 0, hop = co && match(x.v), tin = hop && (hop.pre.length >= 4 || (hop.pre.length === 3 && hop.dung && x.v.length >= 8) || (!rule.only && hop.pre.length > 1 && hop.dung && x.v.length >= 6)); if (tin && !x.ser && x.src === 'Chữ trên tem') x.s = 50; else if (rule.only && !x.ser) x.s = Math.min(x.s, 12);
-      if (hop) { x.v = hop.v; x.doan = !!hop.doan; x.pre = hop.pre; x.tin = !!tin; } else if (co) { x.off = x.s >= 40; x.s = Math.min(x.s, 12); }
+      if (hop) { x.v = hop.v; x.doan = !!hop.doan; x.pre = hop.pre; x.tin = !!tin; } else if (co && !(rule.mo && x.ser)) { x.off = x.s >= 40; x.s = Math.min(x.s, 12); }
     });
     res.forEach(x => { x.v = nan(x.v); }); const seen = {};
     return res.sort((a, b) => b.s - a.s).filter(x => { const k = fold(x.v); if (seen[k]) return false; return seen[k] = 1; }).slice(0, 6);

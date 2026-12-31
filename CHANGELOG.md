@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.21.1 (31/12/2026, bản web)
+
+- Đầu số tách theo loại: Máy bàn A0081, Máy in E81695, Máy scan E81467. Máy đã cài tự tách một lần.
+- Nhãn SER. NO. in sát số không còn bị đọc dính vào số seri.
+- Khi chọn Máy bàn, máy tự chụp mọi số có dòng Serial Number, S/N, SN của hãng bất kỳ, không chỉ A0081, E81695, E81467. Muốn chỉ lấy đúng các đầu số thì bỏ chọn Lấy cả số khác trong Điều kiện chụp.
+
 ## 1.21.0 (31/12/2026)
 
 - Loại thiết bị và đơn vị đang chọn có dấu tích xanh, ở màn hình chính, thanh trên của camera, danh sách đơn vị và phiếu sửa. Chưa chọn đơn vị thì hiện dấu chấm than vàng.
