@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.19.1 (31/12/2026, bản web)
+
+- Chụp tem Thánh Gióng nhanh hơn: số đã đọc rõ thì không chạy thêm bộ đọc dự phòng, số đúng đầu số và đúng khuôn thì hai khung hình khớp là chụp.
+- Vừa chụp là hiện số ngay, phần kiểm tra lại chạy phía sau.
+
 ## 1.19.0 (31/12/2026, bản web)
 
 - Có trang hướng dẫn riêng để gửi link: https://laocai-cds.github.io/chup-seri/huong-dan.html. Mục Hướng dẫn có nút Gửi link trang hướng dẫn.
