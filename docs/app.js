@@ -1,7 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id), A = window.Android;
-const TYPES = ['Máy tính để bàn', 'Laptop', 'Màn hình', 'Máy in', 'Máy scan', 'Khác'];
-const TICON = ['pc', 'lap', 'mon', 'print', 'scanner', 'other'];
+const TYPES = ['Máy tính để bàn', 'Laptop', 'Máy in', 'Máy scan', 'Khác'];
+const TICON = ['pc', 'lap', 'print', 'scanner', 'other'];
+// Loại đã bỏ (Màn hình): máy chụp trước đây chuyển sang Khác, giữ tên loại cũ trong Ghi chú để không mất thông tin
+const boLoai = r => { if (r.type && !TYPES.includes(r.type)) { r.note = [r.type, r.note].filter(Boolean).join('. '); r.type = 'Khác'; return true; } return false; };
 const S = { units: [], recs: [], unit: '', type: TYPES[0], custom: false, view: 'vChup', dv: 'all', who: '' };
 // Ảnh không có số: chưa đọc được gì và chưa ai xác nhận
 const junk = r => !r.wait && r.check && !r.serial;
@@ -13,7 +15,7 @@ const two = n => String(n).padStart(2, '0');
 const when = t => { const d = new Date(t); return `${two(d.getHours())}:${two(d.getMinutes())} ${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`; };
 let tt; function toast(m) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 3200); }
 window.toast = toast;
-// Sáu ô có hình, nhìn thấy đủ, chạm một lần là chọn
+// Mỗi loại một ô có hình, nhìn thấy đủ, chạm một lần là chọn
 function tiles(box, cur, pick) {
   box.textContent = ''; TYPES.forEach((t, i) => { const b = el('button', t === cur ? 'on' : ''); b.type = 'button'; b.setAttribute('aria-pressed', t === cur); b.innerHTML = `<svg class="i"><use href="#i-${TICON[i]}"/></svg>`; b.append(el('span', '', i ? t : 'Máy bàn')); b.onclick = () => pick(t); box.append(b); });
 }
@@ -570,7 +572,7 @@ let draftT; const FIELDS = { serial: 'iSerial', type: 'iType', model: 'iModel', 
 function draft() { clearTimeout(draftT); draftT = setTimeout(() => { if (!F) return; const d = { rec: F.rec && F.rec.id, unit: F.unit, photo: F.photo, via: F.via }; Object.keys(FIELDS).forEach(k => { d[k] = $(FIELDS[k]).value; }); if (d.photo || d.serial) kv('nhap', d).catch(() => { }); }, 250); }
 async function restoreDraft() {
   const d = await kv('nhap').catch(() => null); if (!d) return false; const rec = d.rec && S.recs.find(r => r.id === d.rec); if (d.rec && !rec) { clearDraft(); return false; }
-  openForm(rec ? { rec } : {}); F.unit = d.unit; F.photo = d.photo; F.via = d.via; F.touched = !!d.serial; $('fUnit').textContent = cap(short(d.unit)); Object.keys(FIELDS).forEach(k => { $(FIELDS[k]).value = d[k]; });
+  boLoai(d); openForm(rec ? { rec } : {}); F.unit = d.unit; F.photo = d.photo; F.via = d.via; F.touched = !!d.serial; $('fUnit').textContent = cap(short(d.unit)); Object.keys(FIELDS).forEach(k => { $(FIELDS[k]).value = d[k]; });
   showPic(d.photo); check(); $('iSerial').blur(); $('fState').textContent = 'Phiếu đang nhập dở lần trước. Kiểm tra rồi bấm Lưu.'; toast('Đã khôi phục máy đang nhập dở');
   if (!d.serial && d.photo) toCanvas(d.photo).then(c => { if (F) read(c); }).catch(() => { }); return true;
 }
@@ -698,7 +700,7 @@ async function readExport(f) {
   for (let i = hr + 1; i <= ws.rowCount; i++) {
     const row = ws.getRow(i), g = k => H[k] ? txt(row.getCell(H[k])) : '', u = g('don vi'), serial = Serial.clean(g('so seri')); if (!u) continue;
     const v = H['thoi gian chup'] && row.getCell(H['thoi gian chup']).value, d = v instanceof Date ? v : null, how = g('cach doc'), m = pic.get(i), t = g('loai thiet bi');
-    out.push({ id: Date.now() + '-g' + Math.random().toString(36).slice(2, 9), at: d ? Math.round(d.getTime() + d.getTimezoneOffset() * 60000) : Date.now(), unit: unit.get(plain(short(u))) || u, type: TYPES.includes(t) ? t : 'Khác', serial, model: g('hang, model'), user: g('nguoi su dung, phong'), note: g('ghi chu'), who: g('nguoi chup') || w0, via: how.split(',')[0] || 'Nhập tay', check: !serial || /cần xem lại/.test(how), photo: m && m.buffer ? `data:image/${m.extension};base64,` + toB64(new Uint8Array(m.buffer)) : '' });
+    out.push({ id: Date.now() + '-g' + Math.random().toString(36).slice(2, 9), at: d ? Math.round(d.getTime() + d.getTimezoneOffset() * 60000) : Date.now(), unit: unit.get(plain(short(u))) || u, type: TYPES.includes(t) ? t : 'Khác', serial, model: g('hang, model'), user: g('nguoi su dung, phong'), note: [t === 'Màn hình' && t, g('ghi chu')].filter(Boolean).join('. '), who: g('nguoi chup') || w0, via: how.split(',')[0] || 'Nhập tay', check: !serial || /cần xem lại/.test(how), photo: m && m.buffer ? `data:image/${m.extension};base64,` + toB64(new Uint8Array(m.buffer)) : '' });
   }
   return out;
 }
@@ -945,7 +947,7 @@ TYPES.forEach(t => { $('iType').append(new Option(t, t)); });
 (async () => {
   try {
     await open(); const own = await kv('units'); S.custom = !!own; S.units = own || await (await fetch('units.json')).json();
-    S.recs = await tx('rec', 'readonly', s => s.getAll()); S.unit = await kv('unit') || ''; S.who = S.whoOld = await kv('who') || ''; napRule(await kv('rule')); { const u = await kv('khung'); if (u) Object.assign(KH, { nho: u.nho !== false, w: +u.w || KH.w, h: +u.h || KH.h, biet: !!u.biet }); } if (!S.units.includes(S.unit)) S.unit = '';
+    S.recs = await tx('rec', 'readonly', s => s.getAll()); for (const r of S.recs.filter(boLoai)) await keep(x => x.put(r)).catch(e => console.warn(e)); S.unit = await kv('unit') || ''; S.who = S.whoOld = await kv('who') || ''; napRule(await kv('rule')); { const u = await kv('khung'); if (u) Object.assign(KH, { nho: u.nho !== false, w: +u.w || KH.w, h: +u.h || KH.h, biet: !!u.biet }); } if (!S.units.includes(S.unit)) S.unit = '';
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) { console.warn(e); toast(/quota/i.test(e && e.name || '') ? 'Điện thoại gần hết chỗ. Giải phóng bớt rồi mở lại, dữ liệu cũ vẫn còn nguyên' : 'Không mở được bộ nhớ ứng dụng. Hãy đóng hẳn rồi mở lại'); }
   render(); if (db) gsBoot().catch(e => console.warn(e)); await restoreDraft();

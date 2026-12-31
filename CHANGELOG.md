@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.17.1 (31/12/2026)
+
+- Bỏ loại thiết bị Màn hình trong ứng dụng và trong bảng tổng hợp Excel. Máy đã lưu loại này chuyển sang Khác, ghi chú giữ chữ Màn hình.
+
 ## 1.17.0 (31/12/2026)
 
 - Điều kiện chụp có sẵn ba đầu số: A0081 (máy bàn Thánh Gióng), E81695 (máy in Brother), E81467 (máy scan Brother). Máy đã cài từ trước được thêm tự động một lần.

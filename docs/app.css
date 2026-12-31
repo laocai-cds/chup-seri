@@ -82,7 +82,7 @@ input:not([type=checkbox]):not([type=file]),select,.pickb{width:100%;height:50px
 #undo{position:fixed;z-index:7;left:12px;right:12px;top:calc(72px + env(safe-area-inset-top,0px));max-width:520px;margin:auto;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:12px;background:var(--ink);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}#undo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#undo button{min-height:44px;padding:0 14px;border-radius:9px;color:var(--gold);font-weight:700}
 
 /* Chọn loại thiết bị */
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#types{padding:12px 14px 14px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.tiles button{grid-column:span 2}.tiles button:nth-child(n+4){grid-column:span 3}#types{padding:12px 14px 14px}
 .tiles button{position:relative;height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:12px;background:#f3f4f6;color:#3c444c;font-size:15px;font-weight:600;border:2px solid transparent}
 .tiles .i{width:28px;height:28px;color:var(--mut)}.tiles .on{background:#fbe9eb;border-color:var(--red);color:var(--red)}.tiles .on .i{color:var(--red)}
 #camTypes{position:absolute;z-index:3;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top,0px));padding:12px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45)}

@@ -1,8 +1,8 @@
 {
- "versionCode": 44,
- "versionName": "1.17.0",
- "path": "1.17.0/ChupSeri.apk",
- "sha256": "f5e891fb40398bc6b56359a34bed6378aef300621cbc4b98160dc75c0fa7ff3a",
+ "versionCode": 45,
+ "versionName": "1.17.1",
+ "path": "1.17.1/ChupSeri.apk",
+ "sha256": "7b02ce691f45a116b3d1746bb94d8cdd2a96f3da8ae3879fc57f07539df7e4ec",
  "size": 6686155,
- "notes": "Điều kiện chụp có sẵn đầu số máy bàn, máy in, máy scan và tự ghi đúng loại máy."
+ "notes": "Bỏ loại thiết bị Màn hình."
 }
