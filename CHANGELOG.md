@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.18.1 (31/12/2026, bản web)
+
+- Các bước chụp trong mục Hướng dẫn rút còn 5 bước, mỗi bước một ảnh màn hình.
+
 ## 1.18.0 (31/12/2026, bản web)
 
 - Thêm mục Hướng dẫn ở thanh dưới: các bước chụp, ảnh tem mẫu chỉ rõ số cần lấy của máy bàn Thánh Gióng, máy in và máy scan Brother, cách xử lý khi không chụp được.
