@@ -14,6 +14,7 @@ Mở <https://laocai-cds.github.io/chup-seri/> rồi thêm vào màn hình chín
 
 | Phiên bản | Ngày | Tệp |
 |---|---|---|
+| 1.8.0 | 31/12/2026 | [ChupSeri-1.8.0.apk](phien-ban/ChupSeri-1.8.0.apk) |
 | 1.7.7 | 30/12/2026 | [ChupSeri-1.7.7.apk](phien-ban/ChupSeri-1.7.7.apk) |
 | 1.7.6 | 30/12/2026 | [ChupSeri-1.7.6.apk](phien-ban/ChupSeri-1.7.6.apk) |
 | 1.7.5 | 30/12/2026 | [ChupSeri-1.7.5.apk](phien-ban/ChupSeri-1.7.5.apk) |

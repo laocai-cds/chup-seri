@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.8.0 (31/12/2026)
+
+- Đọc được tem chụp chéo ở mọi góc và chụp nhìn xiên từ một bên: máy tự dò hướng dòng chữ, xoay thẳng rồi mới đọc.
+
 ## 1.7.7 (30/12/2026)
 
 - Ảnh chụp nhầm chỗ không có chữ số nào thì tự bỏ, hoàn tác được trong vài giây.

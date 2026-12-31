@@ -10,7 +10,7 @@
     return dy > dx * .3 && dx > dy * .3 && dx > 5.5 * Math.max(1, (b - a) * (w - 2)); // quá phẳng là nhiễu ở vùng tối
   }
   // Các ô có dáng một chữ cái: tách nền theo độ sáng quanh nó, chịu được bóng và lóa một phần
-  function boxes(v, W, H, I, light, soft) {
+  function boxes(v, W, H, I, light, soft, raw) { // raw: ghi thêm mọi mảng chữ, để dò hướng của dòng
     const r = Math.round(W / 36), S = W + 1, bin = new Uint8Array(W * H), out = [];
     for (let y = 0; y < H; y++) {
       const a = Math.max(0, y - r), b = Math.min(H, y + r + 1);
@@ -18,10 +18,11 @@
     }
     const st = new Int32Array(W * H);
     for (let i = 0; i < bin.length; i++) {
-      if (!bin[i]) continue; let n = 0, k = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; const X0 = i % W; st[k++] = i; bin[i] = 0;
-      while (k) { const p = st[--k], x = p % W, y = (p - x) / W, u = x - X0; n++; sx += u; sy += y; sxx += u * u; sxy += u * y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (!bin[i]) continue; let n = 0, k = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0; const X0 = i % W, Y0 = (i - X0) / W; st[k++] = i; bin[i] = 0;
+      while (k) { const p = st[--k], x = p % W, y = (p - x) / W, u = x - X0, z = y - Y0; n++; syy += z * z; sx += u; sy += z; sxx += u * u; sxy += u * z; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy, t = Y * W + X; if (X >= 0 && Y >= 0 && X < W && Y < H && bin[t]) { bin[t] = 0; st[k++] = t; } } }
-      const w = x1 - x0 + 1, h0 = y1 - y0 + 1; let h = h0, a = 0; // ảnh mờ: nhiều chữ dính thành một mảng dài, tính luôn độ nghiêng của mảng
+      const w = x1 - x0 + 1, h0 = y1 - y0 + 1; let h = h0, a = 0;
+      if (raw && n >= 14 && Math.max(w, h0) >= 7 && Math.max(w, h0) < W * .45) { const A = sxx - sx * sx / n, C = syy - sy * sy / n, Bx = sxy - sx * sy / n, d = Math.hypot(A - C, 2 * Bx), l1 = (A + C + d) / 2 / n, l2 = Math.max(.1, (A + C - d) / 2 / n); raw.push({ cx: x0 + w / 2, cy: y0 + h0 / 2, s: Math.max(w, h0), t: Math.sqrt(l2) * 3.4, long: Math.sqrt(l1 / l2), th: Math.atan2(2 * Bx, A - C) / 2 }); } // ảnh mờ: nhiều chữ dính thành một mảng dài, tính luôn độ nghiêng của mảng
       if (w > h0 * 2) { a = (sxy - sx * sy / n) / Math.max(1, sxx - sx * sx / n); h = Math.max(4, h0 - Math.abs(a) * w); }
       if (h >= 8 && h0 <= H * .2 && h <= H * .16 && w <= h * 16 && h <= w * 7 && n >= w * h * (w > h * 2 ? .25 : .14) && (w < h * 2 || (n < w * h * .85 && wavy(v, W, x0, y0, w, h0)))) out.push({ x: x0, y: y0, w, h, a, e: Math.max(1, Math.round(w / h / .75)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
     }
@@ -59,21 +60,36 @@
     }
     return out.filter(l => { if (many(l) < 5) return false; const x0 = l[0].x, x1 = Math.max(...l.map(b => b.x + b.w)), y0 = Math.min(...l.map(b => b.y)), y1 = Math.max(...l.map(b => b.y + b.h)); return wavy(v, W, x0, y0, x1 - x0, y1 - y0); });
   }
-  function scan(c, light, soft) {
+  function scan(c, light, soft, raw) {
     const W = c.width, H = c.height, d = ctx(c).getImageData(0, 0, W, H).data, v = new Uint8Array(W * H), S = W + 1, I = new Float64Array(S * (H + 1));
     for (let y = 0, i = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++, i++) { v[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8; s += v[i]; I[(y + 1) * S + x + 1] = I[y * S + x + 1] + s; } }
-    const B = boxes(v, W, H, I, light, soft); return extend(group(B), B, v, W).map(l => {
+    const B = boxes(v, W, H, I, light, soft, raw); return extend(group(B), B, v, W).map(l => {
       const f = fit(l), x0 = l[0].x, x1 = Math.max(...l.map(b => b.x + b.w)), n = many(l.filter(b => b.h > f.h * .7)); return { n, a: Math.atan(f.a), h: f.h, len: x1 - x0, cx: (x0 + x1) / 2, cy: f.my + f.a * ((x0 + x1) / 2 - f.mx), light };
     });
+  }
+  // Hướng của dòng chữ: chữ cạnh nhau gần hơn chữ khác dòng, nên lấy hướng nối tới chữ gần nhất rồi bỏ phiếu. Trả về tối đa hai hướng, 0-179 độ
+  function headings(raw) {
+    const V = new Float32Array(180), R = raw.length > 700 ? raw.sort((a, b) => b.s - a.s).slice(0, 700) : raw, put = (r, w) => { let d = Math.round(r * 180 / Math.PI) % 180; if (d < 0) d += 180; for (let k = -6; k <= 6; k++) V[(d + k + 180) % 180] += w * Math.exp(-k * k / 12); };
+    for (const a of R) {
+      if (a.long > 3.2 && a.t >= 6 && a.long < 14) put(a.th, Math.min(8, a.long)); // mảng nhiều chữ dính nhau
+      const N = []; for (const b of R) { if (a === b || Math.min(a.s, b.s) < Math.max(a.s, b.s) * .5) continue; const d = Math.hypot(a.cx - b.cx, a.cy - b.cy); if (d < Math.max(a.s, b.s) * 1.9 && d > 3) N.push([d, b]); }
+      N.sort((p, q) => p[0] - q[0]); N.slice(0, 2).forEach(([, b]) => put(Math.atan2(b.cy - a.cy, b.cx - a.cx), 1));
+    }
+    const top = () => V.reduce((m, x, i) => x > V[m] ? i : m, 0), a = top(), m = V[a]; if (m < 3) return [0, 90]; for (let k = -25; k <= 25; k++) V[(a + k + 180) % 180] = 0; const b = top(); return V[b] > m * .4 ? [a, b] : [a];
   }
   const weigh = L => L.reduce((s, l) => s + l.n * l.n, 0);
   /** find(ảnh) → { canvas, rot, n } : rot là 0 hoặc 90, còn ngược hay xuôi thì phải đọc thử mới biết. Không có dòng nào thì trả về null */
   g.Dong = { find(c, spin) {
-    let win = null;
-    for (const soft of [false, true]) { if (soft && win && win.w >= 60) break; for (const rot of [0, 90]) { // chữ rõ thì một lượt là đủ, mờ mới nới ngưỡng
-      const s = rot ? spin(c, 90) : c, k = Math.min(1, 900 / Math.max(s.width, s.height)), t = mk(Math.round(s.width * k), Math.round(s.height * k)), x = ctx(t); x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, t.width, t.height);
-      for (const light of [false, true]) { const L = scan(t, light, soft), w = weigh(L); if (L.length && (!win || w > win.w * (light ? 1.3 : 1))) win = { L, w, s, k, rot }; }
-    } }
+    let win = null; const k = Math.min(1, 900 / Math.max(c.width, c.height));
+    const small = s => { const t = mk(Math.round(s.width * k), Math.round(s.height * k)), x = ctx(t); x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, t.width, t.height); return t; };
+    const t0 = small(c), take = (L, w, s, rot) => { if (L.length && (!win || w > win.w)) win = { L, w, s, k, rot }; };
+    for (const soft of [false, true]) { if (soft && win && win.w >= 60) break; // chữ rõ thì một lượt là đủ, mờ mới nới ngưỡng
+      for (const light of [false, true]) {
+        if (light && win && win.w >= 250) break; // chữ tối nền sáng đã rõ, khỏi dò chữ sáng nền tối
+        const raw = [], L0 = scan(t0, light, soft, raw), m = light ? .77 : 1; take(L0, weigh(L0) * m, c, 0);
+        for (const h of headings(raw)) { if (h <= 9 || h >= 171) continue; const s = spin(c, 180 - h), L = scan(small(s), light, soft); take(L, weigh(L) * m, s, 180 - h); }
+      }
+    }
     if (!win) return null;
     const cut = (list, TH, one) => { // one: chỉ một dòng, cao đúng 32 điểm, cho bộ đọc riêng
     const L = list, P = 12, R = L.map(l => { const z = TH / l.h; return { l, z, w: Math.min(one ? 900 : 1500, Math.ceil((l.len + l.h * (one ? 1.8 : 2.6)) * z)), h: one ? 32 : Math.ceil(l.h * 1.7 * z) }; });

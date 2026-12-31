@@ -70,7 +70,12 @@ const ocrQ = [Promise.resolve(), Promise.resolve()]; let ocrRun = (c, m, rot, w,
 const hasSN = t => Serial.fromText(t).some(x => x.s === 90), sees = o => o.conf >= CONF || hasSN(o.text) || Serial.goods(o.text).length > 0;
 // Tem lộn ngược hoặc nằm ngang: thử đủ bốn chiều, sai chiều thì độ tin cậy thấp hẳn
 const TURNS = [0, 180, 90, 270], CONF = 45;
-function spin(c, d) { const o = document.createElement('canvas'); o.width = d % 180 ? c.height : c.width; o.height = d % 180 ? c.width : c.height; const g = o.getContext('2d', { willReadFrequently: true }); g.translate(o.width / 2, o.height / 2); g.rotate(d * Math.PI / 180); g.drawImage(c, -c.width / 2, -c.height / 2); return o; }
+function spin(c, d) { // xoay theo góc bất kỳ
+  const o = document.createElement('canvas'), a = d * Math.PI / 180, C = Math.abs(Math.cos(a)), S = Math.abs(Math.sin(a)); o.width = Math.round(c.width * C + c.height * S); o.height = Math.round(c.width * S + c.height * C);
+  const g = o.getContext('2d', { willReadFrequently: true }); if (d % 90) { g.fillStyle = '#808080'; g.fillRect(0, 0, o.width, o.height); } g.translate(o.width / 2, o.height / 2); g.rotate(a); g.drawImage(c, -c.width / 2, -c.height / 2); return o;
+}
+// Ảnh để lưu chỉ xoay theo góc vuông gần nhất, không để lại góc trống
+const upright = (c, d) => { const q = Math.round(d / 90) * 90 % 360; return q ? spin(c, q) : c; };
 // Bộ đọc số riêng (so.js): đọc từng dòng đã cắt. flip: xuôi hay ngược ở lần đọc được gần nhất, máy sau thường cùng chiều nên thử trước
 let flip = 0, turnN = 0;
 const alnum = l => l.filter(x => /[0-9A-Za-z\-\/.]/.test(x.c)), least = L => L.reduce((m, x) => Math.min(m, x.p), 1);
@@ -288,9 +293,9 @@ async function autoStep() {
   if (v && skipping([v])) return;
   if (v) {
     L.votes = L.vote === v ? L.votes + 1 : 1; L.vote = v;
-    if (S.recs.some(r => r.serial === v) || (!g && twin(v, false))) { if (g || L.votes >= 2) await accept(v, g ? 'Mã sản phẩm' : 'Đọc chữ', !g, spin(c, rot)); if (q === Q && (g || L.votes >= 2 || L !== q.L)) q.done = th; return; }
+    if (S.recs.some(r => r.serial === v) || (!g && twin(v, false))) { if (g || L.votes >= 2) await accept(v, g ? 'Mã sản phẩm' : 'Đọc chữ', !g, upright(c, rot)); if (q === Q && (g || L.votes >= 2 || L !== q.L)) q.done = th; return; }
     if (sure < .7 && L.votes < 4) return hint('Số hơi mờ. Giữ yên, hoặc lùi ra một chút cho rõ'); if (sure < .9 && L.votes < 2) return hint('Thấy số, giữ yên máy'); // còn chữ chưa chắc thì nhiều khung hình đọc như nhau mới lấy
-    if (g) { hint('Đã lấy số'); await accept(v, 'Mã sản phẩm', false, spin(c, rot)); if (q === Q) q.done = th; return; } // 13 số, đúng số kiểm tra: lấy ngay
+    if (g) { hint('Đã lấy số'); await accept(v, 'Mã sản phẩm', false, upright(c, rot)); if (q === Q) q.done = th; return; } // 13 số, đúng số kiểm tra: lấy ngay
     if (n && L.votes < 2) return hint('Thấy số, giữ yên máy'); // số không có nhãn S/N: hai lần đọc như nhau mới lấy
     if (near(v) && L.votes < 4) return hint('Gần giống máy vừa lưu, đang đọc lại cho chắc'); return shoot(c, th, v, rot, sure);
   }
@@ -320,7 +325,7 @@ async function readQueue() {
   for (let r; r = S.recs.find(x => x.wait);) {
     let K = [], c = null, strong = false, alt = '', bare = false; try { c = await toCanvas(r.photo); const o = await readText(c, r.rot); K = Serial.rank(o.text); strong = o.sure >= .95; if (o.so && K[0] && K[0].s === 90 && !strong) { const D = findD(c), z = D && Serial.rank((await readTess(D, 1)).text)[0]; if (z && z.v === K[0].v) strong = true; else if (z && z.s === 90) alt = z.v; } // chưa chắc thì hỏi thêm bộ đọc thứ hai
       if (!K.length && !r.guess && !Serial.looksLabel(o.text)) bare = !await hasText(c);
-      if (o.rot) c = spin(c, o.rot); } catch (e) { console.warn(e); }
+      if (o.rot) c = upright(c, o.rot); } catch (e) { console.warn(e); }
     if (!S.recs.includes(r)) continue; // đã sửa hoặc xóa trong lúc đọc
     if (bare) { // chụp nhầm chỗ không có số: bỏ, vẫn hoàn tác được vài giây
       r.wait = false; const mine = Q && Q.rec === r; if (await drop(r)) { $('undoT').textContent = 'Ảnh không có số, đã bỏ'; if (mine && stream) { Q.n = Math.max(0, Q.n - 1); Q.last = ''; lastShot(); camUnit(); hint('Ảnh vừa rồi không có số. Đưa số vào khung'); } } continue;
@@ -378,7 +383,7 @@ async function read(c, picked) {
   const me = ++job, live = () => me === job && F; let text = '';
   if (picked) { $('fState').textContent = 'Đã lấy số.'; return; }
   $('fState').textContent = 'Đang đọc số…'; let bad = false;
-  try { const o = await readText(c); text = o.text; if (o.rot && live()) { const u = spin(c, o.rot); F.photo = canvas(u, 0, 0, u.width, u.height, Math.min(1100, u.width)).toDataURL('image/jpeg', .72); $('fPic').src = F.photo; draft(); } } catch (e) { console.warn(e); bad = true; }
+  try { const o = await readText(c); text = o.text; if (o.rot && live()) { const u = upright(c, o.rot); F.photo = canvas(u, 0, 0, u.width, u.height, Math.min(1100, u.width)).toDataURL('image/jpeg', .72); $('fPic').src = F.photo; draft(); } } catch (e) { console.warn(e); bad = true; }
   if (!live()) return;
   const R = Serial.rank(text); show(R); F.text = text;
   $('fState').textContent = R.length ? 'Đã lấy số. So lại với ảnh, dễ nhầm 0 với O, 1 với I, 8 với B.' : bad ? 'Không đọc được chữ trên máy này. Hãy gõ số seri theo ảnh.' : 'Không thấy số seri. Hãy chụp gần hơn hoặc gõ tay theo ảnh.';
