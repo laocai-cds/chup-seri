@@ -747,6 +747,8 @@ $('fX').onclick = leave; $('fSave').onclick = () => save(false); $('fNext').oncl
 $('fDel').onclick = async () => { const r = F.rec; if (!r || !await ask(`Xóa máy ${r.serial || 'chưa có seri'}?`, 'Xóa')) return; if (await drop(r)) closeForm(); };
 ['iType', 'iModel', 'iUser', 'iNote'].forEach(k => { $(k).oninput = draft; $(k).onchange = draft; }); $('iSerial').oninput = () => { F.touched = true; F.via = 'Nhập tay'; check(); }; $('pX').onclick = () => { $('pick').hidden = true; };
 $('qPick').oninput = drawPick; $('qMay').oninput = () => { shown = 100; render(); }; $('qDv').oninput = render;
+// Làm mới: tải bản mới nếu có rồi mở lại trang. Máy đã chụp nằm trong bộ nhớ nên không mất
+$('bRef').onclick = async () => { if ($('bRef').disabled) return; $('bRef').disabled = true; $('bRef').classList.add('spin'); toast('Đang làm mới…'); try { if (window.newVer && await window.newVer()) return; } catch (e) { console.warn(e); } location.reload(); };
 $('bExcel').onclick = () => { $('toast').classList.remove('on'); info(); $('exp').hidden = false; }; $('expX').onclick = () => { $('exp').hidden = true; }; $('expSend').onclick = () => exportXlsx(true); $('expSave').onclick = () => exportXlsx(false); $('expGs').hidden = !GS_URL; $('expGs').onclick = openGs; $('gsGo').onclick = sendGs; $('gsX').onclick = () => { $('gs').hidden = true; }; $('gsS').onclick = openGs; $('gsAuto').onchange = async () => { if (!GS.ma) return; await kv('gsAuto', GS.auto = $('gsAuto').checked); gsState(); gsKick(1000); }; addEventListener('online', gsWake); document.addEventListener('visibilitychange', () => { if (!document.hidden) { gsWake(); gsProbe(); } }); $('expWho').onchange = () => gsKick();
 TYPES.forEach(t => { $('iType').append(new Option(t, t)); });
 (async () => {

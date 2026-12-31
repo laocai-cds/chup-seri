@@ -7,7 +7,13 @@ if ('serviceWorker' in navigator) {
     const show = () => { if (!reg.waiting || !navigator.serviceWorker.controller) return; $('upd').hidden = false; $('updT').textContent = 'Có bản mới'; $('updN').textContent = 'Đã tải xong. Các máy đã chụp vẫn giữ nguyên.'; $('updB').hidden = false; $('updB').textContent = 'Cập nhật'; $('updB').onclick = () => { asked = true; reg.waiting.postMessage('cap-nhat'); };
       const auto_ = () => { if (!reg.waiting || asked) return; if (idle() && !stream && !S.recs.some(r => r.wait) && Date.now() - touched > 4000) $('updB').onclick(); else setTimeout(auto_, 3000); }; auto_(); }; // không ai đang chụp hay nhập thì tự cập nhật
     show(); reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', show); });
-    let at = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - at > 3600e3) { at = Date.now(); reg.update().catch(() => { }); } });
+    // Nút Làm mới: chờ bản mới tải xong rồi chuyển sang, trả về false nếu đang là bản mới nhất
+    window.newVer = async () => {
+      if (!navigator.onLine) return false; const cho = ms => new Promise(z => setTimeout(z, ms)); await Promise.race([reg.update().catch(() => { }), cho(8000)]);
+      for (let i = 0; i < 100 && reg.installing; i++) await cho(200); if (!reg.waiting) return false; asked = true; reg.waiting.postMessage('cap-nhat'); await cho(4000); return false;
+    };
+    let at = Date.now(); const look = ms => { if (!document.hidden && navigator.onLine && Date.now() - at > ms) { at = Date.now(); reg.update().catch(() => { }); } }; // mở lại sau 1 phút, có mạng lại, hoặc đang mở mỗi 10 phút thì xem có bản mới
+    document.addEventListener('visibilitychange', () => look(60e3)); addEventListener('online', () => look(60e3)); setInterval(() => look(600e3), 60e3);
   }).catch(e => console.warn(e));
 }
 /* Dải Cài ứng dụng ngay trên màn hình chính. Bấm là cài nếu trình duyệt cho phép, nếu không thì chỉ từng bước. Bấm dấu × thì dải ẩn, còn nút nhỏ ở cuối trang */

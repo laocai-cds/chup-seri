@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.10.3 (31/12/2026)
+
+- Thêm nút Làm mới cạnh Xuất Excel: tải bản mới nếu có rồi mở lại trang, máy đã chụp vẫn giữ nguyên.
+- Bản web tự xem có bản mới mỗi khi mở lại, có mạng lại, hoặc sau mỗi 10 phút đang mở.
+
 ## 1.10.2 (31/12/2026)
 
 - Mỗi lần mở, ứng dụng tự đối chiếu với Google Trang tính: bảng bị xóa trống thì tự gửi lại, bảng thiếu máy thì báo.
