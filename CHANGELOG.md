@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.20.0 (31/12/2026)
+
+- Ảnh số seri tự lên bảng Google, nằm trong cột Ảnh số seri ở đúng dòng của máy. Máy đã chụp từ trước cũng được gửi bù ảnh. Đổi ảnh, xóa hoặc hoàn tác trên điện thoại thì bảng đổi theo.
+- Thêm loại thiết bị Switch.
+- Bản APK có mục Hướng dẫn như bản web.
+
 ## 1.19.1 (31/12/2026, bản web)
 
 - Chụp tem Thánh Gióng nhanh hơn: số đã đọc rõ thì không chạy thêm bộ đọc dự phòng, số đúng đầu số và đúng khuôn thì hai khung hình khớp là chụp.

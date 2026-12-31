@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id), A = window.Android;
-const TYPES = ['Máy tính để bàn', 'Laptop', 'Máy in', 'Máy scan', 'Khác'];
-const TICON = ['pc', 'lap', 'print', 'scanner', 'other'];
+const TYPES = ['Máy tính để bàn', 'Laptop', 'Máy in', 'Máy scan', 'Switch', 'Khác'];
+const TICON = ['pc', 'lap', 'print', 'scanner', 'switch', 'other'];
 // Loại đã bỏ (Màn hình): máy chụp trước đây chuyển sang Khác, giữ tên loại cũ trong Ghi chú để không mất thông tin
 const boLoai = r => { if (r.type && !TYPES.includes(r.type)) { r.note = [r.type, r.note].filter(Boolean).join('. '); r.type = 'Khác'; return true; } return false; };
 const S = { units: [], recs: [], unit: '', type: TYPES[0], custom: false, view: 'vChup', dv: 'all', who: '' };
@@ -46,7 +46,7 @@ const keep = f => new Promise((ok, no) => {
     pic.get(ph.slice(1)).onsuccess = e => { const v = e.target.result; if (v) pic.put(v, r.id); rec.put(Object.assign({}, r, { photo: v ? own : '' })); done.push([r, v || '']); }; // ảnh lấy từ dòng vừa gộp
   });
   D.forEach(id => { rec.delete(id); pic.delete(id); });
-  t.oncomplete = () => { done.forEach(([r, v]) => { r.photo = v && '#' + r.id; if (v) hold(r.id, v); }); D.forEach(id => pics.delete(id)); ok(); gsKept(P, D); }; t.onerror = t.onabort = () => no(t.error);
+  t.oncomplete = () => { done.forEach(([r, v]) => { r.photo = v && '#' + r.id; if (v) hold(r.id, v); }); D.forEach(id => pics.delete(id)); ok(); gsKept(P, D, done.map(([r]) => r.id)); }; t.onerror = t.onabort = () => no(t.error);
 });
 const kv = (k, v) => v === undefined ? tx('kv', 'readonly', s => s.get(k)) : tx('kv', 'readwrite', s => s.put(v, k));
 
@@ -764,22 +764,26 @@ async function exportXlsx(share) {
   } catch (e) { console.warn(e); toast('Không xuất được: ' + e.message); info(); }
   bs.forEach(b => b.disabled = false);
 }
-/* ---------- Lưu lên Google Trang tính: chỉ khi người dùng đã nhập mã gửi, không kèm ảnh ---------- */
+/* ---------- Lưu lên Google Trang tính: chỉ khi người dùng đã nhập mã gửi. Dòng của máy đi trước, ảnh số seri đi sau ---------- */
 const GS_URL = 'https://script.google.com/macros/s/AKfycbytcd0V1Fhdm_G696qO1deToAM2uhcPlbkNmqBRQHoIRzQ0EeBcvYuygCE2z8iEXb9w/exec', GS_XEM = 'https://docs.google.com/spreadsheets/d/1tByKz9Fe6J1nh9-wtCK6pJnSDVJDPHetO0cNglB1SvA/edit', GS_LOI = { 'sai-ma': 'Mã gửi không đúng. Nhập lại mã.', 'chua-dat-ma': 'Bảng chưa đặt mã gửi. Người quản lý vào Google Trang tính, chọn Chụp Seri, Đặt mã gửi.', 'tam-khoa': 'Nhập sai mã quá nhiều lần. Thử lại sau 10 phút.', 'ban': 'Có người khác đang gửi. Thử lại sau ít phút.' };
 const gsRow = r => ({ id: r.id, donVi: cap(short(r.unit)), loai: r.type, model: r.model || '', seri: r.serial, nguoiDung: r.user || '', ghiChu: r.note || '', cachDoc: r.via + (r.check ? ', cần xem lại' : ''), luc: r.at, nguoiChup: r.who || S.who || '' });
-const GS = { all: [], todo: [], sent: {}, del: [], ma: '', auto: true, busy: false, ready: false, wait: 0, t: 0, st: '', at: 0, thieu: 0 };
-const gsList = () => { GS.all = S.recs.filter(r => r.serial && !r.wait && r.unit).sort((a, b) => a.at - b.at).map(gsRow); GS.todo = GS.all.filter(m => GS.sent[m.id] !== JSON.stringify(m)); };
-async function gsBoot() { if (!GS_URL) return; GS.sent = await kv('gsSent') || {}; GS.del = await kv('gsDel') || []; GS.ma = await kv('gsMa') || ''; GS.auto = await kv('gsAuto') !== false; GS.ready = true; render(); if (S.who && S.recs.some(r => !r.who)) setWho(S.who); gsKick(3000); setTimeout(gsProbe, 1500); }
+// anh: mã các máy đã gửi ảnh; pic: máy đã lên bảng mà ảnh chưa gửi; doi: ảnh vừa đổi trong lúc đang gửi; nhan: bảng có nhận ảnh không (chưa hỏi thì để trống); loai: các loại máy bảng nhận; cho: số máy thuộc loại bảng chưa nhận
+const GS_CU = ['Máy tính để bàn', 'Laptop', 'Máy in', 'Máy scan', 'Khác']; // bảng dùng mã cũ chỉ nhận các loại này
+const GS = { all: [], todo: [], sent: {}, del: [], anh: {}, pic: [], doi: new Set(), hu: {}, loiAnh: '', nhan: null, loai: null, cho: 0, ma: '', auto: true, busy: false, ready: false, wait: 0, t: 0, st: '', at: 0, thieu: 0 };
+const gsList = () => { const du = S.recs.filter(r => r.serial && !r.wait && r.unit), nhan = GS.loai || GS_CU; GS.all = du.filter(r => nhan.includes(r.type)).sort((a, b) => a.at - b.at).map(gsRow); GS.cho = du.length - GS.all.length; GS.todo = GS.all.filter(m => GS.sent[m.id] !== JSON.stringify(m)); const co = new Set(GS.all.filter(m => GS.sent[m.id]).map(m => m.id)); GS.pic = S.recs.filter(r => r.photo && co.has(r.id) && !GS.anh[r.id]).map(r => r.id); };
+const gsCon = () => GS.nhan ? GS.pic.length : 0; // số ảnh còn phải gửi
+const gsBiet = q => { GS.nhan = !!q.nhanAnh; GS.loai = Array.isArray(q.loai) ? q.loai : null; };
+async function gsBoot() { if (!GS_URL) return; GS.sent = await kv('gsSent') || {}; GS.del = await kv('gsDel') || []; GS.anh = await kv('gsAnh') || {}; GS.ma = await kv('gsMa') || ''; GS.auto = await kv('gsAuto') !== false; GS.ready = true; render(); if (S.who && S.recs.some(r => !r.who)) setWho(S.who); gsKick(3000); setTimeout(gsProbe, 1500); }
 // Dòng trạng thái cạnh chữ Vừa chụp
 function gsState(t) {
   if (t !== undefined) GS.st = t; if (!GS.ready) return; gsList(); const n = GS.todo.length, b = $('gsS'); $('gsBar').hidden = !!(GS.ma && S.who) || !S.recs.length; $('gsBarT').textContent = GS.ma ? 'Chưa có tên người chụp' : 'Chưa lưu lên Google'; $('gsBarN').textContent = GS.ma ? 'Bấm để nhập tên, tự ghi vào từng máy' : 'Bấm để nhập tên và mã gửi, chỉ một lần'; b.hidden = !GS.ma && !$('gsBar').hidden; b.className = 'link gss' + (GS.st && !GS.busy ? ' bad' : '');
   document.querySelectorAll('.gsopen').forEach(x => { x.href = GS_XEM; x.hidden = !GS.ma; }); // xem được hay không là do quyền chia sẻ của bảng
-  b.textContent = !GS.ma ? 'Bật tự lưu Google' : GS.busy ? 'Đang lưu lên Google…' : GS.st ? GS.st + (n ? `, còn ${n} máy` : '') : n ? (GS.auto ? `Chờ lưu ${n} máy` : `${n} máy chưa gửi`) : GS.thieu ? `Bảng thiếu ${GS.thieu} máy, gửi lại` : GS.all.length ? `Đã lưu ${GS.all.length} máy lên Google` : 'Tự lưu Google: bật';
+  b.textContent = !GS.ma ? 'Bật tự lưu Google' : GS.busy ? 'Đang lưu lên Google…' : GS.st ? GS.st + (n ? `, còn ${n} máy` : '') : n ? (GS.auto ? `Chờ lưu ${n} máy` : `${n} máy chưa gửi`) : GS.thieu ? `Bảng thiếu ${GS.thieu} máy, gửi lại` : GS.all.length ? `Đã lưu ${GS.all.length} máy` + (GS.cho ? `, ${GS.cho} máy chưa gửi` : gsCon() ? `, còn ${gsCon()} ảnh` : ' lên Google') : GS.cho ? `${GS.cho} máy chưa gửi` : 'Tự lưu Google: bật';
 }
 // Mỗi lần ghi hoặc xóa máy đều qua đây. Chỉ đặt một hẹn giờ để nhiều ảnh chụp sát nhau đi chung một lượt
-function gsKick(ms) { if (!GS.ready || !GS.ma) return; gsState(); if (!GS.auto || GS.t) return; GS.t = setTimeout(async () => { GS.t = 0; if (GS.busy) return gsKick(); gsList(); if (GS.todo.length || GS.del.length) await gsAuto(); }, ms || 5000); }
-function gsKept(P, D) {
-  if (!GS.ready || !GS.ma) return; let k = 0; const put = new Set(P.map(r => r.id));
+function gsKick(ms) { if (!GS.ready || !GS.ma) return; gsState(); if (!GS.auto || GS.t) return; GS.t = setTimeout(async () => { GS.t = 0; if (GS.busy) return gsKick(); gsList(); if (GS.todo.length || GS.del.length || gsCon()) await gsAuto(); }, ms || 5000); }
+function gsKept(P, D, A) {
+  if (!GS.ready || !GS.ma) return; let k = 0; A.forEach(x => GS.doi.add(x)); if ([...A, ...D].filter(x => GS.anh[x] && delete GS.anh[x]).length) kv('gsAnh', GS.anh).catch(() => { }); const put = new Set(P.map(r => r.id)); // ảnh đã đổi thì gửi lại
   if (GS.del.some(x => put.has(x))) { GS.del = GS.del.filter(x => !put.has(x)); put.forEach(x => delete GS.sent[x]); k = 1; } // hoàn tác: gửi lại dòng vừa xóa
   D.forEach(x => { if (!GS.del.includes(x)) { GS.del.push(x); k = 1; } }); if (k) kv('gsDel', GS.del).catch(() => { }); gsKick();
 }
@@ -794,28 +798,41 @@ async function gsPush(ma, L, tell) {
   do {
     const part = L.slice(R.k, R.k + 200); if (tell) tell(Math.min(L.length, R.k + 200)); const q = await gsPost({ ma, may: part, xoa: del });
     if (!q.ok) { const e = new Error(GS_LOI[q.loi] || 'Bảng báo lỗi' + (q.chiTiet ? ': ' + q.chiTiet : '.')); e.loi = q.loi; e.R = R; throw e; }
-    R.them += q.them; R.sua += q.sua; R.bo += q.bo; part.forEach(m => GS.sent[m.id] = JSON.stringify(m));
+    R.them += q.them; R.sua += q.sua; R.bo += q.bo; part.forEach(m => GS.sent[m.id] = JSON.stringify(m)); gsBiet(q); if ((q.moi || []).filter(x => GS.anh[x] && delete GS.anh[x]).length) await kv('gsAnh', GS.anh); // dòng mới trên bảng chưa có ảnh
     if (del.length && q.xoa !== undefined) { const x = new Set(del); GS.del = GS.del.filter(y => !x.has(y)); del.forEach(y => delete GS.sent[y]); await kv('gsDel', GS.del); } del = GS.del.slice(0, q.xoa === undefined ? 0 : 200);
     await kv('gsSent', GS.sent); R.k += part.length; R.q = q;
   } while (R.k < L.length || del.length);
   if (R.q) await gsCheck(R.q); return R;
 }
+// Ảnh thu nhỏ cho vừa ô của bảng: rộng tối đa 640 điểm, khoảng 10 đến 40 KB
+async function anhNho(v) { const i = new Image(); i.src = v; await i.decode(); const w = i.naturalWidth, h = i.naturalHeight, c = canvas(i, 0, 0, w, h, Math.max(1, Math.round(w * Math.min(1, 640 / w, 480 / h)))); return { du: c.toDataURL('image/jpeg', .75).split(',')[1], r: c.width, c: c.height }; }
+// Gửi mỗi lượt 6 ảnh. Dòng đã bị xóa trên bảng, ảnh hỏng, hoặc Google từ chối đến lần thứ ba thì bỏ qua, không gửi lại mãi. Bảng dùng mã cũ chưa nhận ảnh thì thôi, số liệu vẫn lưu như thường
+async function gsAnh(ma, tell) {
+  let n = 0; for (gsList(); gsCon(); gsList()) {
+    const part = GS.pic.slice(0, 6), anh = []; if (tell) tell(n, n + GS.pic.length); GS.doi.clear();
+    for (const id of part) try { const r = S.recs.find(x => x.id === id), v = await photoOf(r.photo); if (v) anh.push(Object.assign({ id }, await anhNho(v))); } catch (e) { console.warn(e); }
+    if (anh.length) { const q = await gsPost({ ma, may: [], anh }); if (!q.ok && q.loi !== 'loi') { const e = new Error(GS_LOI[q.loi] || 'Bảng chưa nhận được ảnh.'); e.loi = q.loi; e.anh = 1; throw e; } if (q.ok && !q.nhanAnh) { GS.nhan = false; break; }
+      GS.loiAnh = q.anh ? '' : q.chiTiet || (q.ok ? '' : 'lỗi không rõ'); if (GS.loiAnh && part.some(x => (GS.hu[x] = (GS.hu[x] || 0) + 1) < 3)) { const e = new Error('Bảng chưa đặt được ảnh: ' + GS.loiAnh); e.anh = 1; throw e; } }
+    part.forEach(x => { if (!GS.doi.has(x)) GS.anh[x] = 1; }); await kv('gsAnh', GS.anh); n += part.length;
+  } return n;
+}
 // Hỏi bảng đang có bao nhiêu dòng. Bảng trống mà điện thoại có máy đã gửi thì gửi lại hết; bảng chỉ thiếu một phần thì báo, không tự ghi đè chỗ đã sửa tay
-async function gsCheck(q) { GS.at = Date.now(); GS.thieu = 0; if (typeof q.tong !== 'number') return; gsList(); const had = GS.all.length - GS.todo.length; if (q.tong === 0 && had) { GS.sent = {}; await kv('gsSent', GS.sent); GS.st = ''; } else GS.thieu = Math.max(0, had - q.tong); }
+async function gsCheck(q) { GS.at = Date.now(); GS.thieu = 0; if (typeof q.tong !== 'number') return; gsList(); const had = GS.all.length - GS.todo.length; if (q.tong === 0 && had) { GS.sent = {}; GS.anh = {}; await kv('gsSent', GS.sent); await kv('gsAnh', GS.anh); GS.st = ''; } else GS.thieu = Math.max(0, had - q.tong); }
 async function gsProbe() {
   if (!GS.ready || !GS.ma || !GS.auto || GS.busy || navigator.onLine === false || Date.now() - GS.at < 20000) return; GS.busy = true; GS.at = Date.now();
-  try { const q = await gsPost({ ma: GS.ma, may: [] }); if (q.ok) await gsCheck(q); else if (q.loi === 'sai-ma') GS.st = 'Mã gửi không đúng'; } catch (e) { console.warn(e); }
-  GS.busy = false; gsState(); if (GS.todo.length && !GS.st) { clearTimeout(GS.t); GS.t = 0; gsKick(300); }
+  try { const q = await gsPost({ ma: GS.ma, may: [] }); if (q.ok) { gsBiet(q); await gsCheck(q); } else if (q.loi === 'sai-ma') GS.st = 'Mã gửi không đúng'; } catch (e) { console.warn(e); }
+  GS.busy = false; gsState(); if ((GS.todo.length || gsCon()) && !GS.st) { clearTimeout(GS.t); GS.t = 0; gsKick(300); }
 }
 async function gsAuto() {
   GS.busy = true; gsState(''); let st = '', again = 0;
-  try { await gsPush(GS.ma, GS.todo); GS.wait = 0; } catch (e) { console.warn(e); const stop = ['sai-ma', 'chua-dat-ma'].includes(e.loi); st = e.loi === 'sai-ma' ? 'Mã gửi không đúng' : e.loi === 'chua-dat-ma' ? 'Bảng chưa đặt mã gửi' : e.net ? 'Chờ mạng' : 'Chưa lưu được lên Google'; if (!stop) again = GS.wait = Math.min(300000, (GS.wait || 15000) * 2); }
-  GS.busy = false; gsState(st); if (again) gsKick(again); else if (!st && GS.todo.length) gsKick();
+  try { if (GS.todo.length || GS.del.length) await gsPush(GS.ma, GS.todo); gsState(); await gsAnh(GS.ma); GS.wait = 0; } catch (e) { console.warn(e); const stop = ['sai-ma', 'chua-dat-ma'].includes(e.loi); st = e.loi === 'sai-ma' ? 'Mã gửi không đúng' : e.loi === 'chua-dat-ma' ? 'Bảng chưa đặt mã gửi' : e.net ? 'Chờ mạng' : e.anh ? '' : 'Chưa lưu được lên Google'; // ảnh chưa gửi được thì số liệu vẫn đã lưu, lát nữa thử lại
+    if (!stop) again = GS.wait = Math.min(300000, (GS.wait || 15000) * 2); }
+  GS.busy = false; gsState(st); if (again) gsKick(again); else if (!st && (GS.todo.length || gsCon())) gsKick();
 }
 const gsWake = () => { if (GS.st === 'Chờ mạng' && !GS.busy) { clearTimeout(GS.t); GS.t = 0; GS.wait = 0; gsKick(1500); } };
 function gsPlan() {
-  gsList(); const no = S.recs.length - GS.all.length, n = GS.todo.length; $('gsGo').textContent = !GS.all.length ? 'Lưu mã' : n ? `Gửi ${n} máy` : 'Gửi lại toàn bộ';
-  $('gsInfo').textContent = (!GS.all.length ? 'Chưa có máy nào có số seri. Lưu mã trước, chụp xong sẽ tự gửi.' : n === GS.all.length ? `${n} máy chưa gửi.` : n ? `${n} máy mới hoặc vừa sửa. ${GS.all.length - n} máy đã gửi trước đó.` : `Cả ${GS.all.length} máy đã gửi.` + (GS.thieu ? ` Bảng đang thiếu ${GS.thieu} máy, bấm Gửi lại toàn bộ để bù.` : '')) + (no ? ` Bỏ qua ${no} ảnh chưa có số seri.` : '');
+  gsList(); const no = S.recs.length - GS.all.length - GS.cho, n = GS.todo.length; $('gsGo').textContent = !GS.all.length ? 'Lưu mã' : n ? `Gửi ${n} máy` : 'Gửi lại toàn bộ';
+  $('gsInfo').textContent = (!GS.all.length ? (GS.cho ? '' : 'Chưa có máy nào có số seri. Lưu mã trước, chụp xong sẽ tự gửi.') : n === GS.all.length ? `${n} máy chưa gửi.` : n ? `${n} máy mới hoặc vừa sửa. ${GS.all.length - n} máy đã gửi trước đó.` : `Cả ${GS.all.length} máy đã gửi.` + (GS.thieu ? ` Bảng đang thiếu ${GS.thieu} máy, bấm Gửi lại toàn bộ để bù.` : '')) + (no ? ` Bỏ qua ${no} ảnh chưa có số seri.` : '') + (GS.cho && GS.nhan !== null ? ` ${GS.cho} máy loại Switch chưa gửi được: người quản lý cần cập nhật mã của bảng.` : '') + (!GS.pic.length || GS.nhan === null ? '' : GS.nhan ? ` Còn ${GS.pic.length} ảnh đang chờ gửi.` + (GS.loiAnh ? ` Google báo: ${GS.loiAnh}` : '') : ' Bảng chưa nhận ảnh: người quản lý cần cập nhật mã của bảng.');
 }
 // Tên người chụp ghi vào từng máy lúc chụp. Đổi tên: máy chưa có tên nhận tên mới; máy đã mang tên cũ thì hỏi
 const nameOf = v => v.trim().replace(/\s+/g, ' ').slice(0, 80);
@@ -829,11 +846,11 @@ function openGs() { $('gsWho').value = S.who; gsProbe().then(() => { if (!$('gs'
 async function sendGs() {
   const ma = $('gsMa').value.trim(); if (GS.busy) { $('gsInfo').textContent = 'Đang tự lưu, đợi vài giây.'; return; } if (!ma) { $('gsInfo').textContent = 'Nhập mã gửi trước.'; $('gsMa').focus(); return; }
   if (!nameOf($('gsWho').value)) { $('gsInfo').textContent = 'Nhập tên người chụp trước.'; $('gsWho').focus(); return; } GS.busy = true; await setWho($('gsWho').value);
-  gsList(); const L = GS.todo.length ? GS.todo : GS.all; ['gsGo', 'gsX', 'gsMa', 'gsAuto'].forEach(x => $(x).disabled = true); let R = null, err = '';
-  try { $('gsInfo').textContent = 'Đang gửi…'; R = await gsPush(ma, L, n => { if (L.length) $('gsInfo').textContent = `Đang gửi ${n}/${L.length} máy…`; }); GS.ma = ma; await kv('gsMa', ma); await kv('gsAuto', GS.auto = $('gsAuto').checked); GS.wait = 0; GS.st = ''; } catch (e) { console.warn(e); err = e.message; R = e.R; }
+  gsList(); const L = GS.todo.length ? GS.todo : GS.all; if (!GS.todo.length) GS.anh = {}; ['gsGo', 'gsX', 'gsMa', 'gsAuto'].forEach(x => $(x).disabled = true); let R = null, err = '';
+  try { $('gsInfo').textContent = 'Đang gửi…'; R = await gsPush(ma, L, n => { if (L.length) $('gsInfo').textContent = `Đang gửi ${n}/${L.length} máy…`; }); gsList(); if (GS.todo.length) { const x = await gsPush(ma, GS.todo); R.them += x.them; R.sua += x.sua; R.bo += x.bo; } GS.ma = ma; await kv('gsMa', ma); await kv('gsAuto', GS.auto = $('gsAuto').checked); GS.wait = 0; GS.st = ''; await gsAnh(ma, (n, m) => { $('gsInfo').textContent = `Đang gửi ảnh ${n + 1}/${m}…`; }).then(n => { R.anh = n; }, e => { console.warn(e); R.lai = 1; }); } catch (e) { console.warn(e); err = e.message; R = e.R; }
   GS.busy = false; ['gsGo', 'gsX', 'gsMa', 'gsAuto'].forEach(x => $(x).disabled = false); gsPlan(); gsState();
   const tail = GS.auto ? ' Từ giờ chụp xong sẽ tự lưu.' : '';
-  $('gsInfo').textContent = err ? (R && R.k ? `Đã gửi ${R.k}/${L.length} máy. ` : '') + err : (L.length ? `Đã gửi xong: thêm ${R.them} máy, cập nhật ${R.sua} máy.` + (R.bo ? ` ${R.bo} máy không ghi được vì thiếu thông tin.` : '') : 'Đã lưu mã.') + tail;
+  $('gsInfo').textContent = err ? (R && R.k ? `Đã gửi ${R.k}/${L.length} máy. ` : '') + err : (L.length ? `Đã gửi xong: thêm ${R.them} máy, cập nhật ${R.sua} máy.` + (R.bo ? ` ${R.bo} máy không ghi được vì thiếu thông tin.` : '') + (R.anh ? ` Đã gửi ${R.anh} ảnh.` : '') + (R.lai ? ' Ảnh chưa gửi hết, sẽ tự gửi tiếp.' : '') : 'Đã lưu mã.') + tail; if (R && R.lai) gsKick(15000);
 }
 async function openFiles() {
   const L = await FILES(), box = $('flList'); box.textContent = ''; $('exp').hidden = true; $('files').hidden = false;
@@ -917,7 +934,8 @@ $('hdLink').onclick = async () => { const url = 'https://laocai-cds.github.io/ch
   const ve = () => { const i = o(); $('bSo').textContent = `${i + 1}/${n}`; $('bTr').disabled = !i; $('bSau').disabled = i === n - 1; }, toi = d => B.scrollTo({ left: (o() + d) * rong(), behavior: 'smooth' });
   B.onscroll = ve; $('bTr').onclick = () => toi(-1); $('bSau').onclick = () => toi(1); $('bTr').disabled = true;
   // Gửi ảnh tổng qua bảng chia sẻ của máy (Zalo, email); ảnh nạp sẵn để bấm là mở được ngay. Máy không hỗ trợ thì chỉ còn nút Lưu ảnh
-  let tep = null; $('anhGui').hidden = !navigator.canShare; $('anhNut').hidden = !!A;
+  let tep = null; $('anhGui').hidden = !navigator.canShare; if (A) $('anhNut').closest('section').style.display = 'none'; // trong bản APK mở ảnh sẽ thay mất trang ứng dụng
+ 
   const nap = async () => { if (tep || !navigator.canShare || A) return; try { const f = new File([await (await fetch($('anhLuu').href)).blob()], 'Huong-dan-chup-seri.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] })) tep = f; else $('anhGui').hidden = true; } catch (e) { console.warn(e); } };
   document.querySelector('nav [data-v=vHd]').addEventListener('click', nap);
   $('anhGui').onclick = async () => { if (!tep) { await nap(); if (!tep) return $('anhLuu').click(); } try { await navigator.share({ files: [tep], title: 'Hướng dẫn chụp seri thiết bị' }); } catch (e) { if (e.name !== 'AbortError') $('anhLuu').click(); } };

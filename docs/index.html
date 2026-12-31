@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Chụp số seri máy tính, ghi theo đơn vị và xuất Excel"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:site_name" content="Chụp Seri Lào Cai"><meta property="og:title" content="Chụp Seri Lào Cai"><meta property="og:description" content="Đưa camera vào tem, máy tự đọc số seri và xuất Excel theo từng đơn vị."><meta property="og:url" content="https://laocai-cds.github.io/chup-seri/"><meta property="og:image" content="https://laocai-cds.github.io/chup-seri/chia-se.jpg?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#6e1220"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chụp Seri Lào Cai">
+<meta name="description" content="Chụp số seri máy tính, ghi theo đơn vị và xuất Excel"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:site_name" content="Chụp Seri Lào Cai"><meta property="og:title" content="Chụp Seri Lào Cai"><meta property="og:description" content="Đưa camera vào tem, máy tự đọc số seri và xuất Excel theo từng đơn vị."><meta property="og:url" content="https://laocai-cds.github.io/chup-seri/"><meta property="og:image" content="https://laocai-cds.github.io/chup-seri/chia-se.jpg?v=3"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#6e1220"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chụp Seri Lào Cai">
 <title>Chụp Seri Lào Cai</title><link rel="stylesheet" href="app.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></symbol>
@@ -23,6 +23,7 @@
 <symbol id="i-lap" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM2 19h20l-2.5-4h-15z"/></symbol>
 <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M6 17H3V8h18v9h-3M7 13h10v8H7zM17.5 10.5h.01"/></symbol>
 <symbol id="i-scanner" viewBox="0 0 24 24"><path d="M4 12L19 4M3 13h18v6H3zM6 16h7M17.5 16h.01"/></symbol>
+<symbol id="i-switch" viewBox="0 0 24 24"><path d="M3 13.5h18V20H3zM6.8 16.8h.01M10.3 16.8h.01M13.8 16.8h3.4M5.5 5H17M14.7 2.7L17 5l-2.3 2.3M18.5 9.5H7M9.3 7.4L7 9.5l2.3 2.1"/></symbol>
 <symbol id="i-other" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6"/></symbol>
 <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.5h.01"/></symbol>
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
@@ -77,7 +78,7 @@
   <section class="panel hd"><h3>Máy bàn Thánh Gióng</h3><p>Lấy số ngay dưới mã vạch của dòng <b>Serial Number</b>, bắt đầu bằng <b class="mono">A0081</b>.</p><figure><img src="huong-dan/ban.jpg" width="900" height="491" loading="lazy" alt="Tem máy bàn Thánh Gióng, khoanh xanh số bắt đầu bằng A0081"><figcaption>Không lấy Part Number, Code và số Hotline.</figcaption></figure></section>
   <section class="panel hd"><h3>Máy in Brother</h3><p>Lấy số sau chữ <b>SER. NO.</b>, bắt đầu bằng <b class="mono">E81695</b>.</p><figure><img src="huong-dan/in.jpg" width="900" height="414" loading="lazy" alt="Tem máy in Brother, khoanh xanh số bắt đầu bằng E81695"><figcaption>Không lấy dãy số ở dòng dưới cùng.</figcaption></figure></section>
   <section class="panel hd"><h3>Máy scan Brother</h3><p>Lấy số sau chữ <b>SN:</b>, bắt đầu bằng <b class="mono">E81467</b>.</p><figure><img src="huong-dan/scan.jpg" width="900" height="785" loading="lazy" alt="Tem máy scan Brother, khoanh xanh số bắt đầu bằng E81467"><figcaption>Không lấy dãy số ở giữa và dòng Mac Address LAN.</figcaption></figure></section>
-  <section class="panel hd"><h3>Laptop và thiết bị khác</h3><p>Chọn đúng loại thiết bị trước, rồi đưa dòng Serial Number, S/N hoặc SN vào khung. Ba loại máy ở trên được tự ghi đúng loại theo đầu số.</p></section>
+  <section class="panel hd"><h3>Laptop, switch và thiết bị khác</h3><p>Chọn đúng loại thiết bị trước, rồi đưa dòng Serial Number, S/N hoặc SN vào khung. Ba loại máy ở trên được tự ghi đúng loại theo đầu số.</p></section>
   <section class="panel hd"><h3>Khi không chụp được</h3><dl><dt>Số mờ, chưa tự chụp</dt><dd>Giữ yên, lùi ra một chút cho rõ nét, bật đèn nếu tối.</dd><dt>Báo số bị cắt ở mép</dt><dd>Đưa cả dòng số vào khung, hoặc kéo nút vàng ở góc để mở rộng khung.</dd><dt>Báo chưa thấy số đúng điều kiện</dt><dd>Bấm <b>Chọn số</b>, rồi chạm vào số seri trong ảnh.</dd><dt>Báo tem đã chụp</dt><dd>Thiết bị đã có trong danh sách, chuyển sang máy tiếp theo.</dd><dt>Tem rách, không đọc được</dt><dd>Vào <b>Danh sách máy</b>, bấm <b>Nhập tay</b>.</dd></dl></section>
   <button id="hdLink" class="btn wide">Gửi link trang hướng dẫn</button>
   <button id="hdGo" class="btn pri wide">Bắt đầu chụp</button>
@@ -152,7 +153,7 @@
 <section id="gs" class="dim" hidden><div class="card">
   <h2>Lưu lên Google Trang tính</h2><p id="gsInfo" role="status"></p>
   <a class="btn wide gsopen" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-xls"/></svg>Mở xem bảng Google</a>
-  <p class="fname">Bảng nhận đơn vị, loại máy, hãng, số seri, người sử dụng, ghi chú, người chụp và thời gian. Không gửi ảnh.</p>
+  <p class="fname">Bảng nhận đơn vị, loại máy, hãng, số seri, người sử dụng, ghi chú, người chụp, thời gian và ảnh số seri.</p>
   <label class="cap" for="gsWho">Người chụp</label><input id="gsWho" placeholder="Họ và tên" autocomplete="name" autocapitalize="words">
   <label class="cap" for="gsMa">Mã gửi</label><input id="gsMa" type="text" placeholder="Hỏi người quản lý bảng" autocomplete="off" autocapitalize="off" spellcheck="false">
   <label class="chk"><input type="checkbox" id="gsAuto" checked> Tự động lưu sau mỗi lần chụp</label>

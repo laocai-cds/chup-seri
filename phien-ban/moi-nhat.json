@@ -1,8 +1,8 @@
 {
- "versionCode": 46,
- "versionName": "1.17.2",
- "path": "1.17.2/ChupSeri.apk",
- "sha256": "9520a3dc5c88e715f1488a5ed4c37a87db34204abe38f92af40bcc9447b960a5",
- "size": 6686155,
- "notes": "Thêm đơn vị Công an tỉnh và Bộ Chỉ huy Quân sự tỉnh."
+ "versionCode": 54,
+ "versionName": "1.20.0",
+ "path": "1.20.0/ChupSeri.apk",
+ "sha256": "89ac9707708d39977c36214895d209f3242c5a00de452b726ed6bb4fe5844b7e",
+ "size": 8616475,
+ "notes": "Ảnh số seri tự lên bảng Google, thêm loại thiết bị Switch, chụp nhanh hơn, có mục Hướng dẫn."
 }

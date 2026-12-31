@@ -7,12 +7,12 @@ prep=one(r'<h3>Chuẩn bị</h3>(<ol>.*?</ol>)').replace('Cho phép dùng camera
 intro=one(r'<h2>Hướng dẫn chụp seri thiết bị</h2>(<p>.*?</p>)')
 tem=''.join(re.findall(r'<section class="panel hd">(<h3>[^<]*</h3><p>.*?</p><figure><img.*?</figure>)</section>',g,re.S))
 tem=''.join(f'<article>{x}</article>' for x in re.findall(r'<h3>.*?</figure>',tem,re.S));assert tem.count('<article>')>=3 and n>5
-khac=one(r'<h3>Laptop và thiết bị khác</h3>(<p>.*?</p>)');loi=one(r'<h3>Khi không chụp được</h3>(<dl>.*?</dl>)')
+khac=one(r'<h3>Laptop, switch và thiết bị khác</h3>(<p>.*?</p>)');loi=one(r'<h3>Khi không chụp được</h3>(<dl>.*?</dl>)')
 loi=re.sub(r'(<dt>.*?</dd>)',r'<div>\1</div>',loi,flags=re.S)
 U='https://laocai-cds.github.io/chup-seri/'
 open('docs/huong-dan.html','w',encoding='utf-8').write(f'''<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hướng dẫn chụp seri thiết bị</title>
-<meta name="description" content="{n} bước chụp seri bằng hình ảnh, cách chọn đúng số trên tem máy bàn, máy in, máy scan."><meta property="og:type" content="article"><meta property="og:locale" content="vi_VN"><meta property="og:site_name" content="Chụp Seri Lào Cai"><meta property="og:title" content="Hướng dẫn chụp seri thiết bị"><meta property="og:description" content="{n} bước bằng hình ảnh, cách chọn đúng số trên tem."><meta property="og:url" content="{U}huong-dan.html"><meta property="og:image" content="{U}chia-se-huong-dan.jpg?v=1"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#6e1220"><link rel="icon" href="icons/192.png">
+<meta name="description" content="{n} bước chụp seri bằng hình ảnh, cách chọn đúng số trên tem máy bàn, máy in, máy scan."><meta property="og:type" content="article"><meta property="og:locale" content="vi_VN"><meta property="og:site_name" content="Chụp Seri Lào Cai"><meta property="og:title" content="Hướng dẫn chụp seri thiết bị"><meta property="og:description" content="{n} bước bằng hình ảnh, cách chọn đúng số trên tem."><meta property="og:url" content="{U}huong-dan.html"><meta property="og:image" content="{U}chia-se-huong-dan.jpg?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#6e1220"><link rel="icon" href="icons/192.png">
 <style>
 :root{{--red:#9b1c2e;--deep:#6e1220;--gold:#f2b632;--xl:#1e7b45;--ink:#1b1f24;--mut:#5a636d;--line:#dfe3e7;--bg:#f2f3f5}}
 *{{box-sizing:border-box}}html{{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}}body{{margin:0;font:17px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}}
@@ -33,7 +33,7 @@ dl{{margin:0;display:grid;gap:12px}}dt{{font-weight:700}}dd{{margin:2px 0 0}}foo
 <main class="w">
 <section><h2>Chuẩn bị</h2>{prep}</section>
 <section id="buoc"><h2>{n} bước chụp</h2><p class="phu">Chỗ khoanh đỏ là chỗ cần chạm hoặc cần nhìn.</p><ul class="buoc">{steps}</ul></section>
-<section id="tem"><h2>Lấy số nào trên tem</h2><p class="phu">Khung xanh là số cần lấy, khung đỏ là số không lấy. Các số cuối trong ảnh mẫu đã che bằng chữ X.</p><div class="tem">{tem}</div><div class="the"><p><b>Laptop và thiết bị khác</b></p>{khac}</div></section>
+<section id="tem"><h2>Lấy số nào trên tem</h2><p class="phu">Khung xanh là số cần lấy, khung đỏ là số không lấy. Các số cuối trong ảnh mẫu đã che bằng chữ X.</p><div class="tem">{tem}</div><div class="the"><p><b>Laptop, switch và thiết bị khác</b></p>{khac}</div></section>
 <section id="loi"><h2>Khi không chụp được</h2>{loi}</section>
 </main>
 <footer><div class="w"><a class="cta" href="./">Mở Chụp Seri</a><p>Cần hỗ trợ: Mr.Dũng, <a href="tel:0826066007">0826 066 007</a><br>Phòng CĐS-CY VPTU Lào Cai</p></div></footer>
