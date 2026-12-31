@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.10.0 (31/12/2026)
+
+- Chụp xong tự lưu lên Google Trang tính, sau khi đã nhập mã gửi một lần. Mất mạng thì chờ, có mạng tự gửi tiếp.
+- Sửa, xóa, gộp hoặc hoàn tác trên điện thoại thì bảng đổi theo. Không gửi ảnh.
+- Cạnh chữ Vừa chụp có dòng báo đã lưu hay còn bao nhiêu máy chờ.
+
 ## 1.9.0 (31/12/2026)
 
 - Thêm nút Gửi lên Google Trang tính trong Xuất Excel. Chỉ gửi khi bấm nút và nhập đúng mã gửi, chỉ gửi máy mới hoặc vừa sửa, không gửi ảnh.

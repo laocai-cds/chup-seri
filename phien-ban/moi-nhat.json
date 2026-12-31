@@ -1,8 +1,8 @@
 {
- "versionCode": 31,
- "versionName": "1.9.0",
- "path": "1.9.0/ChupSeri.apk",
- "sha256": "f3bcd0646eff7e2df0b66c924fe4ac34c9fb9fe72f383bb9a086f58a7f89b1fc",
+ "versionCode": 32,
+ "versionName": "1.10.0",
+ "path": "1.10.0/ChupSeri.apk",
+ "sha256": "092cf25df1a3f7dad3d7783eedee499a7a147eea3981bea323a4635acee4720f",
  "size": 6661579,
- "notes": "Thêm nút gửi danh sách máy lên Google Trang tính, trong mục Xuất Excel."
+ "notes": "Chụp xong tự lưu lên Google Trang tính sau khi nhập mã gửi một lần."
 }

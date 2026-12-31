@@ -18,7 +18,7 @@ function datMaGui() {
 
 function bam_(muoi, ma) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, muoi + '|' + ma, Utilities.Charset.UTF_8)); }
 function tra_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function doGet() { return tra_({ ok: true, ten: 'Chụp Seri Lào Cai', ban: 1 }); }
+function doGet() { return tra_({ ok: true, ten: 'Chụp Seri Lào Cai', ban: 2 }); }
 
 function doPost(e) {
   const khoa = LockService.getScriptLock();
@@ -28,15 +28,24 @@ function doPost(e) {
     if (sai >= 30) return tra_({ ok: false, loi: 'tam-khoa' });
     if (bam_(P.getProperty('muoi'), String(d.ma || '')) !== bam) { C.put('sai', String(sai + 1), 600); return tra_({ ok: false, loi: 'sai-ma' }); }
     if (d.thu) return tra_({ ok: true });
-    if (!Array.isArray(d.may) || d.may.length > 300) return tra_({ ok: false, loi: 'du-lieu' });
+    const xoa = Array.isArray(d.xoa) ? d.xoa.map(String) : [];
+    if (!Array.isArray(d.may) || d.may.length > 300 || xoa.length > 300) return tra_({ ok: false, loi: 'du-lieu' });
     if (!khoa.tryLock(25000)) return tra_({ ok: false, loi: 'ban' });
-    const k = ghi_(d.may); SpreadsheetApp.flush(); return tra_(k);
+    const nx = xoa_(xoa), k = ghi_(d.may); k.xoa = nx; SpreadsheetApp.flush(); return tra_(k);
   } catch (err) { console.error(err); return tra_({ ok: false, loi: 'loi', chiTiet: String(err.message || err).slice(0, 200) }); } finally { khoa.releaseLock(); }
 }
 
 // Chữ bắt đầu bằng = + - @ hoặc dấu nháy được giữ là chữ, không thành công thức
 function chu_(v, n) { v = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); return /^[=+\-@']/.test(v) ? "'" + v : v; }
 function tron_(v) { return String(v == null ? '' : v).replace(/^'/, '').trim().toUpperCase(); }
+
+// Máy đã xóa hoặc đã gộp trên điện thoại: chỉ xóa đúng dòng mang mã của máy đó, dòng nhập tay không bao giờ bị xóa
+function xoa_(ds) {
+  const ws = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TRANG); if (!ds.length || !ws || ws.getMaxColumns() < COT || ws.getLastRow() < DAU) return 0;
+  const can = {}; ds.forEach(x => { if (/^[\w-]{6,60}$/.test(x)) can[x] = 1; }); const ma = ws.getRange(DAU, COT, ws.getLastRow() - DAU + 1, 1).getValues(); let n = 0;
+  for (let i = ma.length - 1; i >= 0; i--) if (can[String(ma[i][0])] === 1) { ws.deleteRow(DAU + i); n++; }
+  return n;
+}
 
 function ghi_(may) {
   const ws = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TRANG); if (!ws) throw new Error('Không thấy trang ' + TRANG);
@@ -68,4 +77,5 @@ function ghi_(may) {
   }
   return { ok: true, them: moi.length, sua: sua, bo: bo, tong: tong };
 }
-function dang_(ws, dong, so) { ws.getRange(dong, 5, so, 1).setNumberFormat('@'); ws.getRange(dong, 9, so, 1).setNumberFormat('dd/mm/yyyy hh:mm'); return ws.getRange(dong, 2, so, 11); }
+// Trang bị chuyển sang dạng Bảng thì Google không cho đặt định dạng số, bỏ qua để vẫn ghi được
+function dang_(ws, dong, so) { try { ws.getRange(dong, 5, so, 1).setNumberFormat('@'); ws.getRange(dong, 9, so, 1).setNumberFormat('dd/mm/yyyy hh:mm'); } catch (e) { console.warn(e); } return ws.getRange(dong, 2, so, 11); }
