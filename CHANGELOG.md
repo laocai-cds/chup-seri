@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.20.1 (31/12/2026, bản web)
+
+- Tên đơn vị có chữ Đảng ủy ở đầu (Đảng ủy xã, Đảng ủy phường, các đảng ủy cấp tỉnh), cả trong tệp Excel. Ban, văn phòng, Trường Chính trị, Báo giữ nguyên tên.
+
 ## 1.20.0 (31/12/2026)
 
 - Ảnh số seri tự lên bảng Google, nằm trong cột Ảnh số seri ở đúng dòng của máy. Máy đã chụp từ trước cũng được gửi bù ảnh. Đổi ảnh, xóa hoặc hoàn tác trên điện thoại thì bảng đổi theo.
