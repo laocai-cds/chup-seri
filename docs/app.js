@@ -910,6 +910,7 @@ $('fMerge').onchange = e => { const f = [...e.target.files]; e.target.value = ''
 $('fXls').onchange = e => { const f = e.target.files[0]; e.target.value = ''; importUnits(f); };
 $('bDef').onclick = async () => { S.units = await (await fetch('units.json')).json(); S.custom = false; await tx('kv', 'readwrite', s => s.delete('units')); if (!S.units.includes(S.unit)) S.unit = ''; render(); };
 $('hdGo').onclick = () => go('vChup');
+$('hdLink').onclick = async () => { const url = 'https://laocai-cds.github.io/chup-seri/huong-dan.html'; if (navigator.share) try { return await navigator.share({ title: 'Hướng dẫn chụp seri thiết bị', url }); } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(url); toast('Đã chép link. Dán vào Zalo để gửi'); } catch (e) { ask('Link trang hướng dẫn:\n\n' + url, 'Đã hiểu', 'Đóng'); } };
 { // Hướng dẫn: vuốt hoặc bấm để xem từng bước
   const B = $('buoc'), n = B.children.length, rong = () => B.children[1].offsetLeft - B.children[0].offsetLeft, o = () => B.scrollLeft + B.clientWidth >= B.scrollWidth - 4 ? n - 1 : Math.round(B.scrollLeft / (rong() || 1));
   const ve = () => { const i = o(); $('bSo').textContent = `${i + 1}/${n}`; $('bTr').disabled = !i; $('bSau').disabled = i === n - 1; }, toi = d => B.scrollTo({ left: (o() + d) * rong(), behavior: 'smooth' });

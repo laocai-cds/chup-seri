@@ -7,7 +7,7 @@ self.addEventListener('message', e => { if (e.data === 'cap-nhat') self.skipWait
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope)) return;
   e.respondWith(caches.open(NAME).then(async c => {
-    const hit = await c.match(e.request.mode === 'navigate' && !/\.(jpg|png|apk|txt)$/i.test(u.pathname) ? './' : e.request, { ignoreSearch: true }); if (hit) return hit;
+    const hit = await c.match(e.request.mode === 'navigate' && /\/(index\.html)?$/.test(u.pathname) ? './' : e.request, { ignoreSearch: true }); if (hit) return hit;
     const r = await fetch(e.request); if (r.ok && r.status === 200) c.put(e.request, r.clone()); return r;
   }));
 });

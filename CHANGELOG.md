@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.19.0 (31/12/2026, bản web)
+
+- Có trang hướng dẫn riêng để gửi link: https://laocai-cds.github.io/chup-seri/huong-dan.html. Mục Hướng dẫn có nút Gửi link trang hướng dẫn.
+
 ## 1.18.4 (31/12/2026, bản web)
 
 - Sửa lỗi chạm vào ảnh tổng trong Hướng dẫn không mở được ảnh to.
