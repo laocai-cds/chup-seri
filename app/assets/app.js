@@ -606,7 +606,7 @@ async function exportXlsx(share) {
   bs.forEach(b => b.disabled = false);
 }
 /* ---------- Gửi lên Google Trang tính: chỉ khi người dùng bấm Gửi, không kèm ảnh ---------- */
-const GS_URL = '', GS_LOI = { 'sai-ma': 'Mã gửi không đúng. Nhập lại mã.', 'chua-dat-ma': 'Bảng chưa đặt mã gửi. Người quản lý vào Google Trang tính, chọn Chụp Seri, Đặt mã gửi.', 'tam-khoa': 'Nhập sai mã quá nhiều lần. Thử lại sau 10 phút.', 'ban': 'Có người khác đang gửi. Thử lại sau ít phút.' };
+const GS_URL = 'https://script.google.com/macros/s/AKfycbytcd0V1Fhdm_G696qO1deToAM2uhcPlbkNmqBRQHoIRzQ0EeBcvYuygCE2z8iEXb9w/exec', GS_LOI = { 'sai-ma': 'Mã gửi không đúng. Nhập lại mã.', 'chua-dat-ma': 'Bảng chưa đặt mã gửi. Người quản lý vào Google Trang tính, chọn Chụp Seri, Đặt mã gửi.', 'tam-khoa': 'Nhập sai mã quá nhiều lần. Thử lại sau 10 phút.', 'ban': 'Có người khác đang gửi. Thử lại sau ít phút.' };
 const gsRow = r => ({ id: r.id, donVi: cap(short(r.unit)), loai: r.type, model: r.model || '', seri: r.serial, nguoiDung: r.user || '', ghiChu: r.note || '', cachDoc: r.via + (r.check ? ', cần xem lại' : ''), luc: r.at, nguoiChup: r.who || S.who || '' });
 const GS = { all: [], todo: [], sent: {}, busy: false };
 async function gsPlan() {

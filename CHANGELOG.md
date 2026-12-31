@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.9.0 (31/12/2026)
+
+- Thêm nút Gửi lên Google Trang tính trong Xuất Excel. Chỉ gửi khi bấm nút và nhập đúng mã gửi, chỉ gửi máy mới hoặc vừa sửa, không gửi ảnh.
+
 ## 1.8.1 (31/12/2026)
 
 - Đọc được số trên hộp chụp xiên có nhiều chữ khác hướng ở các mặt bên, kể cả khi có nét bút đè lên số.

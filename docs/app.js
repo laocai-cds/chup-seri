@@ -594,7 +594,7 @@ function native(u8, name) { // chuyển tệp sang phần Android theo từng kh
 function download(u8, name) { const a = el('a'); a.href = URL.createObjectURL(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 async function sendFile(u8, name) { if (A) { native(u8, name); const r = A.finish(true); if (r.startsWith('LOI:')) throw new Error(r.slice(4)); } else if (!await webShare(true, u8, name)) { download(u8, name); return 'tải'; } }
 async function exportXlsx(share) {
-  const bs = ['expSend', 'expSave', 'expFiles', 'expX'].map($); bs.forEach(b => b.disabled = true); $('expInfo').textContent = 'Đang tạo tệp…'; let saved = '';
+  const bs = ['expSend', 'expSave', 'expGs', 'expFiles', 'expX'].map($); bs.forEach(b => b.disabled = true); $('expInfo').textContent = 'Đang tạo tệp…'; let saved = '';
   try {
     const name = fileName(), D = exportRows(), u8 = await workbook($('expPic').checked, D); let r = '';
     let how = ''; if (share) how = await sendFile(u8, name);
@@ -604,6 +604,34 @@ async function exportXlsx(share) {
     if (saved && await ask(saved, 'Mở tệp', 'Đóng')) await viewFile(u8, name); if (how === 'tải') await howToSend(name);
   } catch (e) { console.warn(e); toast('Không xuất được: ' + e.message); info(); }
   bs.forEach(b => b.disabled = false);
+}
+/* ---------- Gửi lên Google Trang tính: chỉ khi người dùng bấm Gửi, không kèm ảnh ---------- */
+const GS_URL = 'https://script.google.com/macros/s/AKfycbytcd0V1Fhdm_G696qO1deToAM2uhcPlbkNmqBRQHoIRzQ0EeBcvYuygCE2z8iEXb9w/exec', GS_LOI = { 'sai-ma': 'Mã gửi không đúng. Nhập lại mã.', 'chua-dat-ma': 'Bảng chưa đặt mã gửi. Người quản lý vào Google Trang tính, chọn Chụp Seri, Đặt mã gửi.', 'tam-khoa': 'Nhập sai mã quá nhiều lần. Thử lại sau 10 phút.', 'ban': 'Có người khác đang gửi. Thử lại sau ít phút.' };
+const gsRow = r => ({ id: r.id, donVi: cap(short(r.unit)), loai: r.type, model: r.model || '', seri: r.serial, nguoiDung: r.user || '', ghiChu: r.note || '', cachDoc: r.via + (r.check ? ', cần xem lại' : ''), luc: r.at, nguoiChup: r.who || S.who || '' });
+const GS = { all: [], todo: [], sent: {}, busy: false };
+async function gsPlan() {
+  GS.sent = await kv('gsSent') || {}; GS.all = S.recs.filter(r => r.serial && !r.wait && r.unit).sort((a, b) => a.at - b.at).map(gsRow); GS.todo = GS.all.filter(m => GS.sent[m.id] !== JSON.stringify(m));
+  const no = S.recs.length - GS.all.length, n = GS.todo.length; $('gsGo').disabled = !GS.all.length; $('gsGo').textContent = n ? `Gửi ${n} máy` : 'Gửi lại toàn bộ';
+  $('gsInfo').textContent = (!GS.all.length ? 'Chưa có máy nào có số seri để gửi.' : n === GS.all.length ? `${n} máy chưa gửi.` : n ? `${n} máy mới hoặc vừa sửa. ${GS.all.length - n} máy đã gửi trước đó.` : `Cả ${GS.all.length} máy đã gửi.`) + (no ? ` Bỏ qua ${no} ảnh chưa có số seri.` : '');
+}
+async function openGs() { $('exp').hidden = true; $('gsMa').value = await kv('gsMa') || ''; await gsPlan(); $('gs').hidden = false; }
+async function gsPost(body) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 60000);
+  try { const q = await fetch(GS_URL, { method: 'POST', body: JSON.stringify(body), signal: ac.signal, credentials: 'omit', redirect: 'follow' }); if (!q.ok) throw 0; return await q.json(); }
+  catch (e) { throw new Error(navigator.onLine === false ? 'Điện thoại đang không có mạng.' : 'Chưa nhận được trả lời từ Google. Bấm Gửi lại, máy đã lên bảng không bị nhân đôi.'); } finally { clearTimeout(t); }
+}
+async function sendGs() {
+  const ma = $('gsMa').value.trim(); if (GS.busy) return; if (!ma) { $('gsInfo').textContent = 'Nhập mã gửi trước.'; $('gsMa').focus(); return; }
+  const L = GS.todo.length ? GS.todo : GS.all; GS.busy = true; ['gsGo', 'gsX', 'gsMa'].forEach(x => $(x).disabled = true); let k = 0, them = 0, sua = 0, bo = 0, err = '';
+  try {
+    for (; k < L.length; k += 200) {
+      $('gsInfo').textContent = `Đang gửi ${Math.min(L.length, k + 200)}/${L.length} máy…`; const part = L.slice(k, k + 200), q = await gsPost({ ma, may: part });
+      if (!q.ok) throw new Error(GS_LOI[q.loi] || 'Bảng báo lỗi' + (q.chiTiet ? ': ' + q.chiTiet : '.'));
+      them += q.them; sua += q.sua; bo += q.bo; if (!q.bo) part.forEach(m => GS.sent[m.id] = JSON.stringify(m)); await kv('gsSent', GS.sent); if (!k) await kv('gsMa', ma);
+    }
+  } catch (e) { console.warn(e); err = e.message; }
+  GS.busy = false; ['gsGo', 'gsX', 'gsMa'].forEach(x => $(x).disabled = false); await gsPlan();
+  $('gsInfo').textContent = err ? (k ? `Đã gửi ${k}/${L.length} máy. ` : '') + err : `Đã gửi xong: thêm ${them} máy, cập nhật ${sua} máy.` + (bo ? ` ${bo} máy không ghi được vì thiếu thông tin.` : '');
 }
 async function openFiles() {
   const L = await FILES(), box = $('flList'); box.textContent = ''; $('exp').hidden = true; $('files').hidden = false;
@@ -640,7 +668,7 @@ const info = () => { const D = exportRows(), nj = S.recs.filter(junk).length, nc
 
 /* ---------- Cập nhật phiên bản ---------- */
 const U = { info: null, state: '', at: 0, manual: false, asked: false };
-const idle = () => ['cam', 'form', 'pick', 'exp', 'ask', 'files', 'view'].every(x => $(x).hidden);
+const idle = () => ['cam', 'form', 'pick', 'exp', 'gs', 'ask', 'files', 'view'].every(x => $(x).hidden);
 function checkUpd(manual) { if (!A || !A.checkUpdate) return; U.manual = !!manual; U.at = Date.now(); if (manual) toast('Đang kiểm tra bản mới…'); A.checkUpdate(); }
 function drawUpd() {
   $('upd').hidden = !U.info; if (!U.info) return; const v = U.info.versionName, s = U.state, b = $('updB');
@@ -665,7 +693,7 @@ window.appResumed = () => { if (camBack) { camBack = false; if (idle()) openCam(
 /* ---------- Nối nút ---------- */
 $('updB').onclick = () => { if (U.state === 'ready') A.installUpdate(); else { U.tapped = true; U.state = '0'; drawUpd(); A.downloadUpdate(); } };
 $('bUpd').onclick = () => checkUpd(true); $('bUpd').hidden = !(A && A.checkUpdate); $('ver').textContent = A && A.version ? A.version() : '';
-window.goBack = () => { if (!$('ask').hidden) { askEnd && askEnd(false); return true; } if (!$('exp').hidden) { if (!$('expX').disabled) $('exp').hidden = true; return true; } if (!$('pick').hidden) { $('pick').hidden = true; return true; } if (!$('view').hidden) { closeView(); return true; } if (!$('files').hidden) { $('files').hidden = true; return true; } if (!$('cam').hidden) { closeCam(); return true; } if (!$('form').hidden) { leave(); return true; } if (S.view !== 'vChup') { go('vChup'); return true; } return false; };
+window.goBack = () => { if (!$('ask').hidden) { askEnd && askEnd(false); return true; } if (!$('exp').hidden) { if (!$('expX').disabled) $('exp').hidden = true; return true; } if (!$('gs').hidden) { if (!GS.busy) $('gs').hidden = true; return true; } if (!$('pick').hidden) { $('pick').hidden = true; return true; } if (!$('view').hidden) { closeView(); return true; } if (!$('files').hidden) { $('files').hidden = true; return true; } if (!$('cam').hidden) { closeCam(); return true; } if (!$('form').hidden) { leave(); return true; } if (S.view !== 'vChup') { go('vChup'); return true; } return false; };
 const leave = async () => { if (F && !F.rec && $('iSerial').value && !await ask('Bỏ máy này, không lưu?', 'Bỏ')) return; closeForm(); };
 let camBack = false; // đang chụp mà chuyển ứng dụng: tắt camera cho đỡ pin, quay lại thì tự mở tiếp
 window.appPaused = () => { if (stream) { closeCam(); camBack = true; } }; // hộp xin quyền camera cũng gây tạm dừng, lúc đó chưa có stream
@@ -686,7 +714,7 @@ $('fX').onclick = leave; $('fSave').onclick = () => save(false); $('fNext').oncl
 $('fDel').onclick = async () => { const r = F.rec; if (!r || !await ask(`Xóa máy ${r.serial || 'chưa có seri'}?`, 'Xóa')) return; if (await drop(r)) closeForm(); };
 ['iType', 'iModel', 'iUser', 'iNote'].forEach(k => { $(k).oninput = draft; $(k).onchange = draft; }); $('iSerial').oninput = () => { F.touched = true; F.via = 'Nhập tay'; check(); }; $('pX').onclick = () => { $('pick').hidden = true; };
 $('qPick').oninput = drawPick; $('qMay').oninput = () => { shown = 100; render(); }; $('qDv').oninput = render;
-$('bExcel').onclick = () => { $('toast').classList.remove('on'); info(); $('exp').hidden = false; }; $('expX').onclick = () => { $('exp').hidden = true; }; $('expSend').onclick = () => exportXlsx(true); $('expSave').onclick = () => exportXlsx(false);
+$('bExcel').onclick = () => { $('toast').classList.remove('on'); info(); $('exp').hidden = false; }; $('expX').onclick = () => { $('exp').hidden = true; }; $('expSend').onclick = () => exportXlsx(true); $('expSave').onclick = () => exportXlsx(false); $('expGs').hidden = !GS_URL; $('expGs').onclick = openGs; $('gsGo').onclick = sendGs; $('gsX').onclick = () => { $('gs').hidden = true; };
 TYPES.forEach(t => { $('iType').append(new Option(t, t)); });
 (async () => {
   try {

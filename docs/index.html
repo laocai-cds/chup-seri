@@ -110,8 +110,16 @@
   <label class="chk" id="rowOnly"><input type="checkbox" id="expOnly" checked> <span id="onlyT"></span></label>
   <button id="expSend" class="btn pri wide">Gửi qua Zalo, email</button>
   <button id="expSave" class="btn wide">Lưu vào máy</button>
+  <button id="expGs" class="btn wide" hidden>Gửi lên Google Trang tính</button>
   <button id="expFiles" class="btn wide">Mở tệp Excel đã lưu</button>
   <button id="expX" class="btn plain wide">Đóng</button>
+</div></section>
+<section id="gs" class="dim" hidden><div class="card">
+  <h2>Gửi lên Google Trang tính</h2><p id="gsInfo" role="status"></p>
+  <p class="fname">Gửi đơn vị, loại máy, hãng, số seri, người sử dụng, ghi chú, người chụp và thời gian. Không gửi ảnh.</p>
+  <label class="cap" for="gsMa">Mã gửi</label><input id="gsMa" type="password" placeholder="Hỏi người quản lý bảng" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button id="gsGo" class="btn pri wide">Gửi</button>
+  <button id="gsX" class="btn plain wide">Đóng</button>
 </div></section>
 <section id="files" class="full sheet" hidden>
   <div class="top"><button id="flX">Đóng</button><b>Tệp Excel đã lưu</b><span></span></div>
