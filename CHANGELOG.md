@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.12.0 (31/12/2026)
+
+- Thêm nút Mở xem bảng Google ở trang Danh sách máy, trong Xuất Excel và trong phần lưu Google. Chỉ hiện khi đã nhập mã gửi.
+
 ## 1.11.0 (31/12/2026)
 
 - Tên người chụp nhập một lần, tự ghi vào từng máy ngay lúc chụp và tự lên Google Trang tính. Máy đã chụp trước đó chưa có tên thì được ghi bù.

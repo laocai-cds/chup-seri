@@ -62,6 +62,10 @@ public class MainActivity extends Activity {
                     try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse(url))); } catch (Exception e) { js("toast", "Máy này không gọi điện được"); }
                     return true;
                 }
+                if (url.startsWith("https://docs.google.com/spreadsheets/")) { // bảng tổng hợp: mở bằng Google Trang tính hoặc trình duyệt
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { js("toast", "Không mở được. Hãy cài Google Trang tính hoặc Chrome"); }
+                    return true;
+                }
                 return !HOST.equals(Uri.parse(url).getHost());
             }
         });

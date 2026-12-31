@@ -44,6 +44,7 @@
 
 <main id="vMay" hidden>
   <input id="qMay" class="search" type="search" placeholder="Tìm seri, đơn vị, người dùng" autocomplete="off">
+  <a class="btn wide gsopen gtop" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-xls"/></svg>Mở xem bảng Google</a>
   <div class="chips row" id="mFilter"></div>
   <div class="quick">
     <label><svg class="i"><use href="#i-phone"/></svg>Camera máy<input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
@@ -112,11 +113,13 @@
   <button id="expSend" class="btn pri wide">Gửi qua Zalo, email</button>
   <button id="expSave" class="btn wide">Lưu vào máy</button>
   <button id="expGs" class="btn wide" hidden>Gửi lên Google Trang tính</button>
+  <a class="btn wide gsopen" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-xls"/></svg>Mở xem bảng Google</a>
   <button id="expFiles" class="btn wide">Mở tệp Excel đã lưu</button>
   <button id="expX" class="btn plain wide">Đóng</button>
 </div></section>
 <section id="gs" class="dim" hidden><div class="card">
-  <h2>Gửi lên Google Trang tính</h2><p id="gsInfo" role="status"></p>
+  <h2>Lưu lên Google Trang tính</h2><p id="gsInfo" role="status"></p>
+  <a class="btn wide gsopen" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-xls"/></svg>Mở xem bảng Google</a>
   <p class="fname">Bảng nhận đơn vị, loại máy, hãng, số seri, người sử dụng, ghi chú, người chụp và thời gian. Không gửi ảnh.</p>
   <label class="cap" for="gsWho">Người chụp</label><input id="gsWho" placeholder="Họ và tên" autocomplete="name" autocapitalize="words">
   <label class="cap" for="gsMa">Mã gửi</label><input id="gsMa" type="text" placeholder="Hỏi người quản lý bảng" autocomplete="off" autocapitalize="off" spellcheck="false">

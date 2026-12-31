@@ -606,7 +606,7 @@ async function exportXlsx(share) {
   bs.forEach(b => b.disabled = false);
 }
 /* ---------- Lưu lên Google Trang tính: chỉ khi người dùng đã nhập mã gửi, không kèm ảnh ---------- */
-const GS_URL = 'https://script.google.com/macros/s/AKfycbytcd0V1Fhdm_G696qO1deToAM2uhcPlbkNmqBRQHoIRzQ0EeBcvYuygCE2z8iEXb9w/exec', GS_LOI = { 'sai-ma': 'Mã gửi không đúng. Nhập lại mã.', 'chua-dat-ma': 'Bảng chưa đặt mã gửi. Người quản lý vào Google Trang tính, chọn Chụp Seri, Đặt mã gửi.', 'tam-khoa': 'Nhập sai mã quá nhiều lần. Thử lại sau 10 phút.', 'ban': 'Có người khác đang gửi. Thử lại sau ít phút.' };
+const GS_URL = 'https://script.google.com/macros/s/AKfycbytcd0V1Fhdm_G696qO1deToAM2uhcPlbkNmqBRQHoIRzQ0EeBcvYuygCE2z8iEXb9w/exec', GS_XEM = 'https://docs.google.com/spreadsheets/d/1tByKz9Fe6J1nh9-wtCK6pJnSDVJDPHetO0cNglB1SvA/edit', GS_LOI = { 'sai-ma': 'Mã gửi không đúng. Nhập lại mã.', 'chua-dat-ma': 'Bảng chưa đặt mã gửi. Người quản lý vào Google Trang tính, chọn Chụp Seri, Đặt mã gửi.', 'tam-khoa': 'Nhập sai mã quá nhiều lần. Thử lại sau 10 phút.', 'ban': 'Có người khác đang gửi. Thử lại sau ít phút.' };
 const gsRow = r => ({ id: r.id, donVi: cap(short(r.unit)), loai: r.type, model: r.model || '', seri: r.serial, nguoiDung: r.user || '', ghiChu: r.note || '', cachDoc: r.via + (r.check ? ', cần xem lại' : ''), luc: r.at, nguoiChup: r.who || S.who || '' });
 const GS = { all: [], todo: [], sent: {}, del: [], ma: '', auto: true, busy: false, ready: false, wait: 0, t: 0, st: '', at: 0, thieu: 0 };
 const gsList = () => { GS.all = S.recs.filter(r => r.serial && !r.wait && r.unit).sort((a, b) => a.at - b.at).map(gsRow); GS.todo = GS.all.filter(m => GS.sent[m.id] !== JSON.stringify(m)); };
@@ -614,6 +614,7 @@ async function gsBoot() { if (!GS_URL) return; GS.sent = await kv('gsSent') || {
 // Dòng trạng thái cạnh chữ Vừa chụp
 function gsState(t) {
   if (t !== undefined) GS.st = t; if (!GS.ready) return; gsList(); const n = GS.todo.length, b = $('gsS'); $('gsBar').hidden = !!(GS.ma && S.who) || !S.recs.length; $('gsBarT').textContent = GS.ma ? 'Chưa có tên người chụp' : 'Chưa lưu lên Google'; $('gsBarN').textContent = GS.ma ? 'Bấm để nhập tên, tự ghi vào từng máy' : 'Bấm để nhập tên và mã gửi, chỉ một lần'; b.hidden = !GS.ma && !$('gsBar').hidden; b.className = 'link gss' + (GS.st && !GS.busy ? ' bad' : '');
+  document.querySelectorAll('.gsopen').forEach(x => { x.href = GS_XEM; x.hidden = !GS.ma; }); // xem được hay không là do quyền chia sẻ của bảng
   b.textContent = !GS.ma ? 'Bật tự lưu Google' : GS.busy ? 'Đang lưu lên Google…' : GS.st ? GS.st + (n ? `, còn ${n} máy` : '') : n ? (GS.auto ? `Chờ lưu ${n} máy` : `${n} máy chưa gửi`) : GS.thieu ? `Bảng thiếu ${GS.thieu} máy, gửi lại` : GS.all.length ? `Đã lưu ${GS.all.length} máy lên Google` : 'Tự lưu Google: bật';
 }
 // Mỗi lần ghi hoặc xóa máy đều qua đây. Chỉ đặt một hẹn giờ để nhiều ảnh chụp sát nhau đi chung một lượt
