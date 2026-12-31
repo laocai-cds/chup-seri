@@ -1,8 +1,8 @@
 CHỤP SERI LÀO CAI - mã nguồn
 Tác giả: Mr Dũng - Phòng CĐS-CY VPTU Lào Cai
-- Giao diện: app/assets (index.html, app.css, app.js, serial.js); danh sách 103 đơn vị: app/assets/units.json
+- Giao diện: app/assets (index.html, app.css, app.js, serial.js, dong.js, so.js); danh sách 112 đơn vị: app/assets/units.json
 - Phần Android: app/src, app/AndroidManifest.xml
 - Build trên Ubuntu/Debian: bash build.sh (gói cần cài ghi trong build.sh)
 - Ra bản mới: tăng versionCode và versionName trong AndroidManifest.xml rồi build lại.
 - khoa-ky.p12 và khoa-ky.txt là khóa ký. Mất khóa thì không cài đè bản mới được; lộ khóa thì người khác giả được bản cập nhật. Không đưa lên GitHub.
-Thư viện: Tesseract.js, zxing-wasm, ExcelJS. worker.min.js của Tesseract.js đã sửa một chỗ (.data thành .code) để nạp được dữ liệu ngôn ngữ có sẵn.
+Thư viện: Tesseract.js, ExcelJS. worker.min.js của Tesseract.js đã sửa một chỗ (.data thành .code) để nạp được dữ liệu ngôn ngữ có sẵn.
