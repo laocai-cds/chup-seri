@@ -1,8 +1,8 @@
 {
- "versionCode": 38,
- "versionName": "1.12.0",
- "path": "1.12.0/ChupSeri.apk",
- "sha256": "f2bc1fa228f6d54d68ff04e5c1d9b8129b4e74990250051672523c2fdae08f30",
+ "versionCode": 39,
+ "versionName": "1.13.0",
+ "path": "1.13.0/ChupSeri.apk",
+ "sha256": "e4e13dff2f15df5fa6d9b0f41871776eba61bb2ddba7cd88ef85eea0e8333144",
  "size": 6665675,
- "notes": "Thêm nút mở xem bảng Google."
+ "notes": "Chỉ lấy số Serial Number bắt đầu bằng A0081. Đọc được số nằm dưới mã vạch."
 }

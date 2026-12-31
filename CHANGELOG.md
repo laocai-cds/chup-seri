@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.13.0 (31/12/2026)
+
+- Chỉ tự chụp số ở dòng Serial Number (hoặc S/N) và bắt đầu bằng A0081. Bấm nhãn ở góc trên màn hình camera để đổi phần đầu của số hoặc tắt điều kiện.
+- Đọc được số nằm dưới mã vạch cạnh chữ Serial Number, như tem máy Thánh Gióng. Bỏ qua Part Number, Code, Hotline.
+- Bỏ hẳn việc lấy dãy số in dưới mã vạch bán hàng.
+
 ## 1.12.0 (31/12/2026)
 
 - Thêm nút Mở xem bảng Google ở trang Danh sách máy, trong Xuất Excel và trong phần lưu Google. Chỉ hiện khi đã nhập mã gửi.

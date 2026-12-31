@@ -117,25 +117,32 @@
       }
     }
     if (!win) win = { L: [], w: 0, s: c, k, rot: 0 };
-    const cut = (list, TH, one, src = win.s) => { // one: chỉ một dòng, cao đúng 32 điểm, cho bộ đọc riêng
+    const cut = (list, TH, one, src = win.s, K = win.k) => { // one: chỉ một dòng, cao đúng 32 điểm, cho bộ đọc riêng
     const L = list, P = 12, R = L.map(l => { const z = TH / l.h; return { l, z, w: Math.min(one ? 900 : 1500, Math.ceil((l.len + l.h * (one ? 1.8 : 2.6)) * z)), h: one ? 32 : Math.ceil(l.h * 1.7 * z) }; });
     const o = mk(Math.max(...R.map(r => r.w)) + 40, R.reduce((s, r) => s + r.h + P, P)), x = ctx(o); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); let y = P;
     for (const r of R) {
-      const t = mk(r.w, r.h), u = ctx(t); u.imageSmoothingQuality = 'high'; u.translate(r.w / 2, r.h / 2); u.scale(r.z * win.k, r.z * win.k); u.rotate(-r.l.a); u.drawImage(src, -r.l.cx / win.k * 1, -r.l.cy / win.k * 1);
+      const t = mk(r.w, r.h), u = ctx(t); u.imageSmoothingQuality = 'high'; u.translate(r.w / 2, r.h / 2); u.scale(r.z * K, r.z * K); u.rotate(-r.l.a); u.drawImage(src, -r.l.cx / K, -r.l.cy / K); if (one) t.geo = { cx: r.l.cx / K, cy: r.l.cy / K, h: r.l.h / K, len: r.l.len / K, a: r.l.a, src };
       const im = u.getImageData(0, 0, r.w, r.h), d = im.data, q = new Array(256).fill(0); for (let i = 0; i < d.length; i += 4) { const v = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8; d[i] = r.l.light ? 255 - v : v; q[d[i]]++; }
       const n = d.length / 4; let lo = 0, hi = 255, a = 0; while ((a += q[lo]) < n * .03) lo++; a = 0; while ((a += q[hi]) < n * .35) hi--; const f = 255 / Math.max(25, hi - lo);
       for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, (d[i] - lo) * f)); for (let i = 3; i < d.length; i += 4) d[i] = 255;
       u.setTransform(1, 0, 0, 1, 0, 0); u.putImageData(im, 0, 0); if (one) return t; x.drawImage(t, 20, y); y += r.h + P;
     }
     return o; };
-    const all = win.L.sort((a, b) => b.n - a.n).slice(0, 12).sort((a, b) => a.cy - b.cy);
-    // nums: từng dòng có thể là dãy 13 số, cắt riêng ở cỡ lớn
+    const all = win.L.sort((a, b) => b.n - a.n).slice(0, 16).sort((a, b) => a.cy - b.cy);
     return { canvas: () => cut(all, 30), rot: win.rot, n: all.length,
+      // Từ dòng nhãn Serial Number đã cắt: phóng to vùng bên phải và ngay dưới nhãn rồi tìm dòng trong đó (số hay nằm dưới mã vạch). flip: chữ đang lộn ngược
+      around(t, flip) {
+        const q = t.geo, h = q.h, z = 24 / h, w = Math.min(1000, Math.round((q.len + h * 24) * z)), H = Math.round(h * 9.5 * z), o = mk(w, H), u = ctx(o), up = h * 1.6; u.fillStyle = '#808080'; u.fillRect(0, 0, w, H); u.imageSmoothingQuality = 'high';
+        u.scale(z, z); u.translate(h * 1.5 + q.len / 2, up); u.rotate(-q.a + (flip ? Math.PI : 0)); u.drawImage(q.src, -q.cx, -q.cy);
+        const k1 = Math.min(1, 900 / Math.max(w, H)), t1 = mk(Math.round(w * k1), Math.round(H * k1)), y0 = up * z * k1, h1 = h * z * k1, out = []; ctx(t1).drawImage(o, 0, 0, t1.width, t1.height);
+        for (const soft of [false, true]) for (const l of scan(t1, false, soft)) if (l.cy > y0 - h1 * .8 && l.h > h1 * .45 && l.h < h1 * 2 && Math.abs(l.a) < .2 && l.cx > h1 * 1.5 && !out.some(p => Math.abs(p.cy - l.cy) < h1 * .5 && Math.abs(p.cx - l.cx) < Math.min(p.len, l.len) * .3)) out.push(l);
+        return out.sort((a, b) => a.cy - b.cy).slice(0, 10).map(l => ({ c: cut([l], 19, true, o, k1), dy: (l.cy - y0) / h1, x: (l.cx - l.len / 2) / h1 }));
+      },
       // Ảnh mờ, chữ bị vỡ: lấy góc của các chuỗi ngắn, xoay cả ảnh theo góc đó rồi tìm lại dòng (gom được nhóm số ở xa)
       *more() {
         const A = []; pool.flatMap(p => chains(p.raw, t0.width, 4).map(l => ({ l, light: p.light }))).sort((a, b) => b.l.n - a.l.n).forEach(({ l, light }) => { const d = l.a * 180 / Math.PI; if (A.length < 3 && !A.some(x => Math.abs(((x.d - d + 270) % 180) - 90) < 10)) A.push({ d, light }); });
         for (const { d, light } of A) { const s = spin(c, -d), t = small(s), L = scan(t, light, true).sort((a, b) => b.n - a.n).slice(0, 8).sort((a, b) => a.cy - b.cy); if (L.length) yield { S: L.map(l => cut([l], 19, true, s)), rot: -d }; }
       },
-      strips: () => all.map(l => cut([l], 19, true)), chains: () => pool.flatMap(p => chains(p.raw, t0.width).map(l => ({ l, light: p.light }))).slice(0, 12).map(({ l, light }) => ({ c: cut([Object.assign(l, { light })], 19, true, c), a: l.a * 180 / Math.PI })), nums: th => all.filter(l => l.len / l.h > 6.5 && l.len / l.h < 24).sort((a, b) => b.n - a.n).slice(0, 3).map(l => cut([l], th)) };
+      strips: () => all.map(l => cut([l], 19, true)), chains: () => pool.flatMap(p => chains(p.raw, t0.width).map(l => ({ l, light: p.light }))).slice(0, 12).map(({ l, light }) => ({ c: cut([Object.assign(l, { light })], 19, true, c), a: l.a * 180 / Math.PI })) };
   } };
 })(window);
