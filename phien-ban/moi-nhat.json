@@ -1,8 +1,8 @@
 {
- "versionCode": 40,
- "versionName": "1.14.0",
- "path": "1.14.0/ChupSeri.apk",
- "sha256": "750291edfa1dbab9eb78b1e8fe7b0cfb8252d771c6f0d903af7f3027caa1288a",
- "size": 6673867,
- "notes": "Khung co lại đúng dòng số, chọn số trên tem, đọc được tem Thánh Gióng, máy in, máy quét."
+ "versionCode": 41,
+ "versionName": "1.15.0",
+ "path": "1.15.0/ChupSeri.apk",
+ "sha256": "2a8a3a69472bce20cffe91936946afe10a2a7e2ab1d59eb20209b550cc478226",
+ "size": 6682059,
+ "notes": "Nhận dạng nhanh hơn nhiều. Điều kiện chụp nhập được nhiều đầu số, cách nhau bằng dấu phẩy."
 }

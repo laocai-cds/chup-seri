@@ -5,7 +5,7 @@
   const MAC = /^(?:[0-9A-F]{2}[:-]?){5}[0-9A-F]{2}$/i;
   // Nhãn đúng nghĩa số seri: Serial Number, Serial No, S/N. Chịu được vài chữ đọc nhầm
   const SER = /(?:\bSER[.,:]{0,2}\s?N[O0º°Q][.,:]?(?![A-Z0-9])|\bSER[I1L|][A4][L1I|](?:[\s.\-]*(?:NUM[B8]ER|NUM|NO|N[°º]))?\b|\bS\s?[\/\\|]\s?N\b|\bSN\b|\bSSN\b|\bSỐ\s*SERI\b)/i;
-  // Điều kiện chụp: only = chỉ lấy số có dòng Serial Number; pre = phần đầu bắt buộc của số, ví dụ A0081
+  // Điều kiện chụp: only = chỉ lấy số có dòng Serial Number; pre = các đầu số được lấy, ví dụ ['A0081', 'E816']; để trống là lấy mọi đầu số
   // Phần đầu đã biết trước thì các chữ nhìn giống nhau coi là một: 0 với O, D, C; 8 với B...
   const LOOK = ['0OQDCGU', '1ILTJ', '8BS3', '5S', '2Z', '6G', '4A'], same = (a, b) => a === b || !/\d\d/.test(a + b) && LOOK.some(g => g.includes(a) && g.includes(b));
   const starts = (v, pre) => v.length > pre.length && [...pre].every((c, i) => same(v[i], c)) && [...pre].filter((c, i) => v[i] !== c).length <= Math.max(1, pre.length - 2);
@@ -18,7 +18,17 @@
     const m = v.match(new RegExp('^(.{' + p[1].length + '})([0OQDCU]{1,5})(.+)$')); if (!m || [...p[1]].some((c, i) => !same(m[1][i], c)) || Math.abs(m[2].length - p[2].length) !== 1 || m[3].length <= p[3].length || [...p[3]].some((c, i) => !same(m[3][i], c))) return null;
     return { v: pre + digits(m[3].slice(p[3].length), pre), doan: true };
   }
-  const rule = { only: true, pre: '' };
+  const rule = { only: true, pre: [] };
+  // Chữ c đọc ra, chữ d là phương án thứ hai: hai chữ đó có phải cùng một số không, khi biết chỗ này chỉ có số
+  const cung = (c, d) => { c = c.toUpperCase(); d = d.toUpperCase(); return c === d || (DIG[c] || c) === (DIG[d] || d); };
+  const toanSo = pre => /^[A-Z]{0,2}\d{3,}$/.test(pre || '');
+  // Các đầu số người dùng nhập, cách nhau bằng dấu phẩy (chấp nhận cả dấu chấm phẩy, dấu cách, xuống dòng)
+  const list = t => [...new Set(String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').split(/[,;，、\s]+/).map(x => clean(x).slice(0, 16)).filter(Boolean))].slice(0, 30);
+  // Số có đúng một trong các đầu số không. Đúng từng chữ thì lấy ngay; đọc nhầm chữ giống nhau thì chỉ nhận khi không lẫn giữa hai đầu số
+  function match(v) {
+    const L = (Array.isArray(rule.pre) ? rule.pre : list(rule.pre)).slice().sort((a, b) => b.length - a.length), p = L.find(x => v.startsWith(x) && (v.length > x.length || x.length >= 6)); if (p) return { v: p + digits(v.slice(p.length), p), pre: p, dung: true };
+    const M = L.map(x => Object.assign({ pre: x }, fit(v, x))).filter(x => x.v), k = M.filter(x => !x.doan), U = k.length ? k : M; return U.length && U.every(x => x.v === U[0].v) ? U[0] : null;
+  }
   const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\-\/.]/g, '').replace(/^[\-\/.]+|[\-\/.]+$/g, '');
   const fold = s => clean(s).replace(/[OQD]/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2').replace(/G/g, '6');
   const token = (s, sn) => { const m = String(s).toUpperCase().match(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/g) || []; return m.filter(t => /\d/.test(t) && !(MAC.test(t) && (!sn || /[:-]/.test(t)))); };
@@ -66,11 +76,15 @@
     const res = fromText(text).filter(t => t.s === 90 || !ean(t.v));
     res.forEach(x => { if (x.s < 40 && !phone(x.v) && x.v.length >= 8 && x.v.replace(/\D/g, '').length >= 5 && !/[.\/]/.test(x.v)) x.s = 50; });
     // Số không đạt điều kiện chỉ để gợi ý khi nhập tay, không tự chụp
-    res.forEach(x => { const hop = rule.pre && fit(x.v, rule.pre); if (hop && !x.ser && rule.pre.length >= 4 && x.src === 'Chữ trên tem') x.s = 50; else if (rule.only && !x.ser) x.s = Math.min(x.s, 12); if (rule.pre) { if (hop) { x.v = hop.v; x.doan = !!hop.doan; } else { x.off = x.s >= 40; x.s = Math.min(x.s, 12); } } });
+    // Số không có nhãn Serial Number vẫn lấy nếu khớp đầu số đủ dài: từ 4 chữ, hoặc đúng cả 3 chữ và số dài từ 8 chữ; đã bỏ chọn "chỉ Serial Number" thì đầu 2 chữ cũng đủ
+    res.forEach(x => {
+      const co = rule.pre.length > 0, hop = co && match(x.v), tin = hop && (hop.pre.length >= 4 || (hop.pre.length === 3 && hop.dung && x.v.length >= 8) || (!rule.only && hop.pre.length > 1 && hop.dung && x.v.length >= 6)); if (tin && !x.ser && x.src === 'Chữ trên tem') x.s = 50; else if (rule.only && !x.ser) x.s = Math.min(x.s, 12);
+      if (hop) { x.v = hop.v; x.doan = !!hop.doan; x.pre = hop.pre; x.tin = !!tin; } else if (co) { x.off = x.s >= 40; x.s = Math.min(x.s, 12); }
+    });
     const seen = {};
     return res.sort((a, b) => b.s - a.s).filter(x => { const k = fold(x.v); if (seen[k]) return false; return seen[k] = 1; }).slice(0, 6);
   }
   // Có vẻ là tem máy: có nhãn S/N, P/N, Model... hoặc tên hãng. Để không tự chụp giấy tờ, mặt bàn
   const looksLabel = t => { t = String(t || ''); return KEY.test(t) || NOT.test(t) || /\b(?:DELL|LENOVO|THINK(?:PAD|CENTRE)|ASUS|ACER|SAMSUNG|CANON|EPSON|BROTHER|FUJITSU|TOSHIBA|VIEWSONIC|PLUSTEK|KODAK)\b/i.test(t); };
-  g.Serial = { parts, rule, alone, zero, bareSN: t => { const k = String(t || '').match(SER); return !!k && !token(String(t).slice(k.index + k[0].length).split(NOT)[0], 1).length; }, hasKey: t => KEY.test(String(t || '')), looksLabel, rank, fromText, clean, fold };
+  g.Serial = { parts, rule, list, cung, toanSo, alone, zero, bareSN: t => { const k = String(t || '').match(SER); return !!k && !token(String(t).slice(k.index + k[0].length).split(NOT)[0], 1).length; }, hasKey: t => KEY.test(String(t || '')), looksLabel, rank, fromText, clean, fold };
 })(typeof window === 'undefined' ? globalThis : window);

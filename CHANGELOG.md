@@ -1,5 +1,12 @@
 # Các phiên bản
 
+## 1.15.0 (31/12/2026)
+
+- Nhận dạng nhanh hơn nhiều: bộ đọc tính bằng WebAssembly SIMD, đọc nhiều dòng cùng lúc, các lần đọc lại chỉ nhìn đúng chỗ vừa thấy số.
+- Điều kiện chụp nhận nhiều đầu số, cách nhau bằng dấu phẩy, ví dụ A0081, E816, 5CG. Mỗi loại máy một danh sách riêng.
+- Chặn lỗi đọc sót chữ: khoảng cách giữa các chữ bất thường, hoặc độ dài khác các máy cùng lô thì đọc thêm nhiều lần và đánh dấu cần xem lại.
+- Mỗi số phải được ít nhất hai khung hình đọc ra giống nhau mới chụp.
+
 ## 1.14.0 (31/12/2026)
 
 - Khung ngắm tự co lại ôm sát dòng số vừa thấy. Ảnh lưu được nắn thẳng và chỉ còn phần có dòng số đã lấy.
