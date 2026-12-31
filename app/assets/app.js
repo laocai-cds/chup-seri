@@ -259,7 +259,8 @@ function trongKhung(c) {
   const r = khungTren(c), p = Math.max(24, (r[3] - r[1]) * .35), cl = n => Math.round(Math.max(0, Math.min(c.height, n))), y0 = cl(r[1] - p), y1 = cl(r[3] + p), n = canvas(c, 0, y0, c.width, Math.max(8, y1 - y0), c.width); n.goc = { x: 0, y: y0 }; n.khung = r; return n;
 }
 const dauVet = () => { const c = grab(60, true); return gray(KH.nho ? trongKhung(c) : c); }; // dấu vết của hình trong khung, để biết tem đã rời đi chưa
-const namTrong = (b, r) => { const [x, y] = Dong.turn(b.u, b.v, -b.a), d = (r[3] - r[1]) * .12; return x > r[0] && x < r[2] && y > r[1] - d && y < r[3] + d; }; // tâm của số có nằm trong khung không
+const namTrong = (b, r) => { const [x, y] = Dong.turn(b.u, b.v, -b.a), d = (r[3] - r[1]) * .12; if (x > r[0] && x < r[2] && y > r[1] - d && y < r[3] + d) return true;
+  const [u, v] = Dong.turn((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, b.a), h = b.th || b.h / 1.9; return Math.abs(u - b.u) < b.w * .4 && Math.abs(v - b.v) < h * .9; }; // tâm của số nằm trong khung, hoặc giữa khung nằm ngay trên dòng số (tem nằm dọc)
 // Số chạm mép ảnh thì có thể bị cắt mất một phần, không được lấy
 const oMep = (b, c) => { const [x, y] = Dong.turn(b.u, b.v, -b.a), h = (b.th || b.h / 1.9) * .5, dx = Math.cos(b.a) * b.w / 2, dy = Math.sin(b.a) * b.w / 2; return [1, -1].some(k => { const X = x + k * dx, Y = y + k * dy; return X < h || Y < h || X > c.width - h || Y > c.height - h; }); };
 async function scan() {
@@ -303,7 +304,7 @@ function setZoom(z) { // máy có zoom thật thì dùng, không thì phóng hì
 const label = () => ({ tried: 0, votes: 0, dem: {} });
 const loaiCua = v => Serial.loai(v) || S.type; // đầu số đã biết thì ghi đúng loại máy, dù đang chọn loại khác
 function autoStart() {
-  Q = { L: label(), last: '', ref: null, since: 0, reads: 0, label: false, sn: false, ri: 0, off: 0, text: '', held: '', ids: [], skip: '', skipAt: 0, nhan: [], opts: [], vong: 0, done: null, prev: null, n: 0, rec: null }; $('saved').hidden = true; camType(); camUnit();
+  Q = { L: label(), last: '', ref: null, since: 0, reads: 0, label: false, sn: false, ri: 0, off: 0, text: '', held: '', ids: [], skip: '', skipAt: 0, nhan: [], opts: [], vong: 0, hep: 0, cat: 0, done: null, prev: null, n: 0, rec: null }; $('saved').hidden = true; camType(); camUnit();
   { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { } So.boot().catch(e => console.warn(e)); ocr().then(() => duo && ocr(1)).catch(() => { }); }
 }
 function camType() { const i = TYPES.indexOf(S.type); $('camType').innerHTML = `<svg class="i"><use href="#i-${TICON[i]}"/></svg>`; $('camType').append(el('span', '', i ? S.type : 'Máy bàn')); $('camTypes').hidden = true; tiles($('camTypes'), S.type, t => { S.type = t; render(); camType(); drawRule(); if (Q) { Q.L = label(); Q.ref = null; Q.done = null; fresh(Q); modeHint(); } }); }
@@ -366,7 +367,7 @@ async function accept(v, via, flag, c, others, note, pic) {
 // Hai lần đọc chữ có phải cùng một tem không: so các cụm 3 ký tự, chịu được đọc sai vài chỗ
 const grams = t => { const s = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), g = new Set(); for (let i = 0; i + 3 <= s.length; i++) g.add(s.slice(i, i + 3)); return g; };
 const alike = (a, b) => { const x = grams(a), y = grams(b), n = Math.min(x.size, y.size); if (n < 6) return true; let k = 0; x.forEach(v => { if (y.has(v)) k++; }); return k / n >= .2; };
-const fresh = q => { q.opts = []; q.vong = 0; if (($('hits').dataset.k || '').startsWith('so:')) { $('hits').textContent = ''; $('hits').dataset.k = ''; } q.text = ''; q.since = Date.now(); q.reads = 0; q.label = false; q.sn = false; }; // xong một tem thì tính lại từ đầu
+const fresh = q => { q.opts = []; q.vong = 0; if (($('hits').dataset.k || '').startsWith('so:')) { $('hits').textContent = ''; $('hits').dataset.k = ''; } q.cat = 0; q.gan = false; q.text = ''; q.since = Date.now(); q.reads = 0; q.label = false; q.sn = false; }; // xong một tem thì tính lại từ đầu
 // Số đáng tin tới mức không cần xem lại: hai lần đọc ra như nhau và không có chữ dễ nhầm với số
 const clear = v => !/[OIQ]/.test(v);
 /* Mỗi khung hình đọc ra một số là một phiếu. Số rõ thì hai phiếu là chụp, càng mờ càng cần nhiều phiếu giống nhau. Các phiếu sau chỉ đọc lại đúng chỗ vừa thấy số nên rất nhanh */
@@ -389,10 +390,13 @@ async function docLai(c, b) {
   }); return best;
 }
 async function autoStep() {
-  const q = Q, nho = KH.nho; let c = grab(60, true), th = gray(c); const n = nho ? trongKhung(c) : c, tn = nho ? gray(n) : th, steady = diff(th, q.prev) < 12, alive = () => stream && auto && q === Q && KH.nho === nho && !KH.keo && $('pick').hidden && $('chon').hidden && $('rule').hidden; q.prev = th;
+  const q = Q, nho = KH.nho; let c = grab(60, true), th = gray(c); const dai = nho ? trongKhung(c) : c, tn = nho ? gray(dai) : th, steady = diff(th, q.prev) < 12, alive = () => stream && auto && q === Q && KH.nho === nho && !KH.keo && $('pick').hidden && $('chon').hidden && $('rule').hidden; q.prev = th;
   if (q.done && diff(tn, q.done) >= (nho ? 9 : 14)) q.done = null; // tem cũ đã rời khung: hai máy cùng loại có tem gần giống hệt nhau nên không so với ảnh cũ nữa
   if (diff(th, q.ref) >= 14) { q.ref = th; q.refAt = Date.now(); q.reads = Math.min(q.reads, 3); } // hình đổi: đọc lại ít nhất một lần, có thể chỉ do rung tay
   if (!steady || q.done) return;
+  // Khung nhỏ chỉ là một dải ngang: tem nghiêng hay nằm dọc thì hai đầu số bị cắt cụt. Lượt trước không ra số thì lượt này nhìn cả vùng rộng, vẫn chỉ lấy số có tâm nằm trong khung
+  const rong = nho && q.hep % 2 === 1, n = rong ? Object.assign(c, { goc: { x: 0, y: 0 }, khung: khungTren(c) }) : dai; q.hep++;
+  const cut_ = b => { if (!nho || rong) return false; const [, y] = Dong.turn(b.u, b.v, -b.a), h = (b.th || b.h / 1.9) * 1.2, d = Math.abs(Math.sin(b.a)) * b.w / 2; return (n.goc.y > 0 && y - d < n.goc.y + h) || (n.goc.y + n.height < c.height && y + d > n.goc.y + n.height - h); };
   const L = q.L; let text = '', rot = 0, sure = 0, spot = null, cut = null, all = null; L.tried++;
   // Đổi khung tìm thấy trên phần trong khung nhỏ (n) về khung hình lớn (c)
   const ve = b => { const g = Dong.goc(b, n); if (!nho) return g; const [x, y] = Dong.turn(g.u, g.v, -g.a), [u, v] = Dong.turn(x + n.goc.x, y + n.goc.y, g.a); return Object.assign(g, { src: c, u, v }); };
@@ -415,12 +419,13 @@ async function autoStep() {
   }
   // Chữ khác hẳn lần trước mới là sang tem khác, lúc đó đếm lại từ đầu
   if (!q.text || !alike(q.text, text)) { if (q.text) L.dem = {}; fresh(q); q.text = text; } else q.text = (q.text + ' ' + text).slice(-1500);
-  q.reads++; if (Serial.hasKey(text)) q.sn = true;
+  q.reads++; if (Serial.hasKey(text)) { q.sn = true; if (!rong) q.gan = true; } // gan: nhãn nằm ngay trong khung, không phải ở chỗ khác trên tem
   const K = Serial.rank(text), t = K.find(x => x.s === 90), k0 = !t && K.find(x => x.s >= 40 && (!q.sn || x.tin)), nhanTen = all && all.hit ? all.hit.ten === 'Serial Number' : !!t; let v = all && all.hit ? all.hit.v : nho && !spot ? '' : (t || k0 || {}).v;
   const named = nhanTen || (!!Serial.loai(v) && !Serial.saiKhuon(v)); // đầu số đã biết và đúng khuôn thì chắc là số seri, không cần thấy nhãn cùng dòng
   if (v || Serial.looksLabel(text)) q.label = true; else q.held = ''; // tem cũ đã rời khung hẳn
+  if (v && spot && nho && !rong && Math.abs(Math.sin(spot.a)) > .1 && (cut_(spot) || Serial.saiKhuon(v)) && !(Serial.loai(v) && !Serial.saiKhuon(v)) && ++q.cat <= 4) { q.hep = 1; return; } // số cụt đầu: nhìn rộng ngay lượt sau
   if (v) {
-    if (v === q.last && S.recs.some(r => r.serial === v || r.guess === v)) { q.done = tn; return hint('Đã chụp, đưa máy tiếp theo vào'); } // vẫn là số vừa chụp
+    q.hep = 0; if (v === q.last && S.recs.some(r => r.serial === v || r.guess === v)) { q.done = tn; return hint('Đã chụp, đưa máy tiếp theo vào'); } // vẫn là số vừa chụp
     for (let i = 0, hut = 0; ;) {
       if (skipping([v])) return; if (spot && oMep(spot, c)) { L.dem = {}; return hint('Số bị cắt ở mép, đưa cả dòng số vào khung'); } hug(spot, c); const co = S.recs.some(r => r.serial === v) || twin(v, false), b = boPhieu(L, v, sure, named), pic = () => cut && Dong.draw(cut);
       if (b.n >= b.can) {
@@ -438,7 +443,7 @@ async function autoStep() {
   if (q.held && alike(q.held, text)) { q.held = (q.held + ' ' + text).slice(-3000); return hint('Tem này đã chụp, đưa máy tiếp theo vào'); }
   const la = nho && all && all.L[0]; if (la && la.ten && !['Serial Number', 'Service Tag'].includes(la.ten)) { gomSo(q, all, c); return hint(`Số này là ${la.ten}. Đưa khung sang số seri`); }
   if (all && gomSo(q, all, c)) return hint(Serial.rule.pre.length ? `Chưa thấy số ${dauSo()} Chạm vào số cần lấy` : 'Chạm vào số cần lấy');
-  hint(q.sn ? 'Thấy dòng Serial Number nhưng số còn mờ, đưa gần hơn' : nho || Serial.rule.only || !q.label ? moiDua() : 'Thấy tem, đang tìm số');
+  hint(q.gan ? 'Thấy dòng Serial Number nhưng số còn mờ, đưa gần hơn' : nho || Serial.rule.only || !q.label ? moiDua() : 'Thấy tem, đang tìm số');
 }
 /* Bấm nhanh: lưu ảnh ngay, đọc seri ở phía sau. Ảnh chưa đọc xong vẫn còn nếu ứng dụng bị tắt giữa chừng. */
 function shoot(c, th, guess, rot, sure, pic, nghi) { // tự chụp ngay khung hình vừa thấy số, đọc kỹ ở phía sau

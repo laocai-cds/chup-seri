@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.20.2 (31/12/2026, bản web)
+
+- Tem nghiêng nhiều hoặc nằm dọc vẫn tự chụp khi dùng khung một dòng: số bị cắt cụt thì máy tự nhìn rộng ra, vẫn chỉ lấy số nằm giữa khung.
+
 ## 1.20.1 (31/12/2026, bản web)
 
 - Tên đơn vị có chữ Đảng ủy ở đầu (Đảng ủy xã, Đảng ủy phường, các đảng ủy cấp tỉnh), cả trong tệp Excel. Ban, văn phòng, Trường Chính trị, Báo giữ nguyên tên.
