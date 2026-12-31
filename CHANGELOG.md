@@ -1,5 +1,12 @@
 # Các phiên bản
 
+## 1.16.0 (31/12/2026)
+
+- Khung chụp nhỏ sẵn từ đầu, vừa một dòng số. Chỉ lấy số nằm trong khung, các số khác trên tem không bị chụp nhầm.
+- Kéo góc khung để co giãn theo ý muốn, cỡ khung được nhớ cho lần sau. Nút Một dòng, Cả tem để đổi nhanh.
+- Đọc nhanh thêm: sau lần thấy số đầu tiên chỉ đọc lại đúng chỗ có số.
+- Số bị cắt ở mép hình thì không chụp, nhắc đưa cả dòng số vào khung.
+
 ## 1.15.0 (31/12/2026)
 
 - Nhận dạng nhanh hơn nhiều: bộ đọc tính bằng WebAssembly SIMD, đọc nhiều dòng cùng lúc, các lần đọc lại chỉ nhìn đúng chỗ vừa thấy số.

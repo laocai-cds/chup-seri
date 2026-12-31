@@ -14,6 +14,7 @@
 <symbol id="i-ref" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></symbol>
 <symbol id="i-go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-keo" viewBox="0 0 24 24"><path d="M5 11V5h6M19 13v6h-6M5 5l14 14"/></symbol>
 <symbol id="i-torch" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></symbol>
 <symbol id="i-merge" viewBox="0 0 24 24"><path d="M6 3v5c0 4 6 4 6 8v5M18 3v5c0 4-6 4-6 8M9 18l3 3 3-3"/></symbol>
 <symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
@@ -71,7 +72,7 @@
 <section id="cam" class="full" hidden>
   <div class="ctop"><button id="camX" aria-label="Đóng camera"><svg class="i"><use href="#i-x"/></svg></button><button id="camUnit"></button><button id="camType" aria-label="Đổi loại thiết bị"></button></div>
   <div id="camTypes" class="tiles" role="group" aria-label="Loại thiết bị" hidden></div>
-  <div id="stage"><video id="vid" playsinline muted autoplay></video><div id="frame"></div><div id="hug" hidden></div><div id="hits"></div><button id="camRule" aria-label="Điều kiện chụp"></button><button id="camZ" aria-label="Phóng to">1×</button></div>
+  <div id="stage"><video id="vid" playsinline muted autoplay></video><div id="frame"></div><div id="hug" hidden></div><div id="keo" role="slider" aria-label="Kéo để co giãn khung chụp" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span id="keoT">Kéo để co giãn</span><i><svg class="i"><use href="#i-keo"/></svg></i></div><div id="hits"></div><div id="camKhung" role="group" aria-label="Cỡ khung chụp"><button data-k="1">Một dòng</button><button data-k="">Cả tem</button></div><div id="camTren"><button id="camRule" aria-label="Điều kiện chụp"></button><button id="camZ" aria-label="Phóng to">1×</button></div></div>
   <div class="cstat"><p id="camHint">Đưa số vào khung</p><div id="saved" hidden><div><b id="savedN" class="mono"></b><small id="savedT"></small></div><button id="savedX">Xóa</button></div></div>
   <div class="cambar"><button id="camLast" aria-label="Xem các máy vừa chụp"><svg class="i"><use href="#i-list"/></svg></button><button id="camGo" aria-label="Chụp"></button><button id="camT" aria-label="Bật tắt đèn"><svg class="i"><use href="#i-torch"/></svg></button></div>
 </section>

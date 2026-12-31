@@ -11,8 +11,8 @@
   }
   // Các ô có dáng một chữ cái: tách nền theo độ sáng quanh nó, chịu được bóng và lóa một phần
   const kho = {}, lay = (ten, T, n) => { let b = kho[ten]; if (!b || b.length < n) b = kho[ten] = new T(n); return b; }; // vùng nhớ dùng lại giữa các lần, khỏi cấp phát hàng chục triệu ô mỗi khung hình
-  function boxes(v, W, H, I, light, soft, raw, r) { // raw: ghi thêm mọi mảng chữ, để dò hướng của dòng; r: bán kính lấy nền quanh mỗi điểm
-    r = r || Math.round(W / 36); const S = W + 1, bin = lay('bin', Uint8Array, W * H), out = [], add = soft ? 6 : 10, pc = soft ? .045 : .1;
+  function boxes(v, W, H, I, light, soft, raw, r) { // raw: ghi thêm mọi mảng chữ, để dò hướng của dòng; r: bán kính lấy nền quanh mỗi điểm. Chữ không cao quá một phần sáu khung hình; khung dẹt thì tính như khung có tỉ lệ thường
+    const cao = r ? 1e9 : Math.max(H, W * .6); r = r || Math.round(W / 36); const S = W + 1, bin = lay('bin', Uint8Array, W * H), out = [], add = soft ? 6 : 10, pc = soft ? .045 : .1;
     for (let y = 0; y < H; y++) {
       const a = Math.max(0, y - r) * S, yb = Math.min(H, y + r + 1), b = yb * S, hh = yb - Math.max(0, y - r); let i = y * W;
       if (!y || y === H - 1) { bin.fill(0, i, i + W); continue; } // viền ngoài để trống, lúc loang khỏi phải kiểm biên
@@ -29,7 +29,7 @@
       const w = x1 - x0 + 1, h0 = y1 - y0 + 1; let h = h0, a = 0;
       if (raw && n >= 14 && Math.max(w, h0) >= 7 && Math.max(w, h0) < W * .45) { const A = sxx - sx * sx / n, C = syy - sy * sy / n, Bx = sxy - sx * sy / n, d = Math.hypot(A - C, 2 * Bx), l1 = (A + C + d) / 2 / n, l2 = Math.max(.1, (A + C - d) / 2 / n); raw.push({ cx: x0 + w / 2, cy: y0 + h0 / 2, s: Math.max(w, h0), t: Math.sqrt(l2) * 3.4, long: Math.sqrt(l1 / l2), th: Math.atan2(2 * Bx, A - C) / 2, A: A / n, B: Bx / n, C: C / n }); } // ảnh mờ: nhiều chữ dính thành một mảng dài, tính luôn độ nghiêng của mảng
       if (w > h0 * 2) { a = (sxy - sx * sy / n) / Math.max(1, sxx - sx * sx / n); h = Math.max(4, h0 - Math.abs(a) * w); }
-      if (h >= 8 && h0 <= H * .2 && h <= H * .16 && w <= h * 16 && h <= w * 7 && n >= w * h * (w > h * 2 ? .25 : .14) && (w < h * 2 || (n < w * h * .85 && wavy(v, W, x0, y0, w, h0)))) out.push({ x: x0, y: y0, w, h, a, e: Math.max(1, Math.round(w / h / .75)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
+      if (h >= 8 && h0 <= cao * .2 && h <= cao * .16 && w <= h * 16 && h <= w * 7 && n >= w * h * (w > h * 2 ? .25 : .14) && (w < h * 2 || (n < w * h * .85 && wavy(v, W, x0, y0, w, h0)))) out.push({ x: x0, y: y0, w, h, a, e: Math.max(1, Math.round(w / h / .75)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
     }
     return out;
   }

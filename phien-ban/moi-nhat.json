@@ -1,8 +1,8 @@
 {
- "versionCode": 41,
- "versionName": "1.15.0",
- "path": "1.15.0/ChupSeri.apk",
- "sha256": "2a8a3a69472bce20cffe91936946afe10a2a7e2ab1d59eb20209b550cc478226",
- "size": 6682059,
- "notes": "Nhận dạng nhanh hơn nhiều. Điều kiện chụp nhập được nhiều đầu số, cách nhau bằng dấu phẩy."
+ "versionCode": 42,
+ "versionName": "1.16.0",
+ "path": "1.16.0/ChupSeri.apk",
+ "sha256": "c085983baad3e14cca349536442342089a13108ff1e81b8855a1098c8ce1c177",
+ "size": 6686155,
+ "notes": "Khung chụp nhỏ vừa một dòng số, kéo góc để co giãn theo ý muốn. Đọc nhanh hơn nữa."
 }
