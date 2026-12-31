@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.18.2 (31/12/2026, bản web)
+
+- Hướng dẫn chụp thành 11 bước tuần tự, mỗi bước một ảnh nguyên màn hình, khoanh đỏ chỗ cần chạm. Vuốt ngang hoặc bấm Bước sau để xem.
+
 ## 1.18.1 (31/12/2026, bản web)
 
 - Các bước chụp trong mục Hướng dẫn rút còn 5 bước, mỗi bước một ảnh màn hình.

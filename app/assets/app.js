@@ -909,7 +909,13 @@ $('bFuse').onclick = fuseAll;
 $('fMerge').onchange = e => { const f = [...e.target.files]; e.target.value = ''; mergeFiles(f); };
 $('fXls').onchange = e => { const f = e.target.files[0]; e.target.value = ''; importUnits(f); };
 $('bDef').onclick = async () => { S.units = await (await fetch('units.json')).json(); S.custom = false; await tx('kv', 'readwrite', s => s.delete('units')); if (!S.units.includes(S.unit)) S.unit = ''; render(); };
-$('hdGo').onclick = () => go('vChup'); $('camX').onclick = closeCam; $('camLast').onclick = () => { closeCam(); go('vMay'); }; $('bAll').onclick = () => go('vMay'); $('bNeed').onclick = () => { S.chk = $('bNeed').dataset.k; go('vMay'); }; $('fPic').onclick = () => $('fPic').classList.toggle('big');
+$('hdGo').onclick = () => go('vChup');
+{ // Hướng dẫn: vuốt hoặc bấm để xem từng bước
+  const B = $('buoc'), n = B.children.length, rong = () => B.children[1].offsetLeft - B.children[0].offsetLeft, o = () => B.scrollLeft + B.clientWidth >= B.scrollWidth - 4 ? n - 1 : Math.round(B.scrollLeft / (rong() || 1));
+  const ve = () => { const i = o(); $('bSo').textContent = `${i + 1}/${n}`; $('bTr').disabled = !i; $('bSau').disabled = i === n - 1; }, toi = d => B.scrollTo({ left: (o() + d) * rong(), behavior: 'smooth' });
+  B.onscroll = ve; $('bTr').onclick = () => toi(-1); $('bSau').onclick = () => toi(1); $('bTr').disabled = true;
+}
+ $('camX').onclick = closeCam; $('camLast').onclick = () => { closeCam(); go('vMay'); }; $('bAll').onclick = () => go('vMay'); $('bNeed').onclick = () => { S.chk = $('bNeed').dataset.k; go('vMay'); }; $('fPic').onclick = () => $('fPic').classList.toggle('big');
 // Đổi cỡ khung: nhớ lại cho lần sau, đọc lại từ đầu
 const doiKhung = () => { layoutCam(); unhug(); $('hits').textContent = ''; $('hits').dataset.k = ''; if (Q) { Q.L = label(); Q.ref = null; Q.done = null; fresh(Q); modeHint(); } kv('khung', { nho: KH.nho, w: KH.w, h: KH.h, biet: KH.biet }).catch(() => { }); };
 $('camKhung').onclick = e => { const b = e.target.closest('button'); if (!b || !!b.dataset.k === KH.nho) return; KH.nho = !!b.dataset.k; doiKhung(); };
