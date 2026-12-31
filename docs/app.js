@@ -258,7 +258,7 @@ function chips(list, via) {
   list.slice(0, 4).forEach(v => { const b = el('button', 'mono', v); b.onclick = () => { if (!stream) return; if (S.recs.some(r => r.serial === v)) return accept(v, via, false, grab(20), []); autoSave(v, via, false, grab(20)); }; $('hits').append(b); });
 }
 async function autoSave(v, via, flag, c, note) {
-  const s = canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)), r = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: Date.now(), unit: S.unit, type: S.type, serial: v, model: '', user: '', note: note || '', via, check: flag, photo: s.toDataURL('image/jpeg', .72) };
+  const s = canvas(c, 0, 0, c.width, c.height, Math.min(1100, c.width)), r = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: Date.now(), unit: S.unit, type: S.type, serial: v, who: S.who, model: '', user: '', note: note || '', via, check: flag, photo: s.toDataURL('image/jpeg', .72) };
   Q.last = v; Q.done = gray(c); Q.L = label(); fresh(Q); S.recs.push(r); // ghi nhận ngay để lượt quét sau không lưu trùng
   try { await keep(x => x.put(r)); } catch (e) { S.recs = S.recs.filter(x => x !== r); Q.last = ''; beep(false); return hint('Không lưu được, bộ nhớ máy có thể đã đầy'); }
   Q.n++; Q.rec = r; Q.ids.push(r.id); shutter(); $('hits').textContent = ''; $('frame').classList.add('ok'); setTimeout(() => $('frame').classList.remove('ok'), 700);
@@ -323,7 +323,7 @@ function shoot(c, th, guess, rot, sure) { // tự chụp ngay khung hình vừa 
 }
 async function snap(c0, more) {
   if (!stream || !$('vid').videoWidth) return; const c = c0 && c0.getContext ? c0 : grab(60), s = canvas(c, 0, 0, c.width, c.height, Math.min(1800, c.width)), q = Q;
-  const r = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: Date.now(), unit: S.unit, type: S.type, serial: '', model: '', user: '', note: '', via: 'Chưa đọc được', check: true, wait: true, photo: s.toDataURL('image/jpeg', .86) }; if (more) Object.assign(r, more);
+  const r = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: Date.now(), unit: S.unit, type: S.type, serial: '', who: S.who, model: '', user: '', note: '', via: 'Chưa đọc được', check: true, wait: true, photo: s.toDataURL('image/jpeg', .86) }; if (more) Object.assign(r, more);
   if (!more) { $('cam').classList.add('flash'); setTimeout(() => $('cam').classList.remove('flash'), 90); shutter(); }
   S.recs.push(r); try { await keep(x => x.put(r)); } catch (e) { S.recs = S.recs.filter(x => x !== r); beep(false); return hint('Không lưu được, bộ nhớ máy có thể đã đầy'); }
   q.n++; q.rec = r; q.ids.push(r.id); banner(`Máy thứ ${q.n}`, 'Đang đọc số seri'); camUnit(); render(); readQueue();
@@ -426,7 +426,7 @@ async function save(next) {
   const d = dup(); if (d && F.rec && !await ask(`Seri ${serial} đã có ở ${short(d.unit)}. Gộp máy đang sửa vào máy đó, còn một dòng?`, 'Gộp')) return;
   const t = !d && formTwin(); if (t && !(F.rec && F.rec.serial === serial) && !await ask(`Seri ${serial} gần giống ${t.serial} đã có ở ${short(t.unit)}. Đây có đúng là máy khác không?`, 'Đúng, lưu máy này', 'Xem lại')) return;
   if (!F) return;
-  const old = F.rec, r = { id: old ? old.id : Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: old ? old.at : Date.now(), unit: F.unit, type: $('iType').value, serial, model: $('iModel').value.trim(), user: $('iUser').value.trim(), note: $('iNote').value.trim(), via: F.via, photo: F.photo, check: false, who: old && old.who, times: old && old.times };
+  const old = F.rec, r = { id: old ? old.id : Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: old ? old.at : Date.now(), unit: F.unit, type: $('iType').value, serial, model: $('iModel').value.trim(), user: $('iUser').value.trim(), note: $('iNote').value.trim(), via: F.via, photo: F.photo, check: false, who: old && old.who || S.who, times: old && old.times };
   if (d) {
     try { await fuseIn(d, r, old); } catch (e) { return toast('Không lưu được, bộ nhớ máy có thể đã đầy'); }
     closeForm(); render(); toast(fusedMsg(serial, d, r.unit)); if (next && !old) openCam(); return;
@@ -610,10 +610,10 @@ const GS_URL = 'https://script.google.com/macros/s/AKfycbytcd0V1Fhdm_G696qO1deTo
 const gsRow = r => ({ id: r.id, donVi: cap(short(r.unit)), loai: r.type, model: r.model || '', seri: r.serial, nguoiDung: r.user || '', ghiChu: r.note || '', cachDoc: r.via + (r.check ? ', cần xem lại' : ''), luc: r.at, nguoiChup: r.who || S.who || '' });
 const GS = { all: [], todo: [], sent: {}, del: [], ma: '', auto: true, busy: false, ready: false, wait: 0, t: 0, st: '', at: 0, thieu: 0 };
 const gsList = () => { GS.all = S.recs.filter(r => r.serial && !r.wait && r.unit).sort((a, b) => a.at - b.at).map(gsRow); GS.todo = GS.all.filter(m => GS.sent[m.id] !== JSON.stringify(m)); };
-async function gsBoot() { if (!GS_URL) return; GS.sent = await kv('gsSent') || {}; GS.del = await kv('gsDel') || []; GS.ma = await kv('gsMa') || ''; GS.auto = await kv('gsAuto') !== false; GS.ready = true; render(); gsKick(3000); setTimeout(gsProbe, 1500); }
+async function gsBoot() { if (!GS_URL) return; GS.sent = await kv('gsSent') || {}; GS.del = await kv('gsDel') || []; GS.ma = await kv('gsMa') || ''; GS.auto = await kv('gsAuto') !== false; GS.ready = true; render(); if (S.who && S.recs.some(r => !r.who)) setWho(S.who); gsKick(3000); setTimeout(gsProbe, 1500); }
 // Dòng trạng thái cạnh chữ Vừa chụp
 function gsState(t) {
-  if (t !== undefined) GS.st = t; if (!GS.ready) return; gsList(); const n = GS.todo.length, b = $('gsS'); $('gsBar').hidden = !!GS.ma || !S.recs.length; b.hidden = !$('gsBar').hidden; b.className = 'link gss' + (GS.st && !GS.busy ? ' bad' : '');
+  if (t !== undefined) GS.st = t; if (!GS.ready) return; gsList(); const n = GS.todo.length, b = $('gsS'); $('gsBar').hidden = !!(GS.ma && S.who) || !S.recs.length; $('gsBarT').textContent = GS.ma ? 'Chưa có tên người chụp' : 'Chưa lưu lên Google'; $('gsBarN').textContent = GS.ma ? 'Bấm để nhập tên, tự ghi vào từng máy' : 'Bấm để nhập tên và mã gửi, chỉ một lần'; b.hidden = !GS.ma && !$('gsBar').hidden; b.className = 'link gss' + (GS.st && !GS.busy ? ' bad' : '');
   b.textContent = !GS.ma ? 'Bật tự lưu Google' : GS.busy ? 'Đang lưu lên Google…' : GS.st ? GS.st + (n ? `, còn ${n} máy` : '') : n ? (GS.auto ? `Chờ lưu ${n} máy` : `${n} máy chưa gửi`) : GS.thieu ? `Bảng thiếu ${GS.thieu} máy, gửi lại` : GS.all.length ? `Đã lưu ${GS.all.length} máy lên Google` : 'Tự lưu Google: bật';
 }
 // Mỗi lần ghi hoặc xóa máy đều qua đây. Chỉ đặt một hẹn giờ để nhiều ảnh chụp sát nhau đi chung một lượt
@@ -657,10 +657,19 @@ function gsPlan() {
   gsList(); const no = S.recs.length - GS.all.length, n = GS.todo.length; $('gsGo').textContent = !GS.all.length ? 'Lưu mã' : n ? `Gửi ${n} máy` : 'Gửi lại toàn bộ';
   $('gsInfo').textContent = (!GS.all.length ? 'Chưa có máy nào có số seri. Lưu mã trước, chụp xong sẽ tự gửi.' : n === GS.all.length ? `${n} máy chưa gửi.` : n ? `${n} máy mới hoặc vừa sửa. ${GS.all.length - n} máy đã gửi trước đó.` : `Cả ${GS.all.length} máy đã gửi.` + (GS.thieu ? ` Bảng đang thiếu ${GS.thieu} máy, bấm Gửi lại toàn bộ để bù.` : '')) + (no ? ` Bỏ qua ${no} ảnh chưa có số seri.` : '');
 }
-function openGs() { gsProbe().then(() => { if (!$('gs').hidden && !GS.busy) gsPlan(); }); $('exp').hidden = true; $('gsMa').value = GS.ma; $('gsAuto').checked = GS.auto; gsPlan(); $('gs').hidden = false; }
+// Tên người chụp ghi vào từng máy lúc chụp. Đổi tên: máy chưa có tên nhận tên mới; máy đã mang tên cũ thì hỏi
+const nameOf = v => v.trim().replace(/\s+/g, ' ').slice(0, 80);
+async function setWho(v) {
+  v = nameOf(v); if (!v || !S.recs) return; const old = S.whoOld || ''; S.who = v; await kv('who', v); const mine = old && plain(old) !== plain(v) ? S.recs.filter(r => r.who === old) : S.recs.filter(r => r.who && r.who !== v && plain(r.who) === plain(v)); S.whoOld = v;
+  const L = S.recs.filter(r => !r.who); if (mine.length && (plain(old) === plain(v) || await ask(`${mine.length} máy đang ghi người chụp là ${old}. Đổi cả các máy đó sang ${v}?`, 'Đổi cả', 'Giữ tên cũ'))) L.push(...mine);
+  if (!L.length) return gsKick(1500); const up = new Map(L.map(r => [r.id, Object.assign({}, r, { who: v })]));
+  try { await keep(s => up.forEach(r => s.put(r))); S.recs = S.recs.map(r => up.get(r.id) || r); render(); gsKick(1500); } catch (e) { console.warn(e); toast('Không lưu được tên vào các máy đã chụp'); }
+}
+function openGs() { $('gsWho').value = S.who; gsProbe().then(() => { if (!$('gs').hidden && !GS.busy) gsPlan(); }); $('exp').hidden = true; $('gsMa').value = GS.ma; $('gsAuto').checked = GS.auto; gsPlan(); $('gs').hidden = false; }
 async function sendGs() {
   const ma = $('gsMa').value.trim(); if (GS.busy) { $('gsInfo').textContent = 'Đang tự lưu, đợi vài giây.'; return; } if (!ma) { $('gsInfo').textContent = 'Nhập mã gửi trước.'; $('gsMa').focus(); return; }
-  gsList(); const L = GS.todo.length ? GS.todo : GS.all; GS.busy = true; ['gsGo', 'gsX', 'gsMa', 'gsAuto'].forEach(x => $(x).disabled = true); let R = null, err = '';
+  if (!nameOf($('gsWho').value)) { $('gsInfo').textContent = 'Nhập tên người chụp trước.'; $('gsWho').focus(); return; } GS.busy = true; await setWho($('gsWho').value);
+  gsList(); const L = GS.todo.length ? GS.todo : GS.all; ['gsGo', 'gsX', 'gsMa', 'gsAuto'].forEach(x => $(x).disabled = true); let R = null, err = '';
   try { $('gsInfo').textContent = 'Đang gửi…'; R = await gsPush(ma, L, n => { if (L.length) $('gsInfo').textContent = `Đang gửi ${n}/${L.length} máy…`; }); GS.ma = ma; await kv('gsMa', ma); await kv('gsAuto', GS.auto = $('gsAuto').checked); GS.wait = 0; GS.st = ''; } catch (e) { console.warn(e); err = e.message; R = e.R; }
   GS.busy = false; ['gsGo', 'gsX', 'gsMa', 'gsAuto'].forEach(x => $(x).disabled = false); gsPlan(); gsState();
   const tail = GS.auto ? ' Từ giờ chụp xong sẽ tự lưu.' : '';
@@ -732,7 +741,7 @@ let camBack = false; // đang chụp mà chuyển ứng dụng: tắt camera cho
 window.appPaused = () => { if (stream) { closeCam(); camBack = true; } }; // hộp xin quyền camera cũng gây tạm dừng, lúc đó chưa có stream
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.v));
 $('bUnit').onclick = () => pickUnit(setUnit); $('bAuto').onclick = () => openCam('auto'); $('camZ').onclick = () => setZoom(zoom >= 3 ? 1 : zoom + 1); $('camType').onclick = () => { $('camTypes').hidden = !$('camTypes').hidden; };
-$('expWho').oninput = e => { S.who = e.target.value.trim().replace(/\s+/g, ' '); kv('who', S.who); $('expName').textContent = 'Tên tệp: ' + fileName(); }; $('savedX').onclick = undoAuto; $('undoB').onclick = undrop; $('camUnit').onclick = () => pickUnit(u => { setUnit(u); if (Q) Q.L = label(); camUnit(); }); $('bHand').onclick = () => S.unit ? openForm({}) : pickUnit(u => { setUnit(u); openForm({}); });
+$('expWho').oninput = e => { S.who = nameOf(e.target.value); kv('who', S.who); $('expName').textContent = 'Tên tệp: ' + fileName(); }; $('savedX').onclick = undoAuto; $('undoB').onclick = undrop; $('camUnit').onclick = () => pickUnit(u => { setUnit(u); if (Q) Q.L = label(); camUnit(); }); $('bHand').onclick = () => S.unit ? openForm({}) : pickUnit(u => { setUnit(u); openForm({}); });
 ['fCam', 'fImg'].forEach(i => { $(i).onclick = e => { if (!S.unit) { e.preventDefault(); pickUnit(setUnit); toast('Chọn đơn vị trước'); } }; $(i).onchange = e => { const f = e.target.files[0]; e.target.value = ''; fromFile(f); }; });
 $('expOnly').onchange = info; $('expFiles').onclick = openFiles; $('flX').onclick = () => { $('files').hidden = true; }; $('vwX').onclick = closeView; $('fOpen').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) viewFile(new Uint8Array(await f.arrayBuffer()), f.name); };
 $('vwSend').onclick = () => { const n = V.name; return sendFile(V.u8, n).then(h => h === 'tải' && howToSend(n)).catch(e => toast('Không gửi được: ' + e.message)); }; $('vwOpen').onclick = () => { try { if (!A) return download(V.u8, V.name); if (!A.openIt) return toast('Cần cập nhật ứng dụng'); native(V.u8, /\.xlsx$/i.test(V.name) ? V.name : V.name + '.xlsx'); const e = A.openIt(); if (e) toast('Không mở được: ' + e); } catch (e) { toast('Không mở được: ' + e.message); } };
@@ -749,12 +758,12 @@ $('fDel').onclick = async () => { const r = F.rec; if (!r || !await ask(`Xóa m�
 $('qPick').oninput = drawPick; $('qMay').oninput = () => { shown = 100; render(); }; $('qDv').oninput = render;
 // Làm mới: tải bản mới nếu có rồi mở lại trang. Máy đã chụp nằm trong bộ nhớ nên không mất
 $('bRef').onclick = async () => { if ($('bRef').disabled) return; $('bRef').disabled = true; $('bRef').classList.add('spin'); toast('Đang làm mới…'); try { if (window.newVer && await window.newVer()) return; } catch (e) { console.warn(e); } location.reload(); };
-$('bExcel').onclick = () => { $('toast').classList.remove('on'); info(); $('exp').hidden = false; }; $('expX').onclick = () => { $('exp').hidden = true; }; $('expSend').onclick = () => exportXlsx(true); $('expSave').onclick = () => exportXlsx(false); $('expGs').hidden = !GS_URL; $('expGs').onclick = openGs; $('gsGo').onclick = sendGs; $('gsX').onclick = () => { $('gs').hidden = true; }; $('gsS').onclick = openGs; $('gsBar').onclick = openGs; $('gsAuto').onchange = async () => { if (!GS.ma) return; await kv('gsAuto', GS.auto = $('gsAuto').checked); gsState(); gsKick(1000); }; addEventListener('online', gsWake); document.addEventListener('visibilitychange', () => { if (!document.hidden) { gsWake(); gsProbe(); } }); $('expWho').onchange = () => gsKick();
+$('bExcel').onclick = () => { $('toast').classList.remove('on'); info(); $('exp').hidden = false; }; $('expX').onclick = () => { $('exp').hidden = true; }; $('expSend').onclick = () => exportXlsx(true); $('expSave').onclick = () => exportXlsx(false); $('expGs').hidden = !GS_URL; $('expGs').onclick = openGs; $('gsGo').onclick = sendGs; $('gsX').onclick = () => { $('gs').hidden = true; }; $('gsS').onclick = openGs; $('gsBar').onclick = openGs; $('gsAuto').onchange = async () => { if (!GS.ma) return; await kv('gsAuto', GS.auto = $('gsAuto').checked); gsState(); gsKick(1000); }; addEventListener('online', gsWake); document.addEventListener('visibilitychange', () => { if (!document.hidden) { gsWake(); gsProbe(); } }); $('expWho').onchange = e => setWho(e.target.value); $('gsWho').onchange = e => { if (GS.ma) setWho(e.target.value).then(() => { if (!GS.busy) gsPlan(); }); };
 TYPES.forEach(t => { $('iType').append(new Option(t, t)); });
 (async () => {
   try {
     await open(); const own = await kv('units'); S.custom = !!own; S.units = own || await (await fetch('units.json')).json();
-    S.recs = await tx('rec', 'readonly', s => s.getAll()); S.unit = await kv('unit') || ''; S.who = await kv('who') || ''; if (!S.units.includes(S.unit)) S.unit = '';
+    S.recs = await tx('rec', 'readonly', s => s.getAll()); S.unit = await kv('unit') || ''; S.who = S.whoOld = await kv('who') || ''; if (!S.units.includes(S.unit)) S.unit = '';
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) { console.warn(e); toast(/quota/i.test(e && e.name || '') ? 'Điện thoại gần hết chỗ. Giải phóng bớt rồi mở lại, dữ liệu cũ vẫn còn nguyên' : 'Không mở được bộ nhớ ứng dụng. Hãy đóng hẳn rồi mở lại'); }
   render(); if (db) gsBoot().catch(e => console.warn(e)); await restoreDraft();

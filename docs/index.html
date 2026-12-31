@@ -36,7 +36,7 @@
     <div id="types" class="tiles" role="group" aria-label="Loại thiết bị"></div>
   </section>
   <button id="bAuto" class="shoot"><svg class="i"><use href="#i-scan"/></svg><span><b>Tự động chụp liên tiếp</b><small>Nhìn thấy số là chụp ngay</small></span></button>
-  <button id="gsBar" class="need gsbar" hidden><svg class="i"><use href="#i-xls"/></svg><span><b>Chưa lưu lên Google</b><small>Bấm để nhập mã gửi, chỉ một lần</small></span><svg class="i go"><use href="#i-go"/></svg></button>
+  <button id="gsBar" class="need gsbar" hidden><svg class="i"><use href="#i-xls"/></svg><span><b id="gsBarT">Chưa lưu lên Google</b><small id="gsBarN"></small></span><svg class="i go"><use href="#i-go"/></svg></button>
   <button id="bNeed" class="need" hidden><svg class="i"><use href="#i-warn"/></svg><span id="needT"></span><svg class="i go"><use href="#i-go"/></svg></button>
   <div class="hrow"><h2>Vừa chụp</h2><button id="gsS" class="link gss" hidden></button><button id="bAll" class="link">Xem tất cả</button></div>
   <div id="recent" class="list"></div>
@@ -119,7 +119,8 @@
 <section id="gs" class="dim" hidden><div class="card">
   <h2>Gửi lên Google Trang tính</h2><p id="gsInfo" role="status"></p>
   <p class="fname">Bảng nhận đơn vị, loại máy, hãng, số seri, người sử dụng, ghi chú, người chụp và thời gian. Không gửi ảnh.</p>
-  <label class="cap" for="gsMa">Mã gửi</label><input id="gsMa" type="password" placeholder="Hỏi người quản lý bảng" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <label class="cap" for="gsWho">Người chụp</label><input id="gsWho" placeholder="Họ và tên" autocomplete="name" autocapitalize="words">
+  <label class="cap" for="gsMa">Mã gửi</label><input id="gsMa" type="text" placeholder="Hỏi người quản lý bảng" autocomplete="off" autocapitalize="off" spellcheck="false">
   <label class="chk"><input type="checkbox" id="gsAuto" checked> Tự động lưu sau mỗi lần chụp</label>
   <button id="gsGo" class="btn pri wide">Gửi</button>
   <button id="gsX" class="btn plain wide">Đóng</button>

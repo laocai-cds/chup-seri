@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.11.0 (31/12/2026)
+
+- Tên người chụp nhập một lần, tự ghi vào từng máy ngay lúc chụp và tự lên Google Trang tính. Máy đã chụp trước đó chưa có tên thì được ghi bù.
+- Mã gửi hiện rõ khi gõ.
+- Đổi tên người chụp thì hỏi có đổi cả các máy cũ hay không.
+
 ## 1.10.4 (31/12/2026)
 
 - Chưa nhập mã gửi thì hiện nút xanh lớn "Chưa lưu lên Google" ngay trên màn hình chính.

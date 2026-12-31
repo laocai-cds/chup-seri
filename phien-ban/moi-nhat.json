@@ -1,8 +1,8 @@
 {
- "versionCode": 36,
- "versionName": "1.10.4",
- "path": "1.10.4/ChupSeri.apk",
- "sha256": "bd668c83f45a7b3c09c9d92f9cf67aaa5caf18786f457bb8cd7a323abeedf8c0",
+ "versionCode": 37,
+ "versionName": "1.11.0",
+ "path": "1.11.0/ChupSeri.apk",
+ "sha256": "5f2e3cf359cbacefbcbecb4b208dc7b5b83e54ca6c49edc8311ddc58836759f7",
  "size": 6661579,
- "notes": "Nút lớn nhắc bật lưu lên Google. Không chụp nhầm số tổng đài."
+ "notes": "Tên người chụp tự ghi vào từng máy và tự lên Google Trang tính."
 }
