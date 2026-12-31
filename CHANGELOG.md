@@ -1,5 +1,12 @@
 # Các phiên bản
 
+## 1.14.0 (31/12/2026)
+
+- Khung ngắm tự co lại ôm sát dòng số vừa thấy. Ảnh lưu được nắn thẳng và chỉ còn phần có dòng số đã lấy.
+- Bấm nút chụp, hoặc tem không có số đúng điều kiện: hiện hết các dòng số trên tem để chạm chọn, kèm tên nhãn của từng số.
+- Điều kiện chụp đặt riêng cho từng loại máy: máy tính để bàn lấy Serial Number bắt đầu bằng A0081, máy in, máy scan và loại khác lấy số sau Serial Number, SER. NO., SN.
+- Bộ đọc học thêm kiểu chữ vuông mảnh của tem Thánh Gióng. Số dạng A0081 thì phần sau đều là chữ số, 0 không còn bị đọc thành O.
+
 ## 1.13.0 (31/12/2026)
 
 - Chỉ tự chụp số ở dòng Serial Number (hoặc S/N) và bắt đầu bằng A0081. Bấm nhãn ở góc trên màn hình camera để đổi phần đầu của số hoặc tắt điều kiện.

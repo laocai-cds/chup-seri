@@ -1,15 +1,24 @@
 /* Tìm số seri trong chữ đọc được trên tem. */
 (function (g) {
-  const KEY = /(?:\bS\s?[\/\\|]\s?N\b|\bSN\b|\bSSN\b|\bSER[I1L|][A4][L1I|](?:[\s.\-]*(?:NUM[B8]ER|NUM|NO|N[°º]))?\b|\bSERVICE\s*TAG\b|\bSỐ\s*(?:SERI|MÁY)\b)/i;
+  const KEY = /(?:\bSER[.,:]{0,2}\s?N[O0º°Q][.,:]?(?![A-Z0-9])|\bS\s?[\/\\|]\s?N\b|\bSN\b|\bSSN\b|\bSER[I1L|][A4][L1I|](?:[\s.\-]*(?:NUM[B8]ER|NUM|NO|N[°º]))?\b|\bSERVICE\s*TAG\b|\bSỐ\s*(?:SERI|MÁY)\b)/i;
   const NOT = /(?:\bP\s?[\/\\|]\s?N\b|\bPN\b|\bPART\b|\bPROD(?:UCT)?\b|\bMODEL\b|\bMAC\b|\bMTM\b|\bTYPE\b|\bREV\b|\bFCC\b|\bUUID\b|\bIMEI\b|\bINPUT\b|\bOUTPUT\b|\bEXPRESS\b|\bREG\b|\bDATE\b|\bBATCH\b|\bC[AO]{0,2}DE\b|\bHOTLINE\b|\bISO\b|\bPAR?T\s*N)/i;
   const MAC = /^(?:[0-9A-F]{2}[:-]?){5}[0-9A-F]{2}$/i;
   // Nhãn đúng nghĩa số seri: Serial Number, Serial No, S/N. Chịu được vài chữ đọc nhầm
-  const SER = /(?:\bSER[I1L|][A4][L1I|](?:[\s.\-]*(?:NUM[B8]ER|NUM|NO|N[°º]))?\b|\bS\s?[\/\\|]\s?N\b|\bSN\b|\bSSN\b|\bSỐ\s*SERI\b)/i;
+  const SER = /(?:\bSER[.,:]{0,2}\s?N[O0º°Q][.,:]?(?![A-Z0-9])|\bSER[I1L|][A4][L1I|](?:[\s.\-]*(?:NUM[B8]ER|NUM|NO|N[°º]))?\b|\bS\s?[\/\\|]\s?N\b|\bSN\b|\bSSN\b|\bSỐ\s*SERI\b)/i;
   // Điều kiện chụp: only = chỉ lấy số có dòng Serial Number; pre = phần đầu bắt buộc của số, ví dụ A0081
   // Phần đầu đã biết trước thì các chữ nhìn giống nhau coi là một: 0 với O, D, C; 8 với B...
   const LOOK = ['0OQDCGU', '1ILTJ', '8BS3', '5S', '2Z', '6G', '4A'], same = (a, b) => a === b || !/\d\d/.test(a + b) && LOOK.some(g => g.includes(a) && g.includes(b));
   const starts = (v, pre) => v.length > pre.length && [...pre].every((c, i) => same(v[i], c)) && [...pre].filter((c, i) => v[i] !== c).length <= Math.max(1, pre.length - 2);
-  const rule = { only: true, pre: 'A0081' };
+  // Phần đầu dạng một hai chữ cái rồi toàn số (A0081) thì phần sau cũng là số: O, D, C, Q là số 0, I và L là số 1, B là số 8...
+  const DIG = { O: '0', Q: '0', D: '0', C: '0', U: '0', I: '1', L: '1', T: '1', J: '1', Z: '2', A: '4', S: '5', G: '6', B: '8' };
+  const digits = (t, pre) => { const u = t.replace(/[A-Z]/g, c => DIG[c] || c); return /^[A-Z]{0,2}\d{3,}$/.test(pre) && /^\d+$/.test(u) ? u : t; };
+  // Khớp số với phần đầu bắt buộc. Hai số 0 liền nhau hay bị đếm thừa hoặc thiếu một số: sửa lại nhưng đánh dấu để đọc lại cho chắc
+  function fit(v, pre) {
+    if (starts(v, pre)) return { v: pre + digits(v.slice(pre.length), pre) }; const p = pre.match(/^([A-Z]{0,2})(0{2,})(\d+)$/); if (!p) return null;
+    const m = v.match(new RegExp('^(.{' + p[1].length + '})([0OQDCU]{1,5})(.+)$')); if (!m || [...p[1]].some((c, i) => !same(m[1][i], c)) || Math.abs(m[2].length - p[2].length) !== 1 || m[3].length <= p[3].length || [...p[3]].some((c, i) => !same(m[3][i], c))) return null;
+    return { v: pre + digits(m[3].slice(p[3].length), pre), doan: true };
+  }
+  const rule = { only: true, pre: '' };
   const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\-\/.]/g, '').replace(/^[\-\/.]+|[\-\/.]+$/g, '');
   const fold = s => clean(s).replace(/[OQD]/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2').replace(/G/g, '6');
   const token = (s, sn) => { const m = String(s).toUpperCase().match(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/g) || []; return m.filter(t => /\d/.test(t) && !(MAC.test(t) && (!sn || /[:-]/.test(t)))); };
@@ -39,17 +48,29 @@
   // Dãy 13 số dưới mã vạch bán hàng là mã sản phẩm, máy nào cùng loại cũng giống nhau: không lấy
   const ean = d => /^\d{13}$/.test(d) && [...d].reduce((s, x, i) => s + x * (i % 2 ? 3 : 1), 0) % 10 === 0;
   // Số điện thoại, tổng đài in trên tem bảo hành: chỉ để gợi ý, không tự chụp
-  const phone = v => /^(?:1[89]00\d{4,6}|0[235789]\d{8}|02\d{9}|84[235789]\d{8})$/.test(v.replace(/[\-.]/g, ''));
+  const tel = v => /^(?:1[89]00\d{4,6}|0[235789]\d{8}|02\d{9}|84[235789]\d{8})$/.test(v);
+  const phone = v => { v = v.replace(/[\-.]/g, ''); return tel(v) || (v.replace(/\D/g, '').length >= 7 && tel(v.replace(/[A-Z]/g, c => DIG[c] || c))); }; // đọc nhầm một hai chữ vẫn nhận ra
+  // Các dãy số trên một dòng chữ, kèm tên nhãn đứng trước nó, để người dùng chọn. bare: nhãn đứng một mình, số nằm chỗ khác
+  const TEN = [[SER, 'Serial Number'], [/\bSERVICE\s*TAG\b/i, 'Service Tag'], [/\bP\s?[\/\\|]\s?N\b|\bPN\b|\bPA?R?T\s*N\w+|\bPART\b/i, 'Part Number'], [/\bC[AO]{0,2}DE\b/i, 'Code'], [/\bMODEL\b|\bMTM\b/i, 'Model'], [/\bIMEI\b/i, 'IMEI'], [/\bHOTL[I1L]NE\b|\bTEL\b|\bPHONE\b|\bMAC\b|\bINPUT\b|\bOUTPUT\b|\bISO\b|\bDATE\b|\bEXPRESS\b|\bFCC\b/i, '-']];
+  const plainNum = v => { const d = v.replace(/\D/g, '').length; return v.length >= 5 && v.length <= 24 && d >= 2 && !/^\d+(?:[.,]\d+)?(?:[GTMK]B|[GMK]?HZ|WH?|VAC|VDC|V|M?AH?|KG|MM|CM|DPI|RPM)$/.test(v) && !/\dV.{0,8}HZ$/.test(v) && !/^[I1L][3579]-?\d{3,5}[A-Z]*$/.test(v) && !/^\d{1,2}[\/.\-]\d{4}[\-.]?$/.test(v) && !/^\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}$/.test(v) && !/^ISO|^DDR|^PSU|^LED|^SSD|^HDD|^RAM|^WIN|[0-9O]GB$|[0-9O]TB$|GHZ$|PRO$/.test(v) && !/^\d{4}[:.\-]?20\d\d/.test(v) && !phone(v); };
+  const loose = (v, l) => v.replace(/\D/g, '').length >= 3 && v.length >= l * .45; // số không có nhãn: phải là phần chính của dòng, không phải con số lẫn trong câu
+  function parts(t) {
+    t = String(t || ''); const M = []; TEN.forEach(([re, ten]) => { const g = new RegExp(re.source, 'gi'); for (let m; (m = g.exec(t));) M.push({ i: m.index, e: m.index + m[0].length, ten }); });
+    M.sort((a, b) => a.i - b.i || b.e - a.e); const L = M.filter((m, i) => !M.slice(0, i).some(p => p.e > m.i)), out = [];
+    const take = (a, b, ten) => { let n = 0; for (const m of t.slice(a, b).matchAll(/[A-Z0-9](?:[A-Z0-9\-\/.]{3,28})[A-Z0-9]/gi)) { const v = clean(m[0]); if (/[:]/.test(t[a + m.index + m[0].length] || '') || (MAC.test(m[0]) && /[:-]/.test(m[0]))) continue; if (ten === 'Serial Number' ? v.length >= 5 && /\d/.test(v) : plainNum(v) && (ten || loose(v, t.trim().length))) { out.push({ v: ten === 'Serial Number' ? zero(v) : v, ten: ean(v) && ten !== 'Serial Number' ? 'Mã sản phẩm' : ten, i: a + m.index, e: a + m.index + m[0].length }); n++; if (ten) break; } } return n; };
+    take(0, L.length ? L[0].i : t.length, ''); L.forEach((m, k) => { const b = L[k + 1] ? L[k + 1].i : t.length; if (m.ten === '-') return; if (!take(m.e, b, m.ten)) out.push({ bare: true, ten: m.ten, i: m.i, e: m.e }); });
+    return out;
+  }
   /** Chỉ lấy phần số, chắc nhất đứng đầu: 90 số sau nhãn S/N, 50 số dài không có nhãn, còn lại chỉ để gợi ý. */
   function rank(text) {
     const res = fromText(text).filter(t => t.s === 90 || !ean(t.v));
     res.forEach(x => { if (x.s < 40 && !phone(x.v) && x.v.length >= 8 && x.v.replace(/\D/g, '').length >= 5 && !/[.\/]/.test(x.v)) x.s = 50; });
     // Số không đạt điều kiện chỉ để gợi ý khi nhập tay, không tự chụp
-    res.forEach(x => { if (rule.only && !x.ser) x.s = Math.min(x.s, 12); if (rule.pre) { const n = rule.pre.length; if (starts(x.v, rule.pre)) x.v = rule.pre + x.v.slice(n); else { x.off = x.s >= 40; x.s = Math.min(x.s, 12); } } });
+    res.forEach(x => { const hop = rule.pre && fit(x.v, rule.pre); if (hop && !x.ser && rule.pre.length >= 4 && x.src === 'Chữ trên tem') x.s = 50; else if (rule.only && !x.ser) x.s = Math.min(x.s, 12); if (rule.pre) { if (hop) { x.v = hop.v; x.doan = !!hop.doan; } else { x.off = x.s >= 40; x.s = Math.min(x.s, 12); } } });
     const seen = {};
     return res.sort((a, b) => b.s - a.s).filter(x => { const k = fold(x.v); if (seen[k]) return false; return seen[k] = 1; }).slice(0, 6);
   }
   // Có vẻ là tem máy: có nhãn S/N, P/N, Model... hoặc tên hãng. Để không tự chụp giấy tờ, mặt bàn
   const looksLabel = t => { t = String(t || ''); return KEY.test(t) || NOT.test(t) || /\b(?:DELL|LENOVO|THINK(?:PAD|CENTRE)|ASUS|ACER|SAMSUNG|CANON|EPSON|BROTHER|FUJITSU|TOSHIBA|VIEWSONIC|PLUSTEK|KODAK)\b/i.test(t); };
-  g.Serial = { rule, alone, zero, bareSN: t => { const k = String(t || '').match(SER); return !!k && !token(String(t).slice(k.index + k[0].length).split(NOT)[0], 1).length; }, hasKey: t => KEY.test(String(t || '')), looksLabel, rank, fromText, clean, fold };
+  g.Serial = { parts, rule, alone, zero, bareSN: t => { const k = String(t || '').match(SER); return !!k && !token(String(t).slice(k.index + k[0].length).split(NOT)[0], 1).length; }, hasKey: t => KEY.test(String(t || '')), looksLabel, rank, fromText, clean, fold };
 })(typeof window === 'undefined' ? globalThis : window);

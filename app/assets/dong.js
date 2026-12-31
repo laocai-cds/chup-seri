@@ -103,9 +103,16 @@
     }
     return out;
   }
+  // Vẽ lại một vùng của ảnh gốc cho chữ nằm ngang. a: góc của dòng chữ; u, v: tọa độ trong hệ trục đã xoay; z: độ phóng
+  const view = (src, a, u0, v0, u1, v1, z) => { const o = mk(Math.max(8, Math.round((u1 - u0) * z)), Math.max(8, Math.round((v1 - v0) * z))), x = ctx(o); x.fillStyle = '#8a8a8a'; x.fillRect(0, 0, o.width, o.height); x.imageSmoothingQuality = 'high'; x.scale(z, z); x.translate(-u0, -v0); x.rotate(-a); x.drawImage(src, 0, 0); return o; };
+  const turn = (x, y, a) => [x * Math.cos(a) + y * Math.sin(a), -x * Math.sin(a) + y * Math.cos(a)];
   const weigh = L => L.reduce((s, l) => s + l.n * l.n, 0);
   /** find(ảnh) → { canvas, rot, n } : rot là 0 hoặc 90, còn ngược hay xuôi thì phải đọc thử mới biết. Không có dòng nào thì trả về null */
-  g.Dong = { find(c, spin) {
+  g.Dong = { view, turn,
+    // Vùng quanh dòng đã cắt, tính theo chiều cao chữ, gốc ở giữa dòng: [trái, trên, phải, dưới]
+    box: (q, flip, r) => { const a = q.a + (flip ? Math.PI : 0), [u, v] = turn(q.cx, q.cy, a), h = q.h; return { src: q.src, a, u: u + (r[0] + r[2]) / 2 * h, v: v + (r[1] + r[3]) / 2 * h, w: (r[2] - r[0]) * h, h: (r[3] - r[1]) * h, th: h }; },
+    draw: b => view(b.src, b.a, b.u - b.w / 2, b.v - b.h / 2, b.u + b.w / 2, b.v + b.h / 2, Math.min(1100 / b.w, Math.max(1, 30 / (b.th || 20)))),
+    find(c, spin) {
     let win = null; const k = Math.min(1, 900 / Math.max(c.width, c.height));
     const small = s => { const t = mk(Math.round(s.width * k), Math.round(s.height * k)), x = ctx(t); x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, t.width, t.height); return t; };
     const pool = []; const t0 = small(c), take = (L, w, s, rot) => { if (L.length && (!win || w > win.w)) win = { L, w, s, k, rot }; };
@@ -121,7 +128,7 @@
     const L = list, P = 12, R = L.map(l => { const z = TH / l.h; return { l, z, w: Math.min(one ? 900 : 1500, Math.ceil((l.len + l.h * (one ? 1.8 : 2.6)) * z)), h: one ? 32 : Math.ceil(l.h * 1.7 * z) }; });
     const o = mk(Math.max(...R.map(r => r.w)) + 40, R.reduce((s, r) => s + r.h + P, P)), x = ctx(o); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); let y = P;
     for (const r of R) {
-      const t = mk(r.w, r.h), u = ctx(t); u.imageSmoothingQuality = 'high'; u.translate(r.w / 2, r.h / 2); u.scale(r.z * K, r.z * K); u.rotate(-r.l.a); u.drawImage(src, -r.l.cx / K, -r.l.cy / K); if (one) t.geo = { cx: r.l.cx / K, cy: r.l.cy / K, h: r.l.h / K, len: r.l.len / K, a: r.l.a, src };
+      const t = mk(r.w, r.h), u = ctx(t); u.imageSmoothingQuality = 'high'; u.translate(r.w / 2, r.h / 2); u.scale(r.z * K, r.z * K); u.rotate(-r.l.a); u.drawImage(src, -r.l.cx / K, -r.l.cy / K); if (one) t.geo = { cx: r.l.cx / K, cy: r.l.cy / K, h: r.l.h / K, len: r.l.len / K, a: r.l.a, light: r.l.light, src };
       const im = u.getImageData(0, 0, r.w, r.h), d = im.data, q = new Array(256).fill(0); for (let i = 0; i < d.length; i += 4) { const v = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8; d[i] = r.l.light ? 255 - v : v; q[d[i]]++; }
       const n = d.length / 4; let lo = 0, hi = 255, a = 0; while ((a += q[lo]) < n * .03) lo++; a = 0; while ((a += q[hi]) < n * .35) hi--; const f = 255 / Math.max(25, hi - lo);
       for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, (d[i] - lo) * f)); for (let i = 3; i < d.length; i += 4) d[i] = 255;
@@ -136,12 +143,25 @@
         u.scale(z, z); u.translate(h * 1.5 + q.len / 2, up); u.rotate(-q.a + (flip ? Math.PI : 0)); u.drawImage(q.src, -q.cx, -q.cy);
         const k1 = Math.min(1, 900 / Math.max(w, H)), t1 = mk(Math.round(w * k1), Math.round(H * k1)), y0 = up * z * k1, h1 = h * z * k1, out = []; ctx(t1).drawImage(o, 0, 0, t1.width, t1.height);
         for (const soft of [false, true]) for (const l of scan(t1, false, soft)) if (l.cy > y0 - h1 * .8 && l.h > h1 * .45 && l.h < h1 * 2 && Math.abs(l.a) < .2 && l.cx > h1 * 1.5 && !out.some(p => Math.abs(p.cy - l.cy) < h1 * .5 && Math.abs(p.cx - l.cx) < Math.min(p.len, l.len) * .3)) out.push(l);
-        return out.sort((a, b) => a.cy - b.cy).slice(0, 10).map(l => ({ c: cut([l], 19, true, o, k1), dy: (l.cy - y0) / h1, x: (l.cx - l.len / 2) / h1 }));
+        return out.sort((a, b) => a.cy - b.cy).slice(0, 10).map(l => ({ c: cut([l], 19, true, o, k1), dy: (l.cy - y0) / h1, x: (l.cx - l.len / 2) / h1 - 1.5, len: l.len / h1, h: l.h / h1 }));
       },
       // Ảnh mờ, chữ bị vỡ: lấy góc của các chuỗi ngắn, xoay cả ảnh theo góc đó rồi tìm lại dòng (gom được nhóm số ở xa)
       *more() {
         const A = []; pool.flatMap(p => chains(p.raw, t0.width, 4).map(l => ({ l, light: p.light }))).sort((a, b) => b.l.n - a.l.n).forEach(({ l, light }) => { const d = l.a * 180 / Math.PI; if (A.length < 3 && !A.some(x => Math.abs(((x.d - d + 270) % 180) - 90) < 10)) A.push({ d, light }); });
         for (const { d, light } of A) { const s = spin(c, -d), t = small(s), L = scan(t, light, true).sort((a, b) => b.n - a.n).slice(0, 8).sort((a, b) => a.cy - b.cy); if (L.length) yield { S: L.map(l => cut([l], 19, true, s)), rot: -d }; }
+      },
+      // Cả tem: từ các dòng đã đọc ra chữ, lan sang các dòng ở gần thành một vùng, nắn thẳng, phóng đủ to rồi dò lại cho đủ mọi dòng, kể cả dòng số nhỏ dưới mã vạch
+      sheet(S, P, flip) { // P: điểm tin cậy của từng dòng, 0 là bỏ
+        let I = S.map((t, i) => ({ q: t.geo, p: P[i] })).filter(x => x.q && x.p > 0).sort((a, b) => b.p - a.p); if (!I.length) return null;
+        const q0 = I[0].q, a = q0.a + (flip ? Math.PI : 0), src = q0.src; I = I.filter(x => x.q.src === src && Math.abs(Math.sin(x.q.a - q0.a)) < .14 && Math.cos(x.q.a - q0.a) > 0).map(x => { const [u, v] = turn(x.q.cx, x.q.cy, a); return { u, v, h: x.q.h, w: x.q.len / 2 }; });
+        const G = [I.shift()]; for (let more = true; more;) { more = false; for (let i = I.length; i--;) { const x = I[i]; if (G.some(g => { const h = Math.max(g.h, x.h); return Math.abs(g.v - x.v) < h * 9 && Math.abs(g.u - x.u) < g.w + x.w + h * 14; })) { G.push(x); I.splice(i, 1); more = true; } } }
+        const h = mid(G.map(g => g.h), .5), u0 = Math.min(...G.map(g => g.u - g.w)) - h * 2, u1 = Math.max(...G.map(g => g.u + g.w)) + h * 8, v0 = Math.min(...G.map(g => g.v - g.h / 2)) - h * 3, v1 = Math.max(...G.map(g => g.v + g.h / 2)) + h * 5;
+        const z = Math.min(24 / h, 1500 / (u1 - u0), 1300 / (v1 - v0)), o = view(src, a, u0, v0, u1, v1, z), hz = h * z, out = [];
+        for (const soft of [false, true]) for (const l of scan(o, !!q0.light, soft)) if (l.h > hz * .4 && l.h < hz * 3.2 && Math.abs(l.a) < .16 && !out.some(p => Math.abs(p.cy - l.cy) < Math.max(p.h, l.h) * .6 && Math.abs(p.cx - l.cx) < (p.len + l.len) * .4)) out.push(l);
+        return { pic: o, h: hz, L: out.sort((p, q) => p.cy - q.cy).slice(0, 26).map(l => ({ c: cut([l], 19, true, o, 1), x0: l.cx - l.len / 2, x1: l.cx + l.len / 2, y: l.cy, h: l.h })),
+          // Vùng [x0, y0, x1, y1] của ảnh pic, vẽ lại từ ảnh gốc cho nét; và bốn góc của vùng đó trên ảnh gốc
+          crop: (x0, y0, x1, y1, th) => view(src, a, u0 + x0 / z, v0 + y0 / z, u0 + x1 / z, v0 + y1 / z, Math.min(1100 / ((x1 - x0) / z), Math.max(1, 30 / (th / z)))),
+          spot: (x0, y0, x1, y1) => ({ src, a, u: u0 + (x0 + x1) / 2 / z, v: v0 + (y0 + y1) / 2 / z, w: (x1 - x0) / z, h: (y1 - y0) / z }) };
       },
       strips: () => all.map(l => cut([l], 19, true)), chains: () => pool.flatMap(p => chains(p.raw, t0.width).map(l => ({ l, light: p.light }))).slice(0, 12).map(({ l, light }) => ({ c: cut([Object.assign(l, { light })], 19, true, c), a: l.a * 180 / Math.PI })) };
   } };
