@@ -1,8 +1,8 @@
 {
- "versionCode": 45,
- "versionName": "1.17.1",
- "path": "1.17.1/ChupSeri.apk",
- "sha256": "7b02ce691f45a116b3d1746bb94d8cdd2a96f3da8ae3879fc57f07539df7e4ec",
+ "versionCode": 46,
+ "versionName": "1.17.2",
+ "path": "1.17.2/ChupSeri.apk",
+ "sha256": "9520a3dc5c88e715f1488a5ed4c37a87db34204abe38f92af40bcc9447b960a5",
  "size": 6686155,
- "notes": "Bỏ loại thiết bị Màn hình."
+ "notes": "Thêm đơn vị Công an tỉnh và Bộ Chỉ huy Quân sự tỉnh."
 }

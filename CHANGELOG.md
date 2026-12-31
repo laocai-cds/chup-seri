@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.17.2 (31/12/2026)
+
+- Thêm hai đơn vị: Công an tỉnh Lào Cai, Bộ Chỉ huy Quân sự tỉnh Lào Cai. Tổng cộng 112 đơn vị.
+- Ảnh hiện ra khi gửi link web đã cập nhật theo giao diện mới.
+
 ## 1.17.1 (31/12/2026)
 
 - Bỏ loại thiết bị Màn hình trong ứng dụng và trong bảng tổng hợp Excel. Máy đã lưu loại này chuyển sang Khác, ghi chú giữ chữ Màn hình.
