@@ -1,8 +1,8 @@
 {
- "versionCode": 32,
- "versionName": "1.10.0",
- "path": "1.10.0/ChupSeri.apk",
- "sha256": "092cf25df1a3f7dad3d7783eedee499a7a147eea3981bea323a4635acee4720f",
+ "versionCode": 33,
+ "versionName": "1.10.1",
+ "path": "1.10.1/ChupSeri.apk",
+ "sha256": "53408ce265046a756206a1572a3164e15531cd7ea6c2dabb92a52b510c742fc0",
  "size": 6661579,
- "notes": "Chụp xong tự lưu lên Google Trang tính sau khi nhập mã gửi một lần."
+ "notes": "Bản web có nút cài đặt ngay trên màn hình chính."
 }

@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.10.1 (31/12/2026)
+
+- Bản web có nút Cài đặt ngay trên màn hình chính, kèm hướng dẫn theo từng loại điện thoại.
+
 ## 1.10.0 (31/12/2026)
 
 - Chụp xong tự lưu lên Google Trang tính, sau khi đã nhập mã gửi một lần. Mất mạng thì chờ, có mạng tự gửi tiếp.

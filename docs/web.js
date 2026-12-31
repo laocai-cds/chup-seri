@@ -1,5 +1,5 @@
 'use strict'; // Phần chỉ có ở bản web: chạy ngoại tuyến, cài lên màn hình chính, báo bản mới
-$('ver').textContent = '1.10.0 (web)';
+$('ver').textContent = '1.10.1 (web)';
 if ('serviceWorker' in navigator) {
   const had = !!navigator.serviceWorker.controller; let asked = false, touched = Date.now(); addEventListener('pointerdown', () => { touched = Date.now(); }, true);
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && asked) location.reload(); });
@@ -10,12 +10,19 @@ if ('serviceWorker' in navigator) {
     let at = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - at > 3600e3) { at = Date.now(); reg.update().catch(() => { }); } });
   }).catch(e => console.warn(e));
 }
+/* Dải Cài ứng dụng ngay trên màn hình chính. Bấm là cài nếu trình duyệt cho phép, nếu không thì chỉ từng bước. Bấm dấu × thì dải ẩn, còn nút nhỏ ở cuối trang */
 (() => {
-  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), b = $('bUpd');
-  if (app) return;
-  if (ios) { const p = el('p', 'tip', 'Cài lên iPhone: mở bằng Safari, bấm Chia sẻ, chọn "Thêm vào MH chính". Nên cài để dữ liệu không bị Safari tự xóa.'); b.after(p); return; }
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); b.hidden = false; b.textContent = 'Cài lên màn hình chính'; b.onclick = async () => { e.prompt(); await e.userChoice; b.hidden = true; }; });
-  addEventListener('appinstalled', () => { b.hidden = true; });
+  const UA = navigator.userAgent, app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), b = $('bUpd'); if (app) return;
+  const mem = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } }; let ev = null;
+  const bar = el('div'), t = el('div'), go = el('button', '', 'Cài đặt'), x = el('button', 'x', '×'); bar.id = 'inst'; x.setAttribute('aria-label', 'Ẩn'); t.append(el('b', '', 'Cài ra màn hình'), el('small', '', 'Chạy cả khi mất mạng')); bar.append(t, go, x); $('upd').after(bar);
+  const HOW = /Zalo|FBAN|FBAV|Messenger/i.test(UA) ? `Trang đang mở trong Zalo hoặc Facebook nên chưa cài được.\n\n1. Bấm dấu ⋮ hoặc … ở góc trên.\n2. Chọn Mở bằng trình duyệt.\n3. Bấm Cài đặt lại một lần nữa.`
+    : ios ? 'Cài lên iPhone, iPad:\n\n1. Bấm nút Chia sẻ (ô vuông có mũi tên lên).\n2. Chọn Thêm vào MH chính.\n3. Bấm Thêm.\n\nNên cài trước khi chụp: máy đã chụp trong trình duyệt không tự chuyển sang biểu tượng mới.'
+    : /SamsungBrowser/.test(UA) ? 'Cài trên trình duyệt Samsung:\n\n1. Bấm dấu ☰ ở góc dưới.\n2. Chọn Thêm trang vào, rồi chọn Màn hình chờ.\n3. Bấm Thêm.\n\nNếu đã cài rồi thì mở bằng biểu tượng Chụp Seri Lào Cai trên màn hình.'
+    : 'Cài trên Chrome:\n\n1. Bấm dấu ⋮ ở góc trên.\n2. Chọn Thêm vào màn hình chính hoặc Cài đặt ứng dụng.\n3. Bấm Cài đặt.\n\nNếu đã cài rồi thì mở bằng biểu tượng Chụp Seri Lào Cai trên màn hình.';
+  const show = () => { const off = mem('cs_cai') === '1'; bar.hidden = off; b.hidden = !off; b.textContent = 'Cài ra màn hình'; };
+  const run = async () => { if (!ev) return ask(HOW, 'Đã hiểu', 'Đóng'); const e = ev; ev = null; e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') { bar.hidden = true; b.hidden = true; } };
+  go.onclick = run; b.onclick = run; x.onclick = () => { mem('cs_cai', '1'); show(); }; show();
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; }); addEventListener('appinstalled', () => { bar.hidden = true; b.hidden = true; toast('Đã cài. Mở bằng biểu tượng trên màn hình'); });
 })();
 // Rời trang khi camera đang mở thì tắt camera
 document.addEventListener('visibilitychange', () => { if (document.hidden) window.appPaused(); else window.appResumed(); });
