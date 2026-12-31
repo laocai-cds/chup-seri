@@ -1,8 +1,8 @@
 {
- "versionCode": 54,
- "versionName": "1.20.0",
- "path": "1.20.0/ChupSeri.apk",
- "sha256": "89ac9707708d39977c36214895d209f3242c5a00de452b726ed6bb4fe5844b7e",
- "size": 8616475,
- "notes": "Ảnh số seri tự lên bảng Google, thêm loại thiết bị Switch, chụp nhanh hơn, có mục Hướng dẫn."
+ "versionCode": 57,
+ "versionName": "1.21.0",
+ "path": "1.21.0/ChupSeri.apk",
+ "sha256": "47d583af61ad848446aaa8148f1263e9d565a8ae97de7d0afc46e7144e7425e4",
+ "size": 8788507,
+ "notes": "Dấu tích xanh cho thiết bị và đơn vị đang chọn, tên đơn vị có chữ Đảng ủy, tự chụp được tem nghiêng nhiều"
 }

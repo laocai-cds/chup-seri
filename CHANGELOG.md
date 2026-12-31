@@ -5,6 +5,7 @@
 - Loại thiết bị và đơn vị đang chọn có dấu tích xanh, ở màn hình chính, thanh trên của camera, danh sách đơn vị và phiếu sửa. Chưa chọn đơn vị thì hiện dấu chấm than vàng.
 - Mở danh sách đơn vị là thấy ngay đơn vị đang chọn.
 - Thanh trên của camera hiện hình đơn vị, số máy đã chụp và loại thiết bị.
+- Bản APK gồm cả các thay đổi của bản web 1.20.1 và 1.20.2.
 
 ## 1.20.2 (31/12/2026, bản web)
 
