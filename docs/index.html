@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Chụp số seri máy tính, ghi theo đơn vị và xuất Excel"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:site_name" content="Chụp Seri Lào Cai"><meta property="og:title" content="Chụp Seri Lào Cai"><meta property="og:description" content="Đưa camera vào tem, máy tự đọc số seri và xuất Excel theo từng đơn vị."><meta property="og:url" content="https://laocai-cds.github.io/chup-seri/"><meta property="og:image" content="https://laocai-cds.github.io/chup-seri/chia-se.jpg?v=3"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#6e1220"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chụp Seri Lào Cai">
+<meta name="description" content="Chụp số seri máy tính, ghi theo đơn vị và xuất Excel"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:site_name" content="Chụp Seri Lào Cai"><meta property="og:title" content="Chụp Seri Lào Cai"><meta property="og:description" content="Đưa camera vào tem, máy tự đọc số seri và xuất Excel theo từng đơn vị."><meta property="og:url" content="https://laocai-cds.github.io/chup-seri/"><meta property="og:image" content="https://laocai-cds.github.io/chup-seri/chia-se.jpg?v=4"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#6e1220"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chụp Seri Lào Cai">
 <title>Chụp Seri Lào Cai</title><link rel="stylesheet" href="app.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></symbol>
@@ -14,6 +14,7 @@
 <symbol id="i-xls" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9.5 11l5 6M14.5 11l-5 6"/></symbol>
 <symbol id="i-ref" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></symbol>
 <symbol id="i-go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.8l4.7 4.7L19.2 7"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 <symbol id="i-keo" viewBox="0 0 24 24"><path d="M5 11V5h6M19 13v6h-6M5 5l14 14"/></symbol>
 <symbol id="i-torch" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></symbol>
@@ -34,7 +35,7 @@
 <main id="vChup">
   <div id="upd" hidden><div><b id="updT"></b><small id="updN"></small></div><button id="updB">Cập nhật</button></div>
   <section class="panel">
-    <button id="bUnit" class="unit"><svg class="i"><use href="#i-unit"/></svg><span><small>Đơn vị đang làm</small><b id="unitName">Chọn đơn vị</b></span><em id="unitCount"></em><svg class="i go"><use href="#i-go"/></svg></button>
+    <button id="bUnit" class="unit"><i class="ic"><svg class="i"><use href="#i-unit"/></svg><i class="tick"><svg><use href="#i-ok"/></svg></i></i><span><small>Đơn vị đang làm</small><b id="unitName">Chọn đơn vị</b></span><em id="unitCount"></em><svg class="i go"><use href="#i-go"/></svg></button>
     <div id="types" class="tiles" role="group" aria-label="Loại thiết bị"></div>
   </section>
   <button id="bAuto" class="shoot"><svg class="i"><use href="#i-scan"/></svg><span><b>Tự động chụp liên tiếp</b><small id="autoN">Nhìn thấy số là chụp ngay</small></span></button>

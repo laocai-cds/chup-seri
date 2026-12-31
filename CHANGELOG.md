@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## 1.21.0 (31/12/2026)
+
+- Loại thiết bị và đơn vị đang chọn có dấu tích xanh, ở màn hình chính, thanh trên của camera, danh sách đơn vị và phiếu sửa. Chưa chọn đơn vị thì hiện dấu chấm than vàng.
+- Mở danh sách đơn vị là thấy ngay đơn vị đang chọn.
+- Thanh trên của camera hiện hình đơn vị, số máy đã chụp và loại thiết bị.
+
 ## 1.20.2 (31/12/2026, bản web)
 
 - Tem nghiêng nhiều hoặc nằm dọc vẫn tự chụp khi dùng khung một dòng: số bị cắt cụt thì máy tự nhìn rộng ra, vẫn chỉ lấy số nằm giữa khung.
