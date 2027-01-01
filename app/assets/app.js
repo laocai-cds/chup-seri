@@ -303,7 +303,9 @@ function setZoom(z) { // máy có zoom thật thì dùng, không thì phóng hì
   if (zcap && t) t.applyConstraints({ advanced: [{ zoom: Math.min(zcap.max, Math.max(zcap.min, z)) }] }).catch(() => { zcap = null; setZoom(z); }); else if (z > 1) $('vid').style.transform = `scale(${z})`;
 }
 const label = () => ({ tried: 0, votes: 0, dem: {} });
-const loaiCua = v => Serial.loai(v) || S.type; // đầu số đã biết thì ghi đúng loại máy, dù đang chọn loại khác
+// Loại thiết bị theo đầu số trong Điều kiện chụp, đầu dài hơn thắng; đầu một hai chữ dễ trùng nên chỉ tính cho loại đang chọn
+const loaiDau = v => { let b = '', n = 0; v = String(v || ''); TYPES.forEach(t => Serial.list(RU.pre[t]).forEach(p => { if (v.startsWith(p) && (p.length > 2 || t === S.type) && (p.length > n || (p.length === n && t === S.type))) { b = t; n = p.length; } })); return b || Serial.loai(v); };
+const loaiCua = v => loaiDau(v) || S.type; // đầu số đã biết thì ghi đúng loại máy, dù đang chọn loại khác
 function autoStart() {
   Q = { L: label(), last: '', ref: null, since: 0, reads: 0, label: false, sn: false, ri: 0, off: 0, text: '', held: '', ids: [], skip: '', skipAt: 0, nhan: [], opts: [], vong: 0, hep: 0, cat: 0, done: null, prev: null, n: 0, rec: null }; $('saved').hidden = true; camType(); camUnit();
   { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { } So.boot().catch(e => console.warn(e)); ocr().then(() => duo && ocr(1)).catch(() => { }); }
@@ -338,7 +340,7 @@ function gomSo(q, A, c) {
 const daLuu = r => `Đã lưu máy thứ ${Q.n}${r.type !== S.type ? ', ' + r.type : ''}${r.check ? ', cần xem lại' : ''}`;
 // Vừa lấy tay một số chưa có trong điều kiện: một chạm để thêm đầu số đó, lần sau máy cùng loại tự chụp
 function goiY(v) {
-  const L = Serial.list(RU.pre[S.type]), d = Serial.dau(v), h = $('hits'); if (!stream || !L.length || Serial.khop(v) || d.length < 3) return;
+  const L = Serial.list(RU.pre[S.type]), d = Serial.dau(v), h = $('hits'); if (!stream || !L.length || Serial.khop(v) || d.length < 3 || loaiCua(v) !== S.type) return;
   h.textContent = ''; h.dataset.k = 'them'; const b = el('button', 'them'); b.append('Thêm ', el('b', 'mono', d), ' vào điều kiện, lần sau tự chụp');
   b.onclick = () => { RU.pre[S.type] = Serial.list(RU.pre[S.type] + ', ' + d).join(', '); luuRule(); drawRule(); h.textContent = ''; h.dataset.k = ''; toast(`Đã thêm ${d} vào điều kiện chụp`); }; h.append(b);
 }
@@ -484,7 +486,7 @@ async function readQueue() {
       try { await fuseIn(old, Object.assign({}, r, { serial: t.v, via: viaOf(t.src), check: !sure, crop: undefined, photo: full() }), r); } catch (e) { console.warn(e); r.wait = false; continue; }
       if (Q && Q.n) Q.n--; if (Q && Q.rec === r) { Q.last = t.v; lastShot(); } if (stream) { beep(old.unit === r.unit); hint(fusedMsg(t.v, old, r.unit)); }
     } else {
-      if (t) { n.serial = t.v; n.type = Serial.loai(t.v) || r.type; n.via = viaOf(t.src); n.check = !sure || Serial.saiKhuon(t.v) || !!twin(t.v, false, r); if (r.guess && r.guess !== t.v) alt = r.guess; if (alt && alt !== t.v) n.note = `Lần đọc khác: ${alt}`; n.photo = full(); }
+      if (t) { n.serial = t.v; n.type = loaiDau(t.v) || r.type; n.via = viaOf(t.src); n.check = !sure || Serial.saiKhuon(t.v) || !!twin(t.v, false, r); if (r.guess && r.guess !== t.v) alt = r.guess; if (alt && alt !== t.v) n.note = `Lần đọc khác: ${alt}`; n.photo = full(); }
       else if (all && all.L.length) { n.opts = optsOf(all); n.via = 'Chưa chọn số'; n.photo = jpg(all.Z.pic); } // không có số đúng điều kiện: giữ cả tem, hiện hết các dòng số để chọn
       S.recs[S.recs.indexOf(r)] = n; try { await keep(s => s.put(n)); } catch (e) { console.warn(e); }
       if (Q && Q.rec === r) { Q.rec = n; if (n.serial) Q.last = n.serial; banner(n.serial || (n.opts ? 'Chưa chọn số' : 'Chưa đọc được seri'), n.serial ? daLuu(n) : n.opts ? `Tem có ${n.opts.length} dòng số` : 'Đã giữ ảnh, xem lại sau trong Danh sách máy'); if (n.opts && stream) hint('Chưa thấy số đúng điều kiện. Bấm Chọn số, hoặc chụp máy tiếp theo'); }
@@ -506,7 +508,7 @@ async function openChon(r) {
 const closeChon = () => { CH = null; $('chon').hidden = true; if (Q) { Q.L = label(); fresh(Q); } };
 async function chonSo(r, o) {
   if (!S.recs.includes(r)) return closeChon(); let photo = r.photo; try { photo = cropBy(await toCanvas(r.photo), o.r); } catch (e) { console.warn(e); }
-  const n = Object.assign({}, r, { serial: o.v, type: Serial.loai(o.v) || r.type, via: 'Đọc chữ', check: !!twin(o.v, false, r), photo, opts: undefined }), old = S.recs.find(x => x !== r && x.serial === o.v), mine = Q && Q.rec === r;
+  const n = Object.assign({}, r, { serial: o.v, type: loaiDau(o.v) || r.type, via: 'Đọc chữ', check: !!twin(o.v, false, r), photo, opts: undefined }), old = S.recs.find(x => x !== r && x.serial === o.v), mine = Q && Q.rec === r;
   try { if (old) { await fuseIn(old, n, r); if (mine) { Q.n = Math.max(0, Q.n - 1); Q.last = o.v; lastShot(); } } else { S.recs[S.recs.indexOf(r)] = n; await keep(s => s.put(n)); if (mine) { Q.rec = n; Q.last = o.v; banner(o.v, daLuu(n)); } } } catch (e) { console.warn(e); return toast('Không lưu được, bộ nhớ máy có thể đã đầy'); }
   closeChon(); if (stream) { camUnit(); hint(old ? fusedMsg(o.v, old, r.unit) : 'Đã lưu, đưa máy tiếp theo vào'); if (Q) Q.done = dauVet(); } else toast(old ? fusedMsg(o.v, old, r.unit) : 'Đã lấy số ' + o.v); beep(!old || old.unit === r.unit); render(); if (!old) goiY(o.v);
 }
@@ -544,7 +546,7 @@ function openForm(o) {
   showPic(F.photo);
   $('form').hidden = false; check(); if (o.canvas) read(o.canvas, o.picked); else if (!r) $('iSerial').focus();
 }
-const formLoai = v => { const l = Serial.loai(v); if (l && $('iType').value !== l) { $('iType').value = l; formType(); } };
+const formLoai = v => { const l = loaiDau(v); if (l && $('iType').value !== l) { $('iType').value = l; formType(); } };
 function formType() { tiles($('fTypes'), $('iType').value, t => { $('iType').value = t; formType(); draft(); }); }
 function showPic(p) { const i = $('fPic'); i.hidden = !p; i.removeAttribute('src'); if (p) photoOf(p).then(u => { if (F && F.photo === p) { if (u) i.src = u; else i.hidden = true; } }).catch(() => { }); }
 async function read(c, picked) {
@@ -974,11 +976,16 @@ const useRule = t => { Serial.rule.only = RU.only; Serial.rule.mo = RU.mo; Seria
 const dauSo = n => { const L = Serial.rule.pre, k = n || 3; return L.slice(0, k).join(', ') + '…' + (L.length > k ? ` (+${L.length - k})` : ''); }; // A0081, E816…
 
 const drawRule = () => { useRule(); const R = Serial.rule; const co = R.pre.length && !(R.mo && R.only); $('camRule').textContent = co ? 'Lấy số ' + dauSo(2) : R.only ? 'Lấy số Serial Number' : 'Lấy mọi số'; $('autoN').textContent = R.only ? co ? 'Chỉ lấy số Serial Number ' + dauSo() : 'Lấy mọi số có dòng Serial Number' : co ? 'Chỉ lấy số ' + dauSo() : 'Nhìn thấy số là chụp ngay'; };
+// Hộp Điều kiện chụp: chọn loại thiết bị rồi nhập đầu số của loại đó. RD là bản đang sửa, bấm Lưu mới ghi vào RU
+let RD = {}, RT = TYPES[0]; const tenLoai = t => t === TYPES[0] ? 'Máy bàn' : t;
+// Cất ô đang nhập vào bản nháp. Đầu số mới thêm mà đang thuộc loại khác thì chuyển hẳn sang loại này, mỗi đầu số chỉ thuộc một loại
+const catPre = () => { const L = Serial.list($('ruPre').value), moi = L.filter(v => !Serial.list(RD[RT]).includes(v)); TYPES.forEach(t => { if (t !== RT && RD[t]) RD[t] = Serial.list(RD[t]).filter(v => !moi.includes(v)).join(', '); }); RD[RT] = L.join(', '); };
 // Các đầu số vừa nhập hiện thành từng ô để kiểm lại, chạm vào ô để bỏ
-const drawPre = () => { const L = Serial.list($('ruPre').value), b = $('ruL'); b.textContent = ''; b.hidden = !L.length; L.forEach(v => { const x = el('button', 'mono', v), l = Serial.loai(v); if (l) x.append(el('small', '', l)); x.type = 'button'; x.setAttribute('aria-label', 'Bỏ ' + v); x.onclick = () => { $('ruPre').value = L.filter(y => y !== v).join(', '); drawPre(); }; b.append(x); }); };
+const drawPre = () => { const L = Serial.list($('ruPre').value), b = $('ruL'); b.textContent = ''; b.hidden = !L.length; L.forEach(v => { const x = el('button', 'mono', v), l = TYPES.find(t => t !== RT && Serial.list(RD[t]).includes(v)); if (l) x.append(el('small', '', 'chuyển từ ' + tenLoai(l))); x.type = 'button'; x.setAttribute('aria-label', 'Bỏ ' + v); x.onclick = () => { $('ruPre').value = L.filter(y => y !== v).join(', '); drawPre(); }; b.append(x); }); };
+const drawLoai = () => { tiles($('ruTypes'), RT, t => { catPre(); RT = t; drawLoai(); }); $('ruPre').value = Serial.list(RD[RT]).join(', '); $('ruT').textContent = `Đầu số của ${tenLoai(RT)}`; drawPre(); };
 $('ruPre').oninput = drawPre;
-$('camRule').onclick = () => { $('ruOnly').checked = RU.only; $('ruMo').checked = RU.mo; $('ruPre').value = Serial.list(RU.pre[S.type]).join(', '); $('ruT').textContent = `Khi chọn ${S.type}, đầu số đã biết`; drawPre(); $('rule').hidden = false; };
-$('ruOk').onclick = async () => { RU.only = $('ruOnly').checked; RU.mo = $('ruMo').checked; RU.pre[S.type] = Serial.list($('ruPre').value).join(', '); $('rule').hidden = true; drawRule(); if (Q) { Q.L = label(); Q.ref = null; fresh(Q); modeHint(); } await luuRule(); };
+$('camRule').onclick = () => { $('ruOnly').checked = RU.only; $('ruMo').checked = RU.mo; RD = Object.assign({}, RU.pre); RT = S.type; drawLoai(); $('rule').hidden = false; };
+$('ruOk').onclick = async () => { catPre(); RU.only = $('ruOnly').checked; RU.mo = $('ruMo').checked; RU.pre = Object.assign({}, RD); $('rule').hidden = true; drawRule(); if (Q) { Q.L = label(); Q.ref = null; fresh(Q); modeHint(); } await luuRule(); };
 $('ruX').onclick = () => { $('rule').hidden = true; };
 $('chX').onclick = closeChon; $('chBo').onclick = async () => { const r = CH, mine = Q && Q.rec === r; closeChon(); if (r && await drop(r) && mine && stream) { Q.n = Math.max(0, Q.n - 1); lastShot(); camUnit(); } };
 $('chTay').onclick = () => { const r = CH; closeChon(); if (!r) return; if (stream) closeCam(); openForm({ rec: r }); };

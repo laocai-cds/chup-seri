@@ -138,10 +138,11 @@
 <section id="rule" class="dim" hidden><div class="card">
   <h2>Điều kiện chụp</h2>
   <label class="chk"><input type="checkbox" id="ruOnly"> Chỉ lấy số có dòng Serial Number, SER. NO., S/N</label>
+  <p class="cap">Chọn thiết bị, rồi nhập đầu số đã biết</p><div id="ruTypes" class="tiles" role="group" aria-label="Loại thiết bị của đầu số"></div>
   <label class="cap" for="ruPre" id="ruT">Số bắt đầu bằng</label><input id="ruPre" class="mono" placeholder="Ví dụ A0081, 5CG" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
   <div id="ruL" hidden></div>
   <label class="chk"><input type="checkbox" id="ruMo"> Lấy cả số khác, miễn là có dòng Serial Number, S/N</label>
-  <p class="fname">Nhiều đầu số thì cách nhau bằng dấu phẩy. Số đúng đầu số được lấy cả khi không thấy nhãn. Bỏ chọn ô cuối thì chỉ lấy đúng các đầu số này.</p>
+  <p class="fname">Nhiều đầu số thì cách nhau bằng dấu phẩy. Chụp được số có đầu này, máy tự ghi đúng loại thiết bị. Bỏ chọn ô cuối thì chỉ lấy đúng các đầu số của loại đang chụp.</p>
   <button id="ruOk" class="btn pri wide">Lưu</button>
   <button id="ruX" class="btn plain wide">Đóng</button>
 </div></section>

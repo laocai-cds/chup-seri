@@ -136,3 +136,4 @@ a.btn{text-decoration:none;color:var(--xl)!important;border-color:var(--xl)!impo
 #camUnit em{flex:none;margin-left:-4px;font-style:normal;font-size:17px;font-weight:700;line-height:1;text-align:center;color:#7fe0a8}#camUnit small{display:block;margin-top:2px;font-size:12px;font-weight:500}
 #camType{position:relative;flex-direction:column;justify-content:center;gap:2px;min-width:74px;padding:0 10px;font-size:12.5px;line-height:1.1}#camType .ic{position:static}#camUnit .i,#camType .i{width:23px;height:23px}
 .ctop .tick{position:absolute;width:16px;height:16px;background:#22a35a}.ctop .tick svg{width:11px;height:11px;stroke-width:4}#camUnit .tick{right:-8px;bottom:-5px;box-shadow:0 0 0 2px #24282d}#camType .tick{top:4px;right:4px}
+#rule .card{max-height:100%;overflow-y:auto}#ruTypes button{height:60px;gap:3px;font-size:14px}#ruTypes .i{width:24px;height:24px}#rule p.cap{margin:6px 0 8px}

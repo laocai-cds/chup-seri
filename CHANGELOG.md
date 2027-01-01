@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## 1.21.2 (01/01/2027, bản web)
+
+- Điều kiện chụp có ô chọn loại thiết bị: chọn thiết bị rồi nhập đầu số đã biết của loại đó. Chụp được số có đầu này, máy tự ghi đúng loại dù đang chọn loại khác.
+- Mỗi đầu số chỉ thuộc một loại thiết bị, nhập ở loại mới thì tự chuyển sang.
+
 ## 1.21.1 (31/12/2026, bản web)
 
 - Đầu số tách theo loại: Máy bàn A0081, Máy in E81695, Máy scan E81467. Máy đã cài tự tách một lần.
