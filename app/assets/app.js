@@ -12,6 +12,7 @@ const plain = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, 
 const short = u => u.replace(/^Đảng bộ\s+/i, ''); // tên gửi lên bảng Google: giữ nguyên vì công thức của bảng đếm theo tên này
 // Tên hiện ra và ghi trong Excel: Đảng ủy xã, phường và đảng bộ cấp tỉnh; ban, văn phòng, trường, báo giữ nguyên
 const ten = u => /^Đảng bộ\s/i.test(u) ? 'Đảng ủy ' + short(u).replace(/^Các /, 'các ') : /^(Công an|Bộ Chỉ huy Quân sự) tỉnh/.test(u) ? 'Đảng ủy ' + u : u;
+const maDv = u => plain(short(u)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); // tên đơn vị trong link riêng, ví dụ phuong-nam-cuong
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const two = n => String(n).padStart(2, '0');
@@ -958,6 +959,25 @@ $('fMerge').onchange = e => { const f = [...e.target.files]; e.target.value = ''
 $('fXls').onchange = e => { const f = e.target.files[0]; e.target.value = ''; importUnits(f); };
 $('bDef').onclick = async () => { S.units = await (await fetch('units.json')).json(); S.custom = false; await tx('kv', 'readwrite', s => s.delete('units')); if (!S.units.includes(S.unit)) S.unit = ''; render(); };
 $('hdGo').onclick = () => go('vChup');
+// Link riêng của đơn vị: mở ra là chọn sẵn đơn vị đó. Link chỉ có tên đơn vị, không có mã gửi
+const WEB = 'https://laocai-cds.github.io/chup-seri/', linkDv = u => WEB + '?dv=' + maDv(u); let LK = '';
+async function veQr(u) {
+  if (!window.qrcode) await script('lib/qrcode.js'); const q = qrcode(0, 'M'); q.addData(linkDv(u)); q.make(); const n = q.getModuleCount(), o = Math.floor(560 / n), c = $('lkQr'), g = c.getContext('2d'); c.width = 720; c.height = 900;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 720, 900); g.fillStyle = '#000'; const x0 = Math.round((720 - n * o) / 2), y0 = 70; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) g.fillRect(x0 + j * o, y0 + i * o, o, o);
+  g.textAlign = 'center'; g.fillStyle = '#6e1220'; g.font = '700 36px Roboto, system-ui, sans-serif'; const W = cap(ten(u)).split(' '), D = ['']; W.forEach(w => { const t = (D[D.length - 1] + ' ' + w).trim(); if (g.measureText(t).width > 640 && D[D.length - 1]) D.push(w); else D[D.length - 1] = t; });
+  D.slice(0, 3).forEach((t, i) => g.fillText(t, 360, 712 + i * 44)); g.fillStyle = '#3c444c'; g.font = '500 27px Roboto, system-ui, sans-serif'; g.fillText('Quét mã để chụp seri thiết bị', 360, 866);
+}
+async function moLink(u) { LK = u; $('lkT').textContent = cap(ten(u)); $('lkU').textContent = linkDv(u); $('lkGui').hidden = !navigator.share; $('lkLuu').hidden = !!A; $('lk').hidden = false; try { await veQr(u); $('lkQr').hidden = false; } catch (e) { console.warn(e); $('lkQr').hidden = true; $('lkLuu').hidden = true; } }
+$('dvLink').onclick = () => pickUnit(moLink); $('lkX').onclick = () => { $('lk').hidden = true; };
+const chepLink = async () => { const url = linkDv(LK); try { await navigator.clipboard.writeText(url); toast('Đã chép link. Dán vào Zalo để gửi'); } catch (e) { ask('Link của đơn vị:\n\n' + url, 'Đã hiểu', 'Đóng'); } };
+$('lkChep').onclick = chepLink; $('lkGui').onclick = async () => { try { await navigator.share({ title: 'Chụp seri thiết bị', text: `Chụp seri thiết bị, ${cap(ten(LK))}. Mở link bằng Chrome hoặc trình duyệt của điện thoại:`, url: linkDv(LK) }); } catch (e) { if (e.name !== 'AbortError') chepLink(); } };
+$('lkLuu').onclick = () => $('lkQr').toBlob(b => { const a = el('a'); a.href = URL.createObjectURL(b); a.download = `QR-${maDv(LK)}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Đã lưu ảnh mã QR'); });
+// Trang mở từ link riêng: chọn sẵn đơn vị. Xong thì bỏ phần ?dv= để lần tải lại không đổi đơn vị; trong Zalo, Facebook giữ nguyên vì còn phải mở sang trình duyệt
+function tuLink() {
+  const m = new URLSearchParams(location.search).get('dv'); if (!m) return; const u = S.units.find(x => maDv(x) === m.toLowerCase()), app = /Zalo|FBAN|FBAV|Messenger/i.test(navigator.userAgent); if (!app) history.replaceState(null, '', location.pathname);
+  if (!u) return () => toast('Không thấy đơn vị trong link. Chọn đơn vị ở màn hình chính'); S.unit = u; kv('unit', u).catch(() => { });
+  return () => app ? ask(`Đã chọn sẵn ${cap(ten(u))}.\n\nTrang đang mở trong Zalo hoặc Facebook, camera có thể không chạy. Bấm dấu ⋮ hoặc … ở góc trên, chọn Mở bằng trình duyệt.`, 'Đã hiểu', 'Đóng') : toast('Đã chọn sẵn ' + cap(ten(u)));
+}
 $('hdLink').onclick = async () => { const url = 'https://laocai-cds.github.io/chup-seri/huong-dan.html'; if (navigator.share) try { return await navigator.share({ title: 'Hướng dẫn chụp seri thiết bị', url }); } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(url); toast('Đã chép link. Dán vào Zalo để gửi'); } catch (e) { ask('Link trang hướng dẫn:\n\n' + url, 'Đã hiểu', 'Đóng'); } };
 { // Hướng dẫn: vuốt hoặc bấm để xem từng bước
   const B = $('buoc'), n = B.children.length, rong = () => B.children[1].offsetLeft - B.children[0].offsetLeft, o = () => B.scrollLeft + B.clientWidth >= B.scrollWidth - 4 ? n - 1 : Math.round(B.scrollLeft / (rong() || 1));
@@ -1012,12 +1032,12 @@ $('chTay').onclick = () => { const r = CH; closeChon(); if (!r) return; if (stre
 $('bExcel').onclick = () => { $('toast').classList.remove('on'); info(); $('exp').hidden = false; }; $('expX').onclick = () => { $('exp').hidden = true; }; $('expSend').onclick = () => exportXlsx(true); $('expSave').onclick = () => exportXlsx(false); $('expGs').hidden = !GS_URL; $('expGs').onclick = openGs; $('gsGo').onclick = sendGs; $('gsX').onclick = () => { $('gs').hidden = true; }; $('gsS').onclick = openGs; $('gsBar').onclick = openGs; $('gsAuto').onchange = async () => { if (!GS.ma) return; await kv('gsAuto', GS.auto = $('gsAuto').checked); gsState(); gsKick(1000); }; addEventListener('online', gsWake); document.addEventListener('visibilitychange', () => { if (!document.hidden) { gsWake(); gsProbe(); tdTai(); } }); $('expWho').onchange = e => setWho(e.target.value); $('gsWho').onchange = e => { if (GS.ma) setWho(e.target.value).then(() => { if (!GS.busy) gsPlan(); }); };
 TYPES.forEach(t => { $('iType').append(new Option(t, t)); });
 (async () => {
-  try {
+  let baoLink; try {
     await open(); const own = await kv('units'); S.custom = !!own; S.units = own || await (await fetch('units.json')).json();
-    S.recs = await tx('rec', 'readonly', s => s.getAll()); for (const r of S.recs.filter(boLoai)) await keep(x => x.put(r)).catch(e => console.warn(e)); S.unit = await kv('unit') || ''; S.who = S.whoOld = await kv('who') || ''; napRule(await kv('rule')); { const u = await kv('khung'); if (u) Object.assign(KH, { nho: u.nho !== false, w: +u.w || KH.w, h: +u.h || KH.h, biet: !!u.biet }); } if (!S.units.includes(S.unit)) S.unit = '';
+    S.recs = await tx('rec', 'readonly', s => s.getAll()); for (const r of S.recs.filter(boLoai)) await keep(x => x.put(r)).catch(e => console.warn(e)); S.unit = await kv('unit') || ''; S.who = S.whoOld = await kv('who') || ''; napRule(await kv('rule')); { const u = await kv('khung'); if (u) Object.assign(KH, { nho: u.nho !== false, w: +u.w || KH.w, h: +u.h || KH.h, biet: !!u.biet }); } if (!S.units.includes(S.unit)) S.unit = ''; baoLink = tuLink();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) { console.warn(e); toast(/quota/i.test(e && e.name || '') ? 'Điện thoại gần hết chỗ. Giải phóng bớt rồi mở lại, dữ liệu cũ vẫn còn nguyên' : 'Không mở được bộ nhớ ứng dụng. Hãy đóng hẳn rồi mở lại'); }
-  render(); if (db) gsBoot().catch(e => console.warn(e)); await restoreDraft();
+  render(); if (baoLink) baoLink(); if (db) gsBoot().catch(e => console.warn(e)); await restoreDraft();
   // Cách đọc vừa cải tiến: đọc lại một lần các ảnh cũ chưa có seri, trùng thì tự gộp
   if (await kv('docLai').catch(() => 2) !== 2) { S.recs = S.recs.map(r => !r.serial && r.photo && !r.wait ? Object.assign({}, r, { wait: true }) : r); if (S.recs.some(r => r.wait)) { render(); toast('Đang đọc lại các ảnh chưa có seri'); readQueue().then(() => kv('docLai', 2)); } else kv('docLai', 2); }
   else if (S.recs.some(r => r.wait)) readQueue(); setTimeout(checkUpd, 2500); So.boot().catch(e => console.warn(e)); setTimeout(() => ocr().catch(e => console.warn(e)), 1500);

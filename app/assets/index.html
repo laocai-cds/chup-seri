@@ -62,6 +62,7 @@
 
 <main id="vDv" hidden>
   <section class="panel prog"><div class="sum" id="dvSum"></div><div class="bar"><i id="dvBar"></i></div></section>
+  <button id="dvLink" class="btn wide">Gửi link, mã QR cho từng đơn vị</button>
   <input id="qDv" class="search" type="search" placeholder="Tìm đơn vị" autocomplete="off">
   <div class="chips row" id="dvFilter"></div>
   <div id="dvList" class="list"></div>
@@ -134,6 +135,13 @@
   <a class="btn wide gsopen" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-xls"/></svg>Mở xem bảng Google</a>
   <button id="expFiles" class="btn wide">Mở tệp Excel đã lưu</button>
   <button id="expX" class="btn plain wide">Đóng</button>
+</div></section>
+<section id="lk" class="dim" hidden><div class="card">
+  <h2>Link riêng của đơn vị</h2><p id="lkT"></p>
+  <canvas id="lkQr" role="img" aria-label="Mã QR mở link của đơn vị"></canvas><p id="lkU" class="fname"></p>
+  <button id="lkGui" class="btn pri wide">Gửi link</button>
+  <div class="lk2"><button id="lkChep" class="btn">Chép link</button><button id="lkLuu" class="btn">Lưu ảnh mã QR</button></div>
+  <button id="lkX" class="btn plain wide">Đóng</button>
 </div></section>
 <section id="rule" class="dim" hidden><div class="card">
   <h2>Điều kiện chụp</h2>

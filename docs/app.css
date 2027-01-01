@@ -140,3 +140,4 @@ a.btn{text-decoration:none;color:var(--xl)!important;border-color:var(--xl)!impo
 .tiles .pb{position:absolute;top:5px;left:5px;padding:0 6px;border-radius:9px;background:#e1e5e9;color:#3c444c;font:700 11.5px/18px Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}.tiles .pb.du{background:var(--ok);color:#fff}.tiles .pb.thua{background:var(--gold);color:#4a2b00}
 .unit em.khong,#camUnit em.khong{color:var(--mut)}#vChup .unit{margin-bottom:5px}
 @media(min-width:700px){header{padding:0 calc(50% - 306px)}nav button{max-width:153px}}
+#lk .card{max-height:100%;overflow-y:auto}#lkT{font-weight:700;color:var(--red);font-size:17px}#lkQr{display:block;height:min(330px,42vh);width:auto;margin:0 auto 10px;border:1px solid var(--line);border-radius:14px}#lkQr[hidden]{display:none}#lkU{overflow-wrap:anywhere;text-align:center;user-select:all}.lk2{display:flex;gap:10px;margin-top:10px}.lk2 .btn{flex:1;margin:0}.lk2 [hidden]{display:none}#dvLink{margin:0 0 12px}

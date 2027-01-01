@@ -1,5 +1,9 @@
 # Các phiên bản
 
+## 1.23.0 (01/01/2027, bản web)
+
+- Mỗi đơn vị có link riêng và mã QR: mở ra là chọn sẵn đơn vị đó. Lấy ở trang Đơn vị, nút Gửi link, mã QR cho từng đơn vị.
+
 ## 1.22.0 (01/01/2027, bản web)
 
 - Hiện tiến độ so với phân bổ của đơn vị đang chọn: số đã chụp trên số phân bổ ở từng ô thiết bị và cạnh tên đơn vị. Số lấy từ bảng Google, tính máy của mọi người chụp, chỉ hiện sau khi nhập mã gửi.
