@@ -18,7 +18,7 @@ function datMaGui() {
 
 function bam_(muoi, ma) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, muoi + '|' + ma, Utilities.Charset.UTF_8)); }
 function tra_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function doGet() { return tra_({ ok: true, ten: 'Chụp Seri Lào Cai', ban: 3 }); }
+function doGet() { return tra_({ ok: true, ten: 'Chụp Seri Lào Cai', ban: 4 }); }
 
 function doPost(e) {
   const khoa = LockService.getScriptLock();
@@ -28,6 +28,7 @@ function doPost(e) {
     if (sai >= 30) return tra_({ ok: false, loi: 'tam-khoa' });
     if (bam_(P.getProperty('muoi'), String(d.ma || '')) !== bam) { C.put('sai', String(sai + 1), 600); return tra_({ ok: false, loi: 'sai-ma' }); }
     if (d.thu) return tra_({ ok: true });
+    if (d.tienDo) return tra_({ ok: true, tienDo: tienDo_() });
     const xoa = Array.isArray(d.xoa) ? d.xoa.map(String) : [], anh = Array.isArray(d.anh) ? d.anh : [];
     if (!Array.isArray(d.may) || d.may.length > 300 || xoa.length > 300 || anh.length > 20) return tra_({ ok: false, loi: 'du-lieu' });
     if (!khoa.tryLock(25000)) return tra_({ ok: false, loi: 'ban' });
@@ -39,6 +40,19 @@ function doPost(e) {
 // Chữ bắt đầu bằng = + - @ hoặc dấu nháy được giữ là chữ, không thành công thức
 function chu_(v, n) { v = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); return /^[=+\-@']/.test(v) ? "'" + v : v; }
 function tron_(v) { return String(v == null ? '' : v).replace(/^'/, '').trim().toUpperCase(); }
+
+// Tên đơn vị ghi trên bảng có chữ Đảng ủy ở đầu; ban, văn phòng, trường, báo giữ nguyên. Ứng dụng bản nào gửi lên cũng ra cùng một tên
+function donVi_(v) {
+  v = String(v == null ? '' : v).trim(); if (/^(Xã|Phường) /.test(v)) return 'Đảng ủy ' + v.charAt(0).toLowerCase() + v.slice(1); if (/^Các cơ quan Đảng/.test(v)) return 'Đảng ủy c' + v.slice(1);
+  return /^(Công an|Bộ Chỉ huy Quân sự|Ủy ban nhân dân|Hội đồng nhân dân|Mặt trận Tổ quốc)/.test(v) ? 'Đảng ủy ' + v : v;
+}
+
+// Tiến độ của từng đơn vị lấy từ trang Đối chiếu phân bổ: dv là [tên, số phân bổ từng loại, số đã chụp từng loại]. Chỉ trả về khi đúng mã gửi
+function tienDo_() {
+  const ws = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Đối chiếu phân bổ'); if (!ws || ws.getLastRow() < 7) return null;
+  const V = ws.getRange(4, 1, ws.getLastRow() - 3, 18).getValues(), cot = []; V[0].forEach((t, i) => { if (LOAI.includes(t)) cot.push(i); });
+  return { loai: cot.map(i => V[0][i]), dv: V.slice(3).filter(r => r[1]).map(r => [r[1], cot.map(i => +r[i] || 0), cot.map(i => +r[i + 1] || 0)]) };
+}
 
 // Máy đã xóa hoặc đã gộp trên điện thoại: chỉ xóa đúng dòng mang mã của máy đó, dòng nhập tay không bao giờ bị xóa
 function xoa_(ds) {
@@ -56,13 +70,13 @@ function ghi_(may) {
   let cu = ws.getLastRow() >= DAU ? ws.getRange(DAU, 1, ws.getLastRow() - DAU + 1, COT).getValues() : [], n = cu.length;
   while (n && !cu[n - 1][1] && !cu[n - 1][4] && !cu[n - 1][11]) n--; cu = cu.slice(0, n);
   const theoMa = {}, theoSo = {}, moi = []; let sua = 0, bo = 0;
-  cu.forEach((r, i) => { if (r[11]) theoMa[r[11]] = i; else if (r[4]) theoSo[[r[1], r[2], tron_(r[4])].join('|')] = i; });
+  cu.forEach((r, i) => { if (r[11]) theoMa[r[11]] = i; else if (r[4]) theoSo[[donVi_(r[1]), r[2], tron_(r[4])].join('|')] = i; });
   may.forEach(m => {
     const ma = String(m.id || ''), seri = chu_(m.seri, 60), luc = new Date(+m.luc);
     if (!/^[\w-]{6,60}$/.test(ma) || !seri || !m.donVi || !LOAI.includes(m.loai) || isNaN(luc)) { bo++; return; }
-    const r = [chu_(m.donVi, 120), m.loai, chu_(m.model, 120), seri, chu_(m.nguoiDung, 120), chu_(m.ghiChu, 300), chu_(m.cachDoc, 60), luc, chu_(m.nguoiChup, 80), '', ma];
+    const r = [chu_(donVi_(m.donVi), 120), m.loai, chu_(m.model, 120), seri, chu_(m.nguoiDung, 120), chu_(m.ghiChu, 300), chu_(m.cachDoc, 60), luc, chu_(m.nguoiChup, 80), '', ma];
     // Đã có đúng mã dòng, hoặc dòng dán tay cùng đơn vị, loại máy, số seri: cập nhật tại chỗ
-    const kk = [m.donVi, m.loai, tron_(seri)].join('|'); let i = theoMa[ma]; if (i === undefined && theoSo[kk] !== undefined) { i = theoSo[kk]; delete theoSo[kk]; }
+    const kk = [donVi_(m.donVi), m.loai, tron_(seri)].join('|'); let i = theoMa[ma]; if (i === undefined && theoSo[kk] !== undefined) { i = theoSo[kk]; delete theoSo[kk]; }
     if (i === undefined) { theoMa[ma] = n + moi.length; moi.push(r); } else if (i >= n) moi[i - n] = r; else { theoMa[ma] = i; dang_(ws, DAU + i, 1).setValues([r]); sua++; }
   });
   if (moi.length) {

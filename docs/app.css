@@ -137,3 +137,6 @@ a.btn{text-decoration:none;color:var(--xl)!important;border-color:var(--xl)!impo
 #camType{position:relative;flex-direction:column;justify-content:center;gap:2px;min-width:74px;padding:0 10px;font-size:12.5px;line-height:1.1}#camType .ic{position:static}#camUnit .i,#camType .i{width:23px;height:23px}
 .ctop .tick{position:absolute;width:16px;height:16px;background:#22a35a}.ctop .tick svg{width:11px;height:11px;stroke-width:4}#camUnit .tick{right:-8px;bottom:-5px;box-shadow:0 0 0 2px #24282d}#camType .tick{top:4px;right:4px}
 #rule .card{max-height:100%;overflow-y:auto}#ruTypes button{height:60px;gap:3px;font-size:14px}#ruTypes .i{width:24px;height:24px}#rule p.cap{margin:6px 0 8px}
+.tiles .pb{position:absolute;top:5px;left:5px;padding:0 6px;border-radius:9px;background:#e1e5e9;color:#3c444c;font:700 11.5px/18px Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}.tiles .pb.du{background:var(--ok);color:#fff}.tiles .pb.thua{background:var(--gold);color:#4a2b00}
+.unit em.khong,#camUnit em.khong{color:var(--mut)}#vChup .unit{margin-bottom:5px}
+@media(min-width:700px){header{padding:0 calc(50% - 306px)}nav button{max-width:153px}}

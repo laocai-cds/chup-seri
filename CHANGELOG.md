@@ -1,5 +1,12 @@
 # Các phiên bản
 
+## 1.22.0 (01/01/2027, bản web)
+
+- Hiện tiến độ so với phân bổ của đơn vị đang chọn: số đã chụp trên số phân bổ ở từng ô thiết bị và cạnh tên đơn vị. Số lấy từ bảng Google, tính máy của mọi người chụp, chỉ hiện sau khi nhập mã gửi.
+- Chụp đủ một loại thì báo còn thiếu loại nào; đủ cả đơn vị thì có nút chọn đơn vị khác; vượt phân bổ thì cảnh báo.
+- Bảng Google ghi tên đơn vị có chữ Đảng ủy (mã bảng bản 4).
+- Trên máy tính, thanh trên và thanh dưới thẳng hàng với nội dung. Số 0 máy hiện màu xám.
+
 ## 1.21.2 (01/01/2027, bản web)
 
 - Điều kiện chụp có ô chọn loại thiết bị: chọn thiết bị rồi nhập đầu số đã biết của loại đó. Chụp được số có đầu này, máy tự ghi đúng loại dù đang chọn loại khác.
